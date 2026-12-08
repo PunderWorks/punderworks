@@ -1,0 +1,37 @@
+# Dependencies
+node_modules/
+
+# Astro build output and generated types / content-layer cache
+dist/
+.astro/
+
+# Environment variables and secrets (GITHUB_TOKEN, etc.)
+.env
+.env.*
+!.env.example
+
+# Cloudflare Pages / Wrangler local state and secrets
+.wrangler/
+.dev.vars
+.dev.vars.*
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Test / coverage output
+coverage/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor / IDE settings
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
