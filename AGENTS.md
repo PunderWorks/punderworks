@@ -200,7 +200,19 @@ docs/
 
 ## Commands
 
-_To be filled in once the project is scaffolded (dev, build, preview, test, lint, format)._
+Node 24 (see `.node-version`). pnpm's version is pinned in `package.json` (`packageManager`). Run `corepack enable` once so `pnpm` resolves to it, or prefix commands with `corepack`.
+
+| Command | What it does |
+| --- | --- |
+| `pnpm install` | Install dependencies |
+| `pnpm dev` | Dev server at http://localhost:4321 |
+| `pnpm build` | Type-check (`astro check`) then build the static site to `dist/` |
+| `pnpm preview` | Serve the built `dist/` locally |
+| `pnpm check` | Type-check only |
+| `pnpm test` | Run unit tests once (Vitest) |
+| `pnpm test:watch` | Run unit tests in watch mode |
+
+CI (`.github/workflows/ci.yml`) runs `pnpm test` and `pnpm build` on every PR. Linting and formatting aren't set up yet.
 
 ## Open decisions
 
