@@ -1,0 +1,60 @@
+---
+/**
+ * The full PunderWorks logo (dome + wordmark) with "Jessica's" set in Belleza
+ * over its empty top-left corner, tilted to match the wordmark. The logo file
+ * itself is untouched; the overlay is HTML text sized relative to the logo's
+ * width, so it scales and stays in place at any size.
+ *
+ * The colour SVG embeds PNGs about 520px wide: keep `width` under ~250px
+ * until a fully vector export exists.
+ */
+import logo from '../../assets/PunderWorks-color.svg';
+
+interface Props {
+  /** Rendered width in px. */
+  width?: number;
+  /** Accessible name. Pass an empty string when a parent link already names it. */
+  label?: string;
+}
+
+const { width = 150, label = "Jessica's PunderWorks" } = Astro.props;
+---
+
+<span class="lockup" style={`--lockup-width: ${width}px`} role={label ? 'img' : undefined} aria-label={label || undefined}>
+  <img src={logo.src} alt="" width={logo.width} height={logo.height} decoding="async" />
+  <span class="signature" aria-hidden="true">Jessica's</span>
+</span>
+
+<style>
+  .lockup {
+    position: relative;
+    display: block;
+    flex: none;
+    width: var(--lockup-width);
+    /* The source art is square with empty space above and below; crop it. */
+    aspect-ratio: 625 / 505;
+    overflow: hidden;
+    container-type: inline-size;
+  }
+
+  img {
+    position: absolute;
+    left: 0;
+    top: -4%;
+    width: 100%;
+    height: auto;
+  }
+
+  .signature {
+    position: absolute;
+    left: 4%;
+    top: 5%;
+    font-family: var(--font-heading);
+    font-size: 11cqw;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--color-signature);
+    transform: rotate(-8.6deg);
+    transform-origin: left bottom;
+  }
+</style>

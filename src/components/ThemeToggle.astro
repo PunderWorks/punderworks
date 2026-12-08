@@ -1,0 +1,98 @@
+---
+/** Button that switches between light and dark and remembers the choice. */
+---
+
+<button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme">
+  <svg class="icon sun" viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"></circle>
+    <path
+      d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"></path>
+  </svg>
+  <svg class="icon moon" viewBox="0 0 24 24" aria-hidden="true">
+    <path
+      d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linejoin="round"></path>
+  </svg>
+</button>
+
+<style>
+  .theme-toggle {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--color-line);
+    border-radius: 50%;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    cursor: pointer;
+  }
+
+  .theme-toggle:hover {
+    border-color: var(--color-link);
+    color: var(--color-link);
+  }
+
+  .icon {
+    grid-area: 1 / 1;
+    width: 22px;
+    height: 22px;
+  }
+
+  /* Show the icon for the theme you'd switch to. */
+  .sun {
+    display: none;
+  }
+
+  :global([data-active-theme='dark']) .sun {
+    display: block;
+  }
+
+  :global([data-active-theme='dark']) .moon {
+    display: none;
+  }
+</style>
+
+<script>
+  import { THEME_STORAGE_KEY, parseStoredTheme, resolveTheme, toggleTheme, type Theme } from '../lib/theme';
+
+  const root = document.documentElement;
+  const media = window.matchMedia('(prefers-color-scheme: dark)');
+
+  // data-theme on <html> holds the user's choice (set before paint from storage).
+  function current(): Theme {
+    return resolveTheme(parseStoredTheme(root.dataset.theme), media.matches);
+  }
+
+  function render(theme: Theme): void {
+    root.dataset.activeTheme = theme;
+    const next = toggleTheme(theme);
+    for (const button of document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]')) {
+      button.setAttribute('aria-label', `Switch to ${next} theme`);
+    }
+  }
+
+  render(current());
+
+  media.addEventListener('change', () => render(current()));
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]')) {
+    button.addEventListener('click', () => {
+      const next = toggleTheme(current());
+      root.dataset.theme = next;
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, next);
+      } catch {
+        // Storage unavailable: the choice lasts for this page only.
+      }
+      render(next);
+    });
+  }
+</script>

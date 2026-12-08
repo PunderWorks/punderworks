@@ -1,17 +1,23 @@
 ---
-// Placeholder until the theme and landing page land.
+import BaseLayout from '../layouts/BaseLayout.astro';
 ---
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Jessica's PunderWorks</title>
-  </head>
-  <body>
-    <main>
-      <h1>Jessica's PunderWorks</h1>
-      <p>Open-source droid PCBs, at cost. Coming soon.</p>
-    </main>
-  </body>
-</html>
+
+<BaseLayout>
+  <section class="container hero">
+    <h1>Droid electronics, built in the open</h1>
+    <p>
+      Open-source PCBs for droid builders, available at cost. The full storefront is on its way.
+    </p>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    padding-block: var(--space-12) 0;
+  }
+
+  .hero p {
+    max-width: 60ch;
+    color: var(--color-muted);
+  }
+</style>
