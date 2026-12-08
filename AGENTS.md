@@ -1,0 +1,213 @@
+# AGENTS.md — Jessica's PunderWorks
+
+Guidance for AI agents (and humans) working in this repo. Read this first.
+
+## What this is
+
+**Jessica's PunderWorks** (punderworks.com) is the website for PunderWorks, Jess's shop for making her droid-building PCBs available to other builders **at cost**. Everything is open source. It has two jobs:
+
+1. **Storefront**: one page per board. The site takes **no payments** itself. Each product page sends buyers to a fab house to order the board (see [Ordering](#ordering--money-what-the-site-must-say)).
+2. **Docs**: pinouts, wiring, firmware flashing and troubleshooting for every board. The docs live in each board's GitHub repo and are **pulled in at build time**. Product pages also link straight to the repo for firmware, BOM and assembly instructions.
+
+It is a static site and should stay easy to maintain. If a change adds a server, a database, accounts or a checkout, push back.
+
+The product and page plan lives in [PunderWorks-plan.md](PunderWorks-plan.md).
+
+### Launch lineup
+
+| Board | Notes |
+| --- | --- |
+| Amidala | Droid control firmware ecosystem + shield boards. Featured on the landing page. |
+| Amidala Lite | Smaller Amidala variant |
+| Snips | Split wireless droid controllers (left + right, shared PCB). Featured on the landing page. |
+| XBee Carrier | |
+| Droid Power Sense | |
+| Wireless CAN | |
+| Droid CAN Bridge | |
+| Vocalizer | |
+| Power distribution boards | One or more variants |
+| Power regulator board | |
+
+## Stack
+
+- **Astro** (static output) for pages, routing and content.
+- **React** only for interactive islands (image gallery, pinout explorer, variant picker, etc.). Write everything else as `.astro` components. Don't ship a JS framework for static content.
+- **TypeScript**, strict mode.
+- **pnpm** as the package manager. Commit `pnpm-lock.yaml`.
+- **Vitest** for unit tests (schemas, the docs loader, link rewriting and other helpers).
+- **Markdown / MDX** for content.
+- **Astro content collections** with Zod schemas for boards, FAQ entries and docs.
+- **Hosting**: Cloudflare Pages. Jess owns punderworks.com; DNS is managed separately.
+
+## Repo layout (target)
+
+```
+/
+├── AGENTS.md
+├── PunderWorks-plan.md
+├── astro.config.mjs
+├── assets/                    # source logo files (SVG, PNG, Affinity .af); not served directly
+├── src/
+│   ├── content.config.ts      # collection schemas + GitHub docs loader
+│   ├── content/
+│   │   ├── boards/            # one .md/.mdx per board (storefront data)
+│   │   └── faq/               # one .md per FAQ entry
+│   ├── components/            # .astro components; React islands in components/islands/
+│   ├── layouts/
+│   ├── pages/
+│   │   ├── index.astro        # landing
+│   │   ├── boards/index.astro # storefront grid
+│   │   ├── boards/[slug].astro
+│   │   ├── docs/[board]/[...page].astro
+│   │   ├── about.astro
+│   │   ├── faq.astro
+│   │   ├── support.astro      # Discord, GitHub issues
+│   │   └── 404.astro
+│   └── styles/                # design tokens + global styles
+├── public/                    # favicons, static images
+└── scripts/                   # build-time helpers, if needed
+```
+
+## Pages
+
+| Route | Contents |
+| --- | --- |
+| `/` | What Jessica's PunderWorks is: DIY droid PCBs, all open source, at cost. Spotlight on Amidala and Snips, then a few of the latest boards. |
+| `/boards` | Grid of every board: photo, tagline, estimated cost, **Details** link. |
+| `/boards/[slug]` | Photos, description, specs, order buttons, estimated cost, links to GitHub (firmware, BOM, assembly instructions) and the board's docs. |
+| `/docs/[board]/...` | Docs pulled from the board's repo. |
+| `/faq` | Built from the `faq` collection. |
+| `/about` | Who Jessica is, how long she's built droids, why PunderWorks exists. |
+| `/support` | Discord and where to get help. |
+
+## Content model
+
+### Boards (`src/content/boards/<slug>.md`)
+
+These are the storefront entries. The board index page and the product pages are generated from this collection. Never hand-maintain a list of boards anywhere else.
+
+```yaml
+---
+name: Droid CAN Bridge
+slug: canbridge
+tagline: One-line description of what it does
+status: available        # available | coming-soon | retired
+featured: false          # spotlight on the landing page
+orders:                  # one entry per way to buy
+  - kind: assembled      # assembled | bare-pcb
+    provider: pcbway     # pcbway | jlcpcb; more may be added
+    url: https://www.pcbway.com/project/shareproject/...
+    estimatedCost: { amount: 45, currency: USD, asOf: 2026-12-01 }
+  - kind: bare-pcb
+    provider: jlcpcb
+    url: https://...
+    estimatedCost: { amount: 8, currency: USD, asOf: 2026-12-01 }
+repo: PunderWorks/CANBridge      # source of docs + design files
+docsRef: v1.2.0                  # git tag/commit to pull docs from
+revision: v1.2                   # board revision shown on the page
+links:                           # paths inside the repo; rendered as GitHub links
+  firmware: firmware/
+  bom: hardware/bom.csv
+  assembly: docs/assembly.md
+images:
+  - ./images/canbridge-top.jpg
+specs:
+  - label: Input voltage
+    value: 7–24 V
+related: [amidala]
+---
+Freeform product description (Markdown).
+```
+
+Rules:
+
+- At least one `orders` entry is required when `status: available`. Order buttons link to those URLs and nowhere else. Button labels come from the data (e.g. "Assembled · Order on PCBWay").
+- Provider names, labels and logos live in one provider map, not in components or copy, so adding a provider means changing data, not code.
+- Show the estimated cost as an estimate, with its `asOf` date. Fab-house prices change and depend on quantity and shipping.
+- Docs are pinned to `docsRef`, so a build is reproducible and docs always match the board revision being sold. Don't build from `main`.
+
+### FAQ (`src/content/faq/<slug>.md`)
+
+Frontmatter: `question`, `order`. The body is the answer. The FAQ page is generated from this collection.
+
+### Docs (pulled from board repos)
+
+Every board repo uses the **same docs structure** so the docs read consistently:
+
+```
+docs/
+├── index.md            # overview: what it is, what it pairs with
+├── pinout.md
+├── wiring.md
+├── firmware.md         # flashing / config (omit for passive boards)
+├── troubleshooting.md
+└── images/
+```
+
+- A custom Astro content loader in `src/content.config.ts` fetches `docs/` from each board's `repo` at `docsRef` during the build. Prefer the GitHub API or tarball download over git submodules.
+- Docs frontmatter: `title`, `order` (sidebar position), optional `description`.
+- If a board repo is missing a required page, **fail the build with a clear message** naming the board and the missing file. Don't silently skip it.
+- Rewrite relative links and image paths so they resolve on the site.
+- Authenticate with a `GITHUB_TOKEN` environment variable to avoid rate limits. Never commit it.
+
+## Ordering & money: what the site must say
+
+**Decided:**
+
+- **Assembled boards** are ordered from the board's **PCBWay shared project**.
+- **Bare PCBs** are ordered with a one-click link to **JLCPCB or PCBWay**.
+- The site itself takes no payments and has no checkout. The fab house handles payment, shipping and returns, and the site should say so plainly.
+- PCBWay pays shared-project authors a commission (currently 10% of the PCB and SMT assembly amounts). It doesn't raise the buyer's price. **PunderWorks gives that commission to charity.** The FAQ explains this. **Exact wording is Jess's. Don't invent the policy details** (which charity, how often, etc.).
+- Assembly orders depend on an accurate BOM. Board pages offering assembly link to the BOM in the board repo, and docs note any parts the buyer has to source or solder themselves.
+
+## Identity & design
+
+- Site name: **"Jessica's PunderWorks"**. The shop is **PunderWorks** (capital P, capital W, one word).
+- PunderWorks has **its own identity built around the PunderWorks logo**, separate from jessicajaniuk.com. Don't reuse the personal site's dark purple theme.
+- **Logo files** are in `assets/`. Don't redraw or "improve" the logo, and don't edit the source files. The dome also works as Jess's maker's mark on PCB silkscreen.
+
+  | File | Use |
+  | --- | --- |
+  | `PunderWorks-dome-only-color.svg` | Header mark (next to "Jessica's PunderWorks" set in type) and favicon |
+  | `PunderWorks-wordmark-color.svg` | Landing-page lockup with the dome |
+  | `PunderWorks-color.svg` | Full lockup (dome + wordmark), e.g. social share images |
+  | `PunderWorks-black.svg`, `-white.svg` | Single-color lockups; fully vector |
+
+- The color SVGs embed PNGs at roughly 520px wide (dome trace, eye, wordmark), so they aren't fully vector. They're sharp up to about 250px wide on high-DPI screens. Don't scale them up for large hero art. Load them with `<img>` rather than inlining them: the dome-only and wordmark files both use the internal id `_Image1`, which would clash on one page.
+- **Palette** comes from the logo:
+
+  | Token | Hex | Use |
+  | --- | --- | --- |
+  | violet | `#9800FF` | Primary: buttons, links, headings. 5.6:1 on white, AA for text. |
+  | magenta | `#F800FF` | Focus rings, hover, small highlights. 3.3:1 on white, never small text. |
+  | pink | `#FF8CE8` | Decorative fills and accents. Not for text. |
+
+- **Light and dark modes.** Light is a near-white lavender background with near-black plum text. Dark is a "black soldermask" look: true black or near-black, not the personal site's purple. Follow `prefers-color-scheme` by default with a toggle that remembers the choice, and set the theme before first paint (no flash). Check contrast in both modes.
+- Decorative motifs come from the logo: rounded traces ending in via dots, the dome arc.
+- Use CSS custom properties (design tokens) in `src/styles/` so the theme can change in one place.
+- Tone: friendly hobby shop, maker-to-maker, practical. Dry puns are welcome in small doses (404 page, footer, FAQ), never in specs or safety info.
+- Accessibility: semantic HTML, alt text on every board photo, visible focus states, AA contrast minimum.
+- Performance: static HTML first, optimized images (`astro:assets`), minimal client JS.
+
+## Working conventions
+
+- **Explain the plan before implementing.** For anything beyond a small fix, outline the approach and wait for a go-ahead.
+- Ask clarifying questions when requirements are ambiguous rather than guessing.
+- Keep changes small and focused; one concern per PR.
+- Don't add dependencies without saying why. Prefer Astro built-ins.
+- **Long-running commands** (installs, builds, dev servers): watch them closely and time out after about **60 seconds**. If something runs for more than a minute or two, assume it's stuck. Stop and report it instead of waiting.
+- Don't put real payment details, API tokens or fab-house / vendor account credentials anywhere in the repo.
+
+## Commands
+
+_To be filled in once the project is scaffolded (dev, build, preview, test, lint, format)._
+
+## Open decisions
+
+- [ ] Typefaces (proposed: a flared Optima-style sans for headings such as Belleza or Tenor Sans, Atkinson Hyperlegible for body text, a monospace for specs)
+- [ ] Fully vector color logo exports (only needed for large hero art)
+- [ ] FAQ wording, including the charity details
+- [ ] Exact board slugs, repos and docs tags for the launch lineup
+- [ ] Discord invite link for the support page
+- [ ] Whether to add punder.works later as a redirect
+- [ ] Analytics (if any; privacy-friendly only)
