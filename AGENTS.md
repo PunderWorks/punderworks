@@ -164,8 +164,16 @@ docs/
 
 - Site name: **"Jessica's PunderWorks"**. The shop is **PunderWorks** (capital P, capital W, one word).
 - PunderWorks has **its own identity built around the PunderWorks logo**, separate from jessicajaniuk.com. Don't reuse the personal site's dark purple theme.
-- **Logo files** are in `assets/`. The full lockups combine the dome symbol with a "PUNDERWORKS" wordmark. Jess is adding **separate color SVGs for the dome only and the wordmark only**. Use the dome-only file for the header mark and favicon, and set "Jessica's PunderWorks" in type next to it. Don't redraw or "improve" the logo, and don't edit the source files. The dome also works as Jess's maker's mark on PCB silkscreen.
-- `PunderWorks-color.svg` embeds three PNGs (dome trace, eye, wordmark), so it isn't fully vector; `-black.svg` and `-white.svg` are. When inlining an SVG more than once on a page, prefix its internal ids so they don't collide.
+- **Logo files** are in `assets/`. Don't redraw or "improve" the logo, and don't edit the source files. The dome also works as Jess's maker's mark on PCB silkscreen.
+
+  | File | Use |
+  | --- | --- |
+  | `PunderWorks-dome-only-color.svg` | Header mark (next to "Jessica's PunderWorks" set in type) and favicon |
+  | `PunderWorks-wordmark-color.svg` | Landing-page lockup with the dome |
+  | `PunderWorks-color.svg` | Full lockup (dome + wordmark), e.g. social share images |
+  | `PunderWorks-black.svg`, `-white.svg` | Single-color lockups; fully vector |
+
+- The color SVGs embed PNGs at roughly 520px wide (dome trace, eye, wordmark), so they aren't fully vector. They're sharp up to about 250px wide on high-DPI screens. Don't scale them up for large hero art. Load them with `<img>` rather than inlining them: the dome-only and wordmark files both use the internal id `_Image1`, which would clash on one page.
 - **Palette** comes from the logo:
 
   | Token | Hex | Use |
@@ -197,7 +205,7 @@ _To be filled in once the project is scaffolded (dev, build, preview, test, lint
 ## Open decisions
 
 - [ ] Typefaces (proposed: a flared Optima-style sans for headings such as Belleza or Tenor Sans, Atkinson Hyperlegible for body text, a monospace for specs)
-- [ ] Dome-only and wordmark-only color SVGs (Jess is exporting these)
+- [ ] Fully vector color logo exports (only needed for large hero art)
 - [ ] FAQ wording, including the charity details
 - [ ] Exact board slugs, repos and docs tags for the launch lineup
 - [ ] Discord invite link for the support page
