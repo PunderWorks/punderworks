@@ -6,6 +6,7 @@ import {
   docsBoardFor,
   formatAsOf,
   formatCost,
+  formatList,
   githubUrl,
   landingBoards,
   lowestCost,
@@ -229,6 +230,15 @@ describe('providerList', () => {
 
   it('is empty with no orders', () => {
     expect(providerList([])).toBe('');
+  });
+});
+
+describe('formatList', () => {
+  it('joins two names with "and" and three or more with a serial comma', () => {
+    expect(formatList([])).toBe('');
+    expect(formatList(['PCBWay'])).toBe('PCBWay');
+    expect(formatList(['PCBWay', 'JLCPCB'])).toBe('PCBWay and JLCPCB');
+    expect(formatList(['PCBWay', 'JLCPCB', 'OSH Park'])).toBe('PCBWay, JLCPCB, and OSH Park');
   });
 });
 

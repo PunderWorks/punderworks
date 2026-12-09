@@ -195,9 +195,13 @@ export function compareBoards(a: Sortable, b: Sortable): number {
 
 /** "PCBWay", "PCBWay and JLCPCB": the providers a board can be ordered from, in order, once each. */
 export function providerList(orders: readonly { provider: ProviderId }[]): string {
-  const names = [...new Set(orders.map((o) => providerName(o.provider)))];
-  if (names.length <= 1) return names[0] ?? '';
-  return `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+  return formatList([...new Set(orders.map((o) => providerName(o.provider)))]);
+}
+
+/** Join names into prose, with a serial (Oxford) comma: "A, B, and C". */
+export function formatList(names: readonly string[]): string {
+  if (names.length <= 2) return names.join(' and ');
+  return `${names.slice(0, -1).join(', ')}, and ${names.at(-1)}`;
 }
 
 /**
