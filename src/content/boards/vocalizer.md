@@ -1,7 +1,6 @@
 ---
-# TODO(Jess): placeholder entry. Replace the tagline and description, and add
-# docsRef (once the repo has the shared docs/ layout), revision, links, orders,
-# images, and specs once known.
+# TODO(Jess): add docsRef (once the repo has the shared docs/ layout), revision,
+# links, orders, photos, and specs once known.
 name: Vocalizer
 tagline: "An HCR-compatible sound board for droid vocals."
 repo: PunderWorks/VocalizerCAN

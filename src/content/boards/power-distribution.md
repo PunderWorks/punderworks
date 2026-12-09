@@ -1,9 +1,8 @@
 ---
-# TODO(Jess): check the tagline, specs, and description, and add revision,
-# orders, and images. No docs pages: the BOM and the README's assembly steps
-# are linked instead.
+# TODO(Jess): add revision, orders, and photos. No docs pages: the BOM and the
+# README's assembly steps are linked instead.
 name: Power Distribution
-tagline: "Lever-terminal power distribution over shared power planes."
+tagline: "Easy power distribution with WAGOs."
 repo: PunderWorks/PowerBoards
 status: coming-soon
 featured: false

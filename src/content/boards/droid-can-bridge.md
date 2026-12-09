@@ -1,9 +1,8 @@
 ---
-# TODO(Jess): placeholder entry. Replace the tagline and description, and add
-# docsRef (once the repo has the shared docs/ layout), revision, links, orders,
-# images, and specs once known.
+# TODO(Jess): add docsRef (once the repo has the shared docs/ layout), revision,
+# links, orders, photos, and specs once known.
 name: Droid CAN Bridge
-tagline: "A CAN bus bridge for droid builds."
+tagline: "Use CAN bus with any board that has a UART."
 repo: PunderWorks/DroidCANBridge
 status: coming-soon
 featured: false
@@ -19,4 +18,6 @@ images:
     kind: render
 ---
 
-Full details for Droid CAN Bridge are coming soon.
+Want to use CAN bus, but the board you are using doesn't have CAN bus on it? The Droid CAN Bridge is designed just for this purpose! This board takes in CAN bus messages and translates them directly into serial, and vice versa.
+
+It also has a 5 V passthrough line. So you don't need to worry about providing yet another set of power leads to your boards. All you have to do is configure the CAN bus node, and you should be good to go.

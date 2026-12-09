@@ -1,7 +1,6 @@
 ---
-# TODO(Jess): placeholder entry. Replace the tagline and description, and add
-# docsRef (once the repo has the shared docs/ layout), revision, links, orders,
-# images, and specs once known.
+# TODO(Jess): add docsRef (once the repo has the shared docs/ layout), revision,
+# links, orders, photos, and specs once known.
 name: Droid Power Sense
 tagline: "Power sensing for droid builds."
 repo: PunderWorks/DroidPowerSense
@@ -19,4 +18,18 @@ images:
     kind: render
 ---
 
-Full details for Droid Power Sense are coming soon.
+Do you want more details about your battery levels and current draw? The Droid Power Sense board is your answer. It senses your droid's full battery levels, reads the current usage, and reports out on that data.
+
+**Power switch with zero drain.** Back-to-back MOSFETs under an LM5060 controller switch up to 30 A continuous (60 A peak). A small remote switch turns the droid on and off; with the switch off, the fitted battery draws nothing beyond semiconductor leakage (< 1 µA).
+
+**Works with common droid batteries:** 9–32 V, for example 12 V lead-acid, 18 V / 20 V Max power-tool packs, and 24 V LiPo / LiFePO4.
+
+**Protection:** reverse battery, input and output surge (TVS), motor flyback, under- and over-voltage cutoff, and an overcurrent / short-circuit trip. The turn-on is soft-started so large motor-controller capacitors don't cause a current spike.
+
+**Telemetry:** battery voltage (readable even with the load switched off), load voltage and current (±164 A range, 5 mA resolution), reported over CAN FD (daisy-chainable) and a level-shifted UART (3.3 V or 5 V).
+
+**Lit remote switches:** supports plain switches and switches with a built-in light that is on whenever the droid is on. Firmware can blink it.
+
+**Two-circuit droids:** a circuit ID jumper lets two boards (one per circuit) identify themselves.
+
+**Serviceable:** the ESP32-C5 module plugs into sockets and programs over its own USB-C.

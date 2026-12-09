@@ -1,7 +1,6 @@
 ---
-# TODO(Jess): placeholder entry. Replace the tagline and description, and add
-# docsRef (once the repo has the shared docs/ layout), revision, links, orders,
-# images, and specs once known.
+# TODO(Jess): add docsRef (once the repo has the shared docs/ layout), revision,
+# links, orders, photos, and specs once known.
 name: SwitchBoard
 tagline: "Passes power through so you can switch it with low-power switches."
 repo: PunderWorks/SwitchBoard
@@ -19,4 +18,4 @@ images:
     kind: render
 ---
 
-Full details for SwitchBoard are coming soon.
+Want to use low current lighted power switches with your droid, rather than expensive high current ones? SwitchBoard is your solution. It takes the basics from Droid Power Sense, but as a bare PCB for you to assemble. It lets you use your favorite low current lighted switches for your circuits.
