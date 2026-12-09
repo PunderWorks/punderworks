@@ -40,7 +40,7 @@ The site is a Worker that serves only static assets. `wrangler.jsonc` holds its 
    - **Deploy command:** `npx wrangler deploy`
    - **Production branch:** `main`
 3. Under **Settings → Build → Variables and secrets**, add `GITHUB_TOKEN`: a fine-grained token with read-only access to public repos. The build uses it to pull board docs without hitting GitHub's rate limits. Store it as a secret, and never commit it.
-4. Deploy. Cloudflare builds every push to `main` and uploads a preview version for other branches.
+4. Deploy. Cloudflare builds every push to `main` and runs `wrangler preview` for other branches, which needs the `previews` block in `wrangler.jsonc`.
 5. Under **Settings → Domains & Routes**, add `punderworks.com` (and `www.punderworks.com`, if wanted). The domain has to be managed in Cloudflare first.
 
 The site is live at https://punderworks.jessica-janiuk.workers.dev until the domain is set up.
