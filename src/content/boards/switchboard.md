@@ -18,4 +18,4 @@ images:
     kind: render
 ---
 
-Want to use low current lighted power switches with your droid, rather than expensive high current ones? SwitchBoard is your solution. It takes the basics from Droid Power Sense, but as a bare PCB for you to assemble. It lets you use your favorite low current lighted switches for your circuits.
+Want to use low-current lighted power switches with your droid, rather than expensive high-current ones? SwitchBoard is your solution. It takes the basics from Droid Power Sense, but as a bare PCB for you to assemble. It lets you use your favorite low-current lighted switches for your circuits.

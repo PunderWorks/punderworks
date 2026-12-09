@@ -1,6 +1,6 @@
 ---
 # TODO(Jess): add docsRef (once the repo has the shared docs/ layout), revision,
-# links, orders, photos, and specs once known.
+# links, orders, and photos once known.
 name: Droid Power Sense
 tagline: "Power sensing for droid builds."
 repo: PunderWorks/DroidPowerSense
@@ -8,6 +8,21 @@ status: coming-soon
 featured: false
 sortOrder: 50
 related: []
+specs:
+  - label: Battery voltage
+    value: 9–32 V
+  - label: Switched current
+    value: 30 A continuous, 60 A peak
+  - label: Off-state drain
+    value: < 1 µA
+  - label: Current sensing
+    value: ±164 A range, 5 mA resolution
+  - label: Telemetry
+    value: CAN FD (daisy-chainable), UART (3.3 V or 5 V)
+  - label: Controller
+    value: ESP32-C5 module, socketed, USB-C
+  - label: Power switch
+    value: LM5060 with back-to-back MOSFETs
 # Renders from the board repo until there are photos. Put a photo first when you have one.
 images:
   - src: ./images/droid-power-sense-front.png
