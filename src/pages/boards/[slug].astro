@@ -1,6 +1,7 @@
 ---
 import type { GetStaticPaths } from 'astro';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { docUrl } from '../../lib/docs/pages';
 import BoardArt from '../../components/BoardArt.astro';
 import BoardCard from '../../components/BoardCard.astro';
 import OrderOptions from '../../components/OrderOptions.astro';
@@ -24,6 +25,9 @@ const { name, tagline, status, revision, orders, addOns, repo, docsRef, links, i
   board.data;
 const { Content } = await render(board);
 const related = resolveRelated(board.id, board.data.related, all);
+const hasDocs =
+  docsRef !== undefined &&
+  (await getCollection('docs', (d) => d.data.board === board.id)).length > 0;
 const allOrders = [...orders, ...addOns.flatMap((a) => a.orders)];
 const sellers = providerList(allOrders);
 const hasAssembled = allOrders.some((o) => o.kind === 'assembled');
@@ -147,6 +151,11 @@ const buildLinks = repo
                     <a href={href}>{label}</a>
                   </li>
                 ))}
+                {hasDocs && (
+                  <li>
+                    <a href={docUrl(board.id, '')}>Documentation</a>
+                  </li>
+                )}
                 <li>
                   <a href={githubUrl(repo, undefined, docsRef)}>Source on GitHub</a>
                 </li>

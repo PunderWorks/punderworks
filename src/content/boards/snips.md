@@ -1,8 +1,10 @@
 ---
 # TODO(Jess): placeholder entry. Replace the tagline and description, and add
-# repo, docsRef, revision, links, orders, images and specs once known.
+# docsRef (once the repo has the shared docs/ layout), revision, links, orders,
+# images and specs once known.
 name: Snips
 tagline: "Split wireless droid controllers: left and right halves share one PCB."
+repo: PunderWorks/SnipsControllers
 status: coming-soon
 featured: true
 sortOrder: 30

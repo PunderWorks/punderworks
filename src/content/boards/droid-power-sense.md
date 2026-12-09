@@ -1,8 +1,10 @@
 ---
 # TODO(Jess): placeholder entry. Replace the tagline and description, and add
-# repo, docsRef, revision, links, orders, images and specs once known.
+# docsRef (once the repo has the shared docs/ layout), revision, links, orders,
+# images and specs once known.
 name: Droid Power Sense
 tagline: "Power sensing for droid builds."
+repo: PunderWorks/DroidPowerSense
 status: coming-soon
 featured: false
 sortOrder: 50

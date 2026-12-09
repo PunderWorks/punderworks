@@ -155,11 +155,12 @@ docs/
 └── images/
 ```
 
-- A custom Astro content loader in `src/content.config.ts` fetches `docs/` from each board's `repo` at `docsRef` during the build. Prefer the GitHub API or tarball download over git submodules.
-- Docs frontmatter: `title`, `order` (sidebar position), optional `description`.
-- If a board repo is missing a required page, **fail the build with a clear message** naming the board and the missing file. Don't silently skip it.
-- Rewrite relative links and image paths so they resolve on the site.
-- Authenticate with a `GITHUB_TOKEN` environment variable to avoid rate limits. Never commit it.
+- The `docs` collection's loader (`src/lib/docs/loader.ts`) pulls `docs/` from each board's `repo` at its `docsRef` during the build: one GitHub API call lists the folder, then each page is downloaded raw.
+- **`repo` alone** turns on GitHub links (source, issues) but pulls no docs. **Add `docsRef` only once the repo follows the layout above**, pinned to a tag or commit.
+- Docs frontmatter: `title` (required), `order` (sidebar position), optional `description`. `index.md` is always first, as the board's docs home (`/docs/<board>/`).
+- If a board with a `docsRef` is missing a required page (`index`, `pinout`, `wiring`, `troubleshooting`; `firmware` is optional), **the build fails** naming the board, repo, ref and missing files.
+- Links are rewritten (`src/lib/docs/links.ts`): links to other doc pages become `/docs/<board>/<page>/`, other relative links go to GitHub at the ref, and images load from `raw.githubusercontent.com` at the ref. Copying images into the build (to optimize them) is a possible follow-up.
+- Set a `GITHUB_TOKEN` environment variable (in Cloudflare Pages too) to avoid GitHub API rate limits; the build warns without one. A token with read-only access to public repos is enough. Never commit it.
 
 ## Ordering & money: what the site must say
 
@@ -236,7 +237,9 @@ CI (`.github/workflows/ci.yml`) runs `pnpm test` and `pnpm build` on every PR. L
 - [ ] Fully vector color logo exports (needed for large hero art)
 - [ ] A dome PNG (180×180) for the apple-touch-icon. Astro won't rasterize SVGs without enabling `image.dangerouslyProcessSVG` site-wide.
 - [ ] FAQ wording, including the charity details
-- [ ] Exact board slugs, repos and docs tags for the launch lineup
+- [ ] Docs tags: no board repo has the shared `docs/` layout yet, so no board has a `docsRef`
+- [ ] Repo for Amidala Lite (all other boards have one in the PunderWorks org; Power Distribution and Power Regulator share `PowerBoards`)
+- [ ] Whether `SwitchBoard` (in the PunderWorks org) belongs in the lineup
 - [ ] Discord invite link for the support page
 - [ ] Whether to add punder.works later as a redirect
 - [ ] Analytics (if any; privacy-friendly only)

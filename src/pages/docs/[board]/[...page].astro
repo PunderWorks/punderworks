@@ -1,0 +1,228 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection, getEntry, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { githubUrl } from '../../../lib/boards';
+import { docUrl } from '../../../lib/docs/pages';
+import { compareDocs } from '../../../lib/docs/schema';
+
+export const getStaticPaths = (async () => {
+  const docs = await getCollection('docs');
+  return docs.map((doc) => ({
+    params: { board: doc.data.board, page: doc.data.page || undefined },
+    props: {
+      doc,
+      siblings: docs.filter((d) => d.data.board === doc.data.board).sort((a, b) => compareDocs(a.data, b.data)),
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  doc: CollectionEntry<'docs'>;
+  siblings: CollectionEntry<'docs'>[];
+}
+
+const { doc, siblings } = Astro.props;
+const { board: boardId, page, title, description, repo, ref } = doc.data;
+const board = await getEntry('boards', boardId);
+if (!board) throw new Error(`Docs reference unknown board "${boardId}"`);
+const { Content } = await render(doc);
+const index = siblings.findIndex((s) => s.id === doc.id);
+const prev = siblings[index - 1];
+const next = siblings[index + 1];
+const boardName = board.data.name;
+---
+
+<BaseLayout title={`${title} · ${boardName} docs`} description={description ?? `${title} for ${boardName}.`}>
+  <div class="container docs">
+    <aside class="sidebar">
+      <nav aria-labelledby="docs-nav-heading">
+        <p id="docs-nav-heading" class="board">
+          <a href={`/boards/${boardId}/`}>{boardName}</a> docs
+        </p>
+        <ul>
+          {
+            siblings.map((s) => (
+              <li>
+                <a
+                  href={docUrl(boardId, s.data.page)}
+                  aria-current={s.id === doc.id ? 'page' : undefined}
+                >
+                  {s.data.title}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="source">
+          From <a href={githubUrl(repo, 'docs/', ref)}>{repo}</a> at <code>{ref}</code>
+        </p>
+      </nav>
+    </aside>
+
+    <article class="doc">
+      <h1>{title}</h1>
+      <div class="doc-body">
+        <Content />
+      </div>
+
+      <nav class="pager" aria-label="Previous and next page">
+        {prev && (
+          <a class="prev" href={docUrl(boardId, prev.data.page)}>
+            <span>Previous</span>
+            {prev.data.title}
+          </a>
+        )}
+        {next && (
+          <a class="next" href={docUrl(boardId, next.data.page)}>
+            <span>Next</span>
+            {next.data.title}
+          </a>
+        )}
+      </nav>
+      <p class="edit">
+        Spotted a mistake?{' '}
+        <a href={githubUrl(repo, `docs/${page || 'index'}.md`, ref)}>View this page on GitHub</a>.
+      </p>
+    </article>
+  </div>
+</BaseLayout>
+
+<style>
+  .docs {
+    display: grid;
+    grid-template-columns: 14rem minmax(0, 1fr);
+    gap: var(--space-12);
+    padding-top: var(--space-8);
+  }
+
+  .sidebar nav {
+    position: sticky;
+    top: var(--space-6);
+  }
+
+  .board {
+    font-family: var(--font-heading);
+    font-size: var(--text-lg);
+    margin-bottom: var(--space-3);
+  }
+
+  .sidebar ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-left: 2px solid var(--color-line);
+  }
+
+  .sidebar li a {
+    display: block;
+    padding: var(--space-2) var(--space-4);
+    margin-left: -2px;
+    border-left: 2px solid transparent;
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+
+  .sidebar li a:hover {
+    color: var(--color-link);
+  }
+
+  .sidebar li a[aria-current='page'] {
+    border-left-color: var(--color-accent);
+    color: var(--color-link);
+    font-weight: 700;
+  }
+
+  .source {
+    margin-top: var(--space-4);
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+
+  .doc {
+    max-width: 72ch;
+  }
+
+  .doc-body :global(:is(h2, h3)) {
+    margin-top: var(--space-8);
+  }
+
+  .doc-body :global(:is(ul, ol)) {
+    padding-left: 1.25em;
+  }
+
+  .doc-body :global(img) {
+    height: auto;
+    border-radius: var(--radius-md);
+  }
+
+  .doc-body :global(pre) {
+    overflow-x: auto;
+    padding: var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+  }
+
+  .doc-body :global(table) {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+  }
+
+  .doc-body :global(:is(th, td)) {
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-line);
+    text-align: left;
+  }
+
+  .doc-body :global(th) {
+    background: var(--color-tint);
+  }
+
+  .pager {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-top: var(--space-12);
+  }
+
+  .pager a {
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    font-weight: 700;
+  }
+
+  .pager span {
+    font-size: var(--text-sm);
+    font-weight: 400;
+    color: var(--color-muted);
+  }
+
+  .next {
+    margin-left: auto;
+    text-align: right;
+  }
+
+  .edit {
+    margin-top: var(--space-6);
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+
+  @media (max-width: 48rem) {
+    .docs {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-6);
+    }
+
+    .sidebar nav {
+      position: static;
+    }
+  }
+</style>
