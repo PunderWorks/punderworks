@@ -15,7 +15,7 @@ specs:
   - label: Wireless
     value: Bluetooth LE and ESP-NOW; XBee 3 (Zigbee) with the XBee Carrier
   - label: Buttons
-    value: "13 programmable buttons per controller, including the stick click"
+    value: 13 assignable buttons per controller, counting the trigger and the stick click
   - label: Trigger
     value: Hall-effect analog trigger
   - label: Thumbstick
@@ -73,7 +73,7 @@ Each controller's board is 70 × 30 mm. The printed shell around it is 80.7 × 3
 
 ### Controls
 
-**12 assignable buttons.** With Amidala, each button can have its own single-press, double-press, long-press, and alt-press actions: 53 unique button combinations per controller.
+**13 assignable buttons.** Counting the trigger and the stick click. With Amidala, each button can have its own single-press, double-press, long-press, and alt-press actions: 52 unique button combinations per controller.
 
 **Analog trigger.** A hall-effect trigger for smooth, proportional control.
 
@@ -98,6 +98,10 @@ Each controller's board is 70 × 30 mm. The printed shell around it is 80.7 × 3
 **Charges over USB-C.** Charging is built in, so there's no separate charger to carry.
 
 **Native power management.** The screen turns off when the controller is idle, and the controller sleeps until you press a button, so each charge goes further.
+
+### Carrying case
+
+**Print a case for them.** The printable carrying case is shaped like R2-D2, with a magnetic flip-top dome lid, and holds both controllers. It comes in versions for the standard and pouch-cell shells, and its files are in the [Snips repo](https://github.com/PunderWorks/SnipsControllers/tree/HEAD/case/).
 
 ### The XBee Carrier
 
