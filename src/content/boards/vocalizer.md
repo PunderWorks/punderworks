@@ -7,6 +7,21 @@ repo: PunderWorks/VocalizerCAN
 status: coming-soon
 featured: false
 sortOrder: 80
+specs:
+  - label: Host
+    value: Teensy 4.1, socketed (bought separately), running the HCR vocalizer
+  - label: Audio
+    value: SGTL5000 codec, line out up to 2 Vrms on a 3.5 mm jack and JST-XH
+  - label: CAN
+    value: Classic CAN 2.0, 2 × JST-XH for daisy-chaining, termination jumper
+  - label: Serial
+    value: 2 ports on JST-XH, each 3.3 V or 5 V by jumper
+  - label: I2C
+    value: 3.3 V, JST-XH in Qwiic pin order
+  - label: Power in
+    value: 5 V on a WAGO lever terminal, reverse-polarity protected
+  - label: Size
+    value: 80 × 47.25 mm, 4 M3 holes
 related: []
 links:
   bom: PCB/production/bom/

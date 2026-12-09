@@ -9,13 +9,19 @@ featured: false
 sortOrder: 100
 specs:
   - label: Input voltage
-    value: 9–32 V
+    value: 9–32 V (14–32 V with the 12 V module)
   - label: Output current
     value: 6 A (5 A with the 12 V module)
   - label: Regulator
     value: Pololu D42V55Fx (any output voltage)
   - label: Outputs
-    value: 4 × WAGO 2601
+    value: 4 × WAGO 2601, sharing the total current
+  - label: Protection
+    value: Reverse polarity, over-current, and over-temperature (in the module)
+  - label: Wire
+    value: 26–16 AWG
+  - label: Size
+    value: 55.5 × 46 mm, 4 M3 holes
 related: [power-distribution, switchboard]
 links:
   parts: PCB/regulator/README.md#what-to-buy

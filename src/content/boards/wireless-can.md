@@ -7,6 +7,19 @@ repo: PunderWorks/WirelessCAN
 status: coming-soon
 featured: false
 sortOrder: 60
+specs:
+  - label: Controller
+    value: ESP32-C3 module
+  - label: Wireless
+    value: ESP-NOW between boards
+  - label: CAN
+    value: Classic CAN 2.0, 2 × JST-XH for daisy-chaining, termination jumper
+  - label: Power in
+    value: 5 V on a WAGO lever terminal (reverse-polarity protected) or USB-C
+  - label: Programming
+    value: USB-C
+  - label: Size
+    value: 48 × 32 mm, 3 M3 holes
 related: []
 links:
   bom: PCB/production/bom/

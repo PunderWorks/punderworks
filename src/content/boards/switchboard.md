@@ -7,6 +7,21 @@ repo: PunderWorks/SwitchBoard
 status: coming-soon
 featured: false
 sortOrder: 95
+specs:
+  - label: Input voltage
+    value: 12–25.2 V (FLEX 24 V battery)
+  - label: Switched current
+    value: 10 A maximum, about 0.1 V drop
+  - label: Off-state drain
+    value: "< 1 µA"
+  - label: Remote switch
+    value: JST-XH, plain or lit switches; same pinout as Droid Power Sense
+  - label: Terminals
+    value: WAGO 2601 lever terminals in and out
+  - label: Protection
+    value: "None on the board: fit it behind a blade fuse and check polarity"
+  - label: Size
+    value: 39.8 × 39.6 mm, 4 M3 holes
 related: [power-distribution, power-regulator]
 links:
   parts: README.md#bill-of-materials

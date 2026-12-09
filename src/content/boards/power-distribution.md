@@ -9,9 +9,13 @@ featured: false
 sortOrder: 90
 specs:
   - label: Current
-    value: 17.5 A total
+    value: 17.5 A total (10 A to the UL/CSA rating)
   - label: Terminals
-    value: WAGO 2601 lever terminals
+    value: 6 WAGO 2601 lever terminals (5 on the inline board); any one can be the input
+  - label: Wire
+    value: 26–16 AWG; 16 AWG for full current
+  - label: Size
+    value: 45.5 × 37 mm (inline 65.5 × 24 mm), 4 M3 holes
 related: [power-regulator, switchboard]
 links:
   parts: PCB/distribution/README.md#what-to-buy

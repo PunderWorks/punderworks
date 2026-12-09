@@ -26,6 +26,14 @@ specs:
     value: ESP32-C5 module, socketed, USB-C
   - label: Power switch
     value: LM5060 with back-to-back MOSFETs
+  - label: Power connectors
+    value: XT60 in and out
+  - label: Protection
+    value: Reverse battery and surge; cuts out below about 7.5 V and above about 38 V
+  - label: Remote switch
+    value: JST-XH, plain or lit switches
+  - label: Size
+    value: 76 × 58 mm, 4 M3 holes
 # Renders from the board repo until there are photos. Put a photo first when you have one.
 images:
   - src: ./images/droid-power-sense-front.png
