@@ -81,7 +81,7 @@ Amidala Lite runs the same open-source firmware as [Amidala](/boards/amidala/), 
 
 ### Sound and the rest of the droid
 
-**Native vocalizer support.** Amidala Lite speaks HCR (Human Cyborg Relations) natively, including emotes and Muse mode, whether the vocalizer is wired to the board or runs on a WCB. VMusic2 sound boards work too.
+**Native vocalizer support.** Amidala Lite speaks HCR (Human Cyborg Relations) natively, including emotes and Muse mode, whether the vocalizer is wired to the board or runs on a WCB.
 
 **Joins the WCB network directly.** Amidala Lite connects straight to a [WCB](https://github.com/greghulette/WCBClient) ESP-NOW mesh, so it can send commands to the other boards in your droid with no extra wiring.
 
