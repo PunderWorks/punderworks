@@ -3,6 +3,9 @@ import { Image } from 'astro:assets';
 import jessica from '../../assets/jessica.jpg';
 import DraftLabel from '../components/DraftLabel.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+/** Sauce+ video from Open Sauce 2026, starting at Jessica's interview (6:31). */
+const INTERVIEW = { id: 'fqNuXViFePQ', start: 391 };
 ---
 
 <BaseLayout title="About" description="Who Jessica is, and why PunderWorks exists.">
@@ -54,6 +57,27 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           </p>
           <!-- TODO(Jess): the story behind PunderWorks, and the name. -->
         </section>
+
+        <section aria-labelledby="interview">
+          <h2 id="interview">Jessica at Open Sauce 2026</h2>
+          <p>
+            Emily the Engineer interviewed Jessica about her droid for Sauce+ at Open Sauce 2026.
+          </p>
+          <div class="video">
+            <iframe
+              src={`https://www.youtube-nocookie.com/embed/${INTERVIEW.id}?start=${INTERVIEW.start}`}
+              title="Emily the Engineer interviews Jessica about her droid at Open Sauce 2026, on Sauce+"
+              loading="lazy"
+              allow="encrypted-media; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen></iframe>
+          </div>
+          <p>
+            <a href={`https://www.youtube.com/watch?v=${INTERVIEW.id}&t=${INTERVIEW.start}s`}
+              >Watch the interview on YouTube</a
+            >
+          </p>
+        </section>
       </div>
     </div>
 
@@ -97,6 +121,18 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     display: block;
     width: 100%;
     height: auto;
+    border-radius: var(--radius-md);
+  }
+
+  .video {
+    aspect-ratio: 16 / 9;
+    margin-block: var(--space-4);
+  }
+
+  .video iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
     border-radius: var(--radius-md);
   }
 
