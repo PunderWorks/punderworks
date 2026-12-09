@@ -61,7 +61,7 @@ Amidala Lite runs the same open-source firmware as [Amidala](/boards/amidala/), 
 
 **Every button does four things.** Each button can have a single-press, double-press, long-press, and alt-press action, so a pair of controllers covers a lot of droid.
 
-**Stick gestures.** Define up to 10 dome-stick gestures, like up-up-down, and trigger any action with them.
+**Stick gestures.** Define your own dome-stick gestures, like up-up-down, and trigger any action with them.
 
 ### Drive and dome
 
