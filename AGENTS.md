@@ -196,17 +196,18 @@ docs/
 
 - Site name: **"Jessica's PunderWorks"**. The shop is **PunderWorks** (capital P, capital W, one word).
 - PunderWorks has **its own identity built around the PunderWorks logo**, separate from jessicajaniuk.com. Don't reuse the personal site's dark purple theme.
-- **Logo files** are in `assets/`. Don't redraw or "improve" the logo, and don't edit the source files. The dome also works as Jess's maker's mark on PCB silkscreen.
+- **Logo files** are in `assets/`. Don't redraw or "improve" the logo, and don't edit the source files (except the outline block in `PunderWorks.svg`, below). The dome also works as Jess's maker's mark on PCB silkscreen.
 
   | File | Use |
   | --- | --- |
-  | `PunderWorks-color.svg` | Full lockup (dome + wordmark): the site header, through `src/components/Lockup.astro` |
+  | `PunderWorks.svg` | Full lockup (dome + wordmark), fully vector: the site header, through `src/components/Lockup.astro` |
+  | `PunderWorks-color.svg` | Earlier full lockup with embedded PNGs; no longer used by the site |
   | `PunderWorks-dome-only-color.svg` | Favicon, and anywhere the mark must be tiny |
   | `PunderWorks-wordmark-color.svg` | Wordmark on its own, if a layout needs it |
   | `PunderWorks-black.svg`, `-white.svg` | Single-color lockups; fully vector |
 
 - **Site lockup:** the full logo with "Jessica's" set in Belleza over its empty top-left corner, tilted about 8.6° to match the wordmark. The overlay is HTML text sized in container units (`cqw`), so it scales with the logo; the logo file isn't touched. Use `Lockup.astro` rather than rebuilding it.
-- The color SVGs embed PNGs at roughly 520px wide (dome trace, eye, wordmark), so they aren't fully vector. They're sharp up to about 250px wide on high-DPI screens. Don't scale them up for large hero art. Load them with `<img>` rather than inlining them: the dome-only and wordmark files both use the internal id `_Image1`, which would clash on one page.
+- `PunderWorks.svg` is fully vector and sharp at any size. Its pink outline (contrast on dark backgrounds) is an SVG filter applied by a `<style>` block at the top of the file, added by hand: an Affinity re-export drops it, so copy the `<defs>` and `<style>` block back in. The other color SVGs embed PNGs at roughly 520px wide, so they're sharp only up to about 250px wide on high-DPI screens. Load logos with `<img>` rather than inlining them: their internal ids (`_Image1`, `Eye`) would clash on one page.
 - **Palette** comes from the logo:
 
   | Token | Hex | Use |
@@ -257,7 +258,7 @@ CI (`.github/workflows/ci.yml`) runs `pnpm coverage` (posting a summary to the r
 
 ## Open decisions
 
-- [ ] Fully vector color logo exports (needed for large hero art)
+- [ ] Fully vector dome-only and wordmark color exports (the full lockup, `PunderWorks.svg`, is done)
 - [ ] A dome PNG (180×180) for the apple-touch-icon. Astro won't rasterize SVGs without enabling `image.dangerouslyProcessSVG` site-wide.
 - [x] FAQ wording (Jess approved all entries; the commission entry doesn't name a charity)
 - [ ] Docs tags: no board repo has the shared `docs/` layout yet, so no board has a `docsRef` (Amidala links to its wiki instead)
