@@ -203,6 +203,7 @@ docs/
   | `PunderWorks.svg` | Full lockup (dome + wordmark), fully vector: the site header, through `src/components/Lockup.astro` |
   | `PunderWorks-color.svg` | Earlier full lockup with embedded PNGs; no longer used by the site |
   | `PunderWorks-dome-only-color.svg` | Favicon, and anywhere the mark must be tiny |
+  | `public/apple-touch-icon.png` | The icon iPhones use when the site is saved to the home screen. Made once from `PunderWorks.svg`: the wordmark group removed, rendered with sharp, trimmed, and fitted into 144 px on a 180×180 `#fcf9ff` square. Regenerate it if the logo changes |
   | `PunderWorks-wordmark-color.svg` | Wordmark on its own, if a layout needs it |
   | `PunderWorks-black.svg`, `-white.svg` | Single-color lockups; fully vector |
 
@@ -259,7 +260,6 @@ CI (`.github/workflows/ci.yml`) runs `pnpm coverage` (posting a summary to the r
 ## Open decisions
 
 - [ ] Fully vector dome-only and wordmark color exports (the full lockup, `PunderWorks.svg`, is done)
-- [ ] A dome PNG (180×180) for the apple-touch-icon. Astro won't rasterize SVGs without enabling `image.dangerouslyProcessSVG` site-wide.
 - [x] FAQ wording (Jess approved all entries; the commission entry doesn't name a charity)
 - [ ] Docs tags: no board repo has the shared `docs/` layout yet, so no board has a `docsRef` (Amidala links to its wiki instead)
 - [ ] Discord invite link for the support page
