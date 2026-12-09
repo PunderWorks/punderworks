@@ -110,6 +110,13 @@ export function boardSchema<I extends z.ZodType>(image: () => I) {
       links: linksSchema,
       /** Printable cases, jigs, and other extras in the repo. */
       extras: z.array(extraSchema).default([]),
+      /**
+       * The board's own logo, shown above its name. `monochrome` marks a
+       * single-colour dark logo, which is inverted in dark mode.
+       */
+      logo: z
+        .object({ src: image(), monochrome: z.boolean().default(false) })
+        .optional(),
       /** The first image is the card and page image. */
       images: z.array(imageSchema(image)).default([]),
       specs: z.array(z.object({ label: z.string().min(1), value: z.string().min(1) })).default([]),

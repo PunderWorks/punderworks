@@ -5,6 +5,9 @@
 name: Amidala
 tagline: "Droid control firmware, with shield boards to match."
 repo: PunderWorks/Amidala
+logo:
+  src: ./logos/amidala.png
+  monochrome: true   # black mark; inverted in dark mode
 docsUrl: https://github.com/PunderWorks/Amidala/wiki
 status: coming-soon
 featured: true
