@@ -2,10 +2,9 @@
 import type { GetStaticPaths } from 'astro';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import { docUrl } from '../../lib/docs/pages';
-import BoardArt from '../../components/BoardArt.astro';
+import Gallery from '../../components/Gallery.astro';
 import BoardCard from '../../components/BoardCard.astro';
 import BoardLogo from '../../components/BoardLogo.astro';
-import ImageLinks from '../../components/ImageLinks.astro';
 import OrderOptions from '../../components/OrderOptions.astro';
 import StatusBadge from '../../components/StatusBadge.astro';
 import TraceDivider from '../../components/TraceDivider.astro';
@@ -69,8 +68,7 @@ const boardLinks = repo ? buildLinks(repo, links, docsRef) : [];
 
     <div class="top">
       <div class="gallery">
-        <BoardArt image={images[0]} width={640} eager />
-        {images.length > 1 && <ImageLinks images={images} label={`${name} images`} />}
+        <Gallery images={images} label={`${name} images`} />
       </div>
 
       <div class="summary">
@@ -107,7 +105,7 @@ const boardLinks = repo ? buildLinks(repo, links, docsRef) : [];
                   <p>{addOn.description}</p>
                   {addOn.note && <p class="addon-note">{addOn.note}</p>}
                   {addOn.images.length > 0 && (
-                    <ImageLinks images={addOn.images} label={`${addOn.name} images`} />
+                    <Gallery images={addOn.images} label={`${addOn.name} images`} carousel={false} />
                   )}
                   {repo && buildLinks(repo, addOn.links, docsRef).length > 0 && (
                     <ul class="addon-links">

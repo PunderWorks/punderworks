@@ -1,0 +1,521 @@
+---
+/**
+ * A board's images: a carousel with thumbnails, plus a full-size viewer.
+ *
+ * - carousel (default): the large image is a swipeable carousel with prev/next
+ *   buttons and a counter; the thumbnails jump to an image; clicking the large
+ *   image opens the viewer.
+ * - carousel={false} (add-ons): thumbnails only; each opens the viewer.
+ *
+ * The viewer is a <dialog> with prev/next buttons, arrow keys, and swipe.
+ * Without JavaScript every image is a plain link to its full-size copy.
+ * Navigation logic is in src/lib/gallery.ts.
+ */
+import type { ImageMetadata } from 'astro';
+import { Image, getImage } from 'astro:assets';
+import BoardArt from './BoardArt.astro';
+import { positionLabel } from '../lib/gallery';
+
+interface Props {
+  images: { src: ImageMetadata; alt: string; kind: 'photo' | 'render' }[];
+  /** Accessible name, e.g. "Snips Controllers images". */
+  label: string;
+  carousel?: boolean;
+  /** Width of the large image in px. */
+  width?: number;
+}
+
+const { images, label, carousel = true, width = 640 } = Astro.props;
+const FULL_WIDTH = 1600;
+
+const items = await Promise.all(
+  images.map(async (image) => ({
+    ...image,
+    full: await getImage({
+      src: image.src,
+      width: Math.min(image.src.width, FULL_WIDTH),
+      format: 'webp',
+    }),
+  })),
+);
+const count = items.length;
+const many = count > 1;
+const showThumbs = carousel ? many : count > 0;
+const viewerImages = JSON.stringify(items.map((item) => ({ src: item.full.src, alt: item.alt })));
+---
+
+{
+  count === 0 ? (
+    carousel && <BoardArt width={width} />
+  ) : (
+    <div class="gallery" data-gallery data-count={count} data-images={viewerImages}>
+      {carousel && (
+        <section class="carousel" aria-label={label} aria-roledescription="carousel">
+          <div class="track" data-track>
+            {items.map((item, i) => (
+              <div class="slide" role="group" aria-roledescription="slide" aria-label={positionLabel(i, count)}>
+                <a href={item.full.src} data-slide={i}>
+                  <BoardArt image={item} width={width} eager={i === 0} />
+                  <span class="visually-hidden"> (opens full size)</span>
+                </a>
+              </div>
+            ))}
+          </div>
+          {many && (
+            <>
+              <button type="button" class="nav prev" data-prev aria-label="Previous image" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+              </button>
+              <button type="button" class="nav next" data-next aria-label="Next image" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+              </button>
+              <p class="count" data-count-label aria-hidden="true" hidden>1 / {count}</p>
+              <p class="visually-hidden" aria-live="polite" data-live></p>
+            </>
+          )}
+        </section>
+      )}
+
+      {showThumbs && (
+        <ul class="thumbs" aria-label={carousel ? `${label}: thumbnails` : label}>
+          {items.map((item, i) => (
+            <li>
+              <a href={item.full.src} data-thumb={i} aria-current={carousel && i === 0 ? 'true' : undefined}>
+                <Image src={item.src} alt={item.alt} width={112} widths={[112, 224]} sizes="112px" />
+                <span class="visually-hidden" data-hint>
+                  {' '}
+                  (opens full size)
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <dialog class="viewer" aria-label={`${label}, full size`} data-viewer>
+        <div class="viewer-bar">
+          <p class="viewer-count" aria-live="polite" data-viewer-count />
+          <button type="button" class="nav close" data-close aria-label="Close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+        <figure class="viewer-figure" data-viewer-figure>
+          <img data-viewer-img alt="" decoding="async" />
+          <figcaption aria-hidden="true" data-viewer-caption />
+        </figure>
+        {many && (
+          <>
+            <button type="button" class="nav prev" data-viewer-prev aria-label="Previous image">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+            </button>
+            <button type="button" class="nav next" data-viewer-next aria-label="Next image">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+            </button>
+          </>
+        )}
+      </dialog>
+    </div>
+  )
+}
+
+<script>
+  import {
+    applyAction,
+    keyAction,
+    positionLabel,
+    slideAt,
+    swipeAction,
+    wrapIndex,
+    type GalleryAction,
+  } from '../lib/gallery';
+
+  const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-gallery]')) setUp(root);
+
+  function setUp(root: HTMLElement) {
+    const count = Number(root.dataset.count);
+    const images: { src: string; alt: string }[] = JSON.parse(root.dataset.images ?? '[]');
+    const many = count > 1;
+    const $ = <T extends Element>(selector: string) => root.querySelector<T>(selector);
+
+    const track = $<HTMLElement>('[data-track]');
+    const slides = [...root.querySelectorAll<HTMLAnchorElement>('[data-slide]')];
+    const thumbs = [...root.querySelectorAll<HTMLAnchorElement>('[data-thumb]')];
+    const countLabel = $<HTMLElement>('[data-count-label]');
+    const live = $<HTMLElement>('[data-live]');
+
+    const viewer = $<HTMLDialogElement>('[data-viewer]')!;
+    const viewerImg = $<HTMLImageElement>('[data-viewer-img]')!;
+    const viewerCaption = $<HTMLElement>('[data-viewer-caption]')!;
+    const viewerCount = $<HTMLElement>('[data-viewer-count]')!;
+    const viewerFigure = $<HTMLElement>('[data-viewer-figure]')!;
+
+    // ---- Carousel ----
+    let current = 0;
+    let announce: ReturnType<typeof setTimeout> | undefined;
+
+    /** Marks `index` as the shown slide: counter, thumbnails, and tab order. */
+    function mark(index: number) {
+      const changed = index !== current;
+      current = index;
+      if (countLabel) countLabel.textContent = `${index + 1} / ${count}`;
+      thumbs.forEach((thumb, i) => {
+        if (i === index) thumb.setAttribute('aria-current', 'true');
+        else thumb.removeAttribute('aria-current');
+      });
+      // Only the shown slide is in the tab order; the buttons and arrow keys reach the rest.
+      slides.forEach((slide, i) => (slide.tabIndex = i === index ? 0 : -1));
+      if (changed && live) {
+        clearTimeout(announce);
+        announce = setTimeout(() => (live.textContent = `Image ${positionLabel(index, count)}`), 200);
+      }
+    }
+
+    function show(index: number, { smooth = true, focus = false } = {}) {
+      if (!track) return;
+      const target = wrapIndex(index, count);
+      track.scrollTo({
+        left: target * track.clientWidth,
+        behavior: smooth && !reducedMotion() ? 'smooth' : 'instant',
+      });
+      mark(target);
+      if (focus) slides[target]?.focus({ preventScroll: true });
+    }
+
+    if (track) {
+      if (many) {
+        for (const el of root.querySelectorAll<HTMLElement>('.carousel [hidden]')) el.hidden = false;
+        $('[data-prev]')!.addEventListener('click', () => show(applyAction('prev', current, count)));
+        $('[data-next]')!.addEventListener('click', () => show(applyAction('next', current, count)));
+        track.closest('.carousel')!.addEventListener('keydown', (event) => {
+          const action = keyAction((event as KeyboardEvent).key);
+          if (!action) return;
+          event.preventDefault();
+          const onSlide = slides.includes(document.activeElement as HTMLAnchorElement);
+          show(applyAction(action, current, count), { focus: onSlide });
+        });
+      }
+
+      // Swiping or scrolling the track updates the counter and thumbnails.
+      let frame = 0;
+      track.addEventListener(
+        'scroll',
+        () => {
+          cancelAnimationFrame(frame);
+          frame = requestAnimationFrame(() => {
+            const index = slideAt(track.scrollLeft, track.clientWidth, count);
+            if (index !== current) mark(index);
+          });
+        },
+        { passive: true },
+      );
+
+      // Keep the shown slide aligned when the layout width changes.
+      new ResizeObserver(() => {
+        track.scrollLeft = current * track.clientWidth;
+      }).observe(track);
+
+      slides.forEach((slide, i) =>
+        slide.addEventListener('click', (event) => {
+          event.preventDefault();
+          open(i);
+        }),
+      );
+      mark(0);
+    }
+
+    thumbs.forEach((thumb, i) => {
+      if (track) {
+        thumb.querySelector('[data-hint]')!.textContent = ` (show image ${positionLabel(i, count)})`;
+      }
+      thumb.addEventListener('click', (event) => {
+        event.preventDefault();
+        if (track) show(i);
+        else open(i);
+      });
+    });
+
+    // ---- Full-size viewer ----
+    let viewing = 0;
+
+    function render(index: number) {
+      viewing = wrapIndex(index, count);
+      const image = images[viewing];
+      if (!image) return;
+      viewerImg.src = image.src;
+      viewerImg.alt = image.alt;
+      viewerCaption.textContent = image.alt;
+      viewerCount.textContent = many ? positionLabel(viewing, count) : '';
+      // Fetch the neighbours so stepping through feels instant.
+      if (many) {
+        for (const offset of [-1, 1]) {
+          const neighbour = images[wrapIndex(viewing + offset, count)];
+          if (neighbour) new Image().src = neighbour.src;
+        }
+      }
+    }
+
+    function open(index: number) {
+      render(index);
+      viewer.showModal();
+    }
+
+    function step(action: GalleryAction) {
+      render(applyAction(action, viewing, count));
+    }
+
+    $('[data-close]')!.addEventListener('click', () => viewer.close());
+    // A click on the dialog itself (not its contents) is a click on the empty space around the image.
+    viewer.addEventListener('click', (event) => {
+      if (event.target === viewer) viewer.close();
+    });
+    // Leave the carousel on the image the viewer was showing.
+    // The dialog hands focus back to the slide that opened it; move it to the slide now shown.
+    viewer.addEventListener('close', () => {
+      const fromSlide = slides.includes(document.activeElement as HTMLAnchorElement);
+      show(viewing, { smooth: false, focus: fromSlide });
+    });
+
+    if (many) {
+      $('[data-viewer-prev]')!.addEventListener('click', () => step('prev'));
+      $('[data-viewer-next]')!.addEventListener('click', () => step('next'));
+      viewer.addEventListener('keydown', (event) => {
+        const action = keyAction(event.key);
+        if (!action) return;
+        event.preventDefault();
+        step(action);
+      });
+
+      let start: { x: number; y: number } | null = null;
+      viewerFigure.addEventListener('pointerdown', (event) => {
+        start = { x: event.clientX, y: event.clientY };
+      });
+      viewerFigure.addEventListener('pointerup', (event) => {
+        if (!start) return;
+        const action = swipeAction(event.clientX - start.x, event.clientY - start.y);
+        start = null;
+        if (action) step(action);
+      });
+    }
+  }
+</script>
+
+<style>
+  .carousel {
+    position: relative;
+  }
+
+  .track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    border-radius: var(--radius-md);
+  }
+
+  .track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .slide {
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  .slide a {
+    display: block;
+    cursor: zoom-in;
+    border-radius: var(--radius-md);
+  }
+
+  /* Inside the scrolling track an outside ring would be clipped. */
+  .slide a:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: -3px;
+  }
+
+  .nav {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 1px solid var(--color-line);
+    border-radius: 50%;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    cursor: pointer;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.2);
+  }
+
+  .nav[hidden] {
+    display: none;
+  }
+
+  .nav:hover {
+    border-color: var(--color-focus);
+    color: var(--color-link);
+  }
+
+  .nav:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  .nav svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .prev,
+  .next {
+    position: absolute;
+    top: 50%;
+    translate: 0 -50%;
+  }
+
+  .prev {
+    left: var(--space-2);
+  }
+
+  .next {
+    right: var(--space-2);
+  }
+
+  .count {
+    position: absolute;
+    right: var(--space-2);
+    bottom: var(--space-2);
+    margin: 0;
+    padding: 0.1em 0.5em;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    line-height: 1.5;
+  }
+
+  .count[hidden] {
+    display: none;
+  }
+
+  .thumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: var(--space-3) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .thumbs a {
+    display: block;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: var(--color-tint);
+  }
+
+  .thumbs a:hover {
+    border-color: var(--color-focus);
+  }
+
+  .thumbs a[aria-current='true'] {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 2px var(--color-accent);
+  }
+
+  .thumbs img {
+    display: block;
+    width: 112px;
+    height: 84px;
+    object-fit: contain;
+  }
+
+  /* Fit three thumbnails across a phone screen. */
+  @media (max-width: 26rem) {
+    .thumbs img {
+      width: 96px;
+      height: 72px;
+    }
+  }
+
+  /* ---- Full-size viewer ---- */
+  .viewer {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: var(--space-4);
+    border: 0;
+    background: var(--color-bg);
+    color: var(--color-ink);
+  }
+
+  .viewer[open] {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: var(--space-2);
+  }
+
+  .viewer::backdrop {
+    background: var(--color-bg);
+  }
+
+  .viewer-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  .viewer-count {
+    margin: 0;
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+
+  .viewer-figure {
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: var(--space-3);
+    margin: 0;
+    min-height: 0;
+    touch-action: pan-y pinch-zoom;
+  }
+
+  .viewer-figure img {
+    display: block;
+    max-width: min(100%, 1600px);
+    max-height: calc(100dvh - 9rem);
+    object-fit: contain;
+    border-radius: var(--radius-md);
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  .viewer-figure figcaption {
+    max-width: 68ch;
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    text-align: center;
+  }
+
+  @media (min-width: 48rem) {
+    .viewer {
+      padding: var(--space-4) var(--space-12);
+    }
+  }
+</style>
