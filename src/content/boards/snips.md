@@ -20,10 +20,12 @@ specs:
     value: Hall-effect analog trigger
   - label: Thumbstick
     value: GuliKit hall-effect or TMR stick module
+  - label: Motion
+    value: Accelerometer and gyroscope for motion controls
   - label: Display
     value: 0.96″ 128 × 64 OLED
   - label: Battery
-    value: One swappable 14500 Li-ion cell, charged over USB-C
+    value: Swappable 14500 or pouch Li-ion cell, charged over USB-C
   - label: Board size
     value: 70 × 30 mm
 related: []
