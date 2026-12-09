@@ -106,6 +106,7 @@ orders:                  # one entry per way to buy
     estimatedCost: { amount: 8, asOf: 2026-12-01 }
 repo: PunderWorks/CANBridge      # source of docs + design files (optional until the docs loader lands)
 docsRef: v1.2.0                  # git tag/commit to pull docs from and pin repo links to
+docsFrom: amidala                # instead of docsRef: share another board's docs
 revision: v1.2                   # board revision shown on the page
 links:                           # paths inside the repo; rendered as GitHub links
   firmware: firmware/
@@ -144,7 +145,7 @@ Frontmatter: `question`, `order`, optional `draft: true`. The body is the answer
 
 ### Docs (pulled from board repos)
 
-Every board repo uses the **same docs structure** so the docs read consistently:
+Boards with firmware or wiring to explain get docs pages. Every repo that has them uses the **same docs structure** so the docs read consistently:
 
 ```
 docs/
@@ -157,6 +158,8 @@ docs/
 ```
 
 - The `docs` collection's loader (`src/lib/docs/loader.ts`) pulls `docs/` from each board's `repo` at its `docsRef` during the build: one GitHub API call lists the folder, then each page is downloaded raw.
+- **Boards without docs pages.** Simple passive boards (the power boards) don't get docs pages. Link their BOM and assembly instructions with `links` instead; no `docsRef`.
+- **Shared docs.** A board that shares another board's docs (Amidala Lite: same firmware as Amidala, fewer parts) sets `docsFrom: <slug>` instead of `docsRef`. Its Documentation link goes to that board's docs once they exist. An unknown slug fails the build.
 - **`repo` alone** turns on GitHub links (source, issues) but pulls no docs. **Add `docsRef` only once the repo follows the layout above**, pinned to a tag or commit.
 - Docs frontmatter: `title` (required), `order` (sidebar position), optional `description`. `index.md` is always first, as the board's docs home (`/docs/<board>/`).
 - If a board with a `docsRef` is missing a required page (`index`, `pinout`, `wiring`, `troubleshooting`; `firmware` is optional), **the build fails** naming the board, repo, ref and missing files.
@@ -239,7 +242,6 @@ CI (`.github/workflows/ci.yml`) runs `pnpm test` and `pnpm build` on every PR. L
 - [ ] A dome PNG (180×180) for the apple-touch-icon. Astro won't rasterize SVGs without enabling `image.dangerouslyProcessSVG` site-wide.
 - [ ] FAQ wording, including the charity details
 - [ ] Docs tags: no board repo has the shared `docs/` layout yet, so no board has a `docsRef`
-- [ ] Docs for boards that share a repo: Amidala and Amidala Lite share `Amidala` (Lite is in `PCB/v2.x-lite`), and Power Distribution and Power Regulator share `PowerBoards`. The loader reads one `docs/` folder per repo, so these will need a per-board docs path (or separate pages in one folder) before they get a `docsRef`.
 - [ ] Discord invite link for the support page
 - [ ] Whether to add punder.works later as a redirect
 - [ ] Analytics (if any; privacy-friendly only)

@@ -8,7 +8,7 @@ import OrderOptions from '../../components/OrderOptions.astro';
 import StatusBadge from '../../components/StatusBadge.astro';
 import TraceDivider from '../../components/TraceDivider.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { githubUrl, providerList, resolveRelated } from '../../lib/boards';
+import { docsBoardFor, githubUrl, providerList, resolveRelated } from '../../lib/boards';
 
 export const getStaticPaths = (async () => {
   const boards = await getCollection('boards');
@@ -25,9 +25,10 @@ const { name, tagline, status, revision, orders, addOns, repo, docsRef, links, i
   board.data;
 const { Content } = await render(board);
 const related = resolveRelated(board.id, board.data.related, all);
+const docsBoard = docsBoardFor(board, all);
 const hasDocs =
-  docsRef !== undefined &&
-  (await getCollection('docs', (d) => d.data.board === board.id)).length > 0;
+  docsBoard !== undefined &&
+  (await getCollection('docs', (d) => d.data.board === docsBoard)).length > 0;
 const allOrders = [...orders, ...addOns.flatMap((a) => a.orders)];
 const sellers = providerList(allOrders);
 const hasAssembled = allOrders.some((o) => o.kind === 'assembled');
@@ -151,9 +152,9 @@ const buildLinks = repo
                     <a href={href}>{label}</a>
                   </li>
                 ))}
-                {hasDocs && (
+                {hasDocs && docsBoard && (
                   <li>
-                    <a href={docUrl(board.id, '')}>Documentation</a>
+                    <a href={docUrl(docsBoard, '')}>Documentation</a>
                   </li>
                 )}
                 <li>

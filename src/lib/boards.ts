@@ -56,6 +56,8 @@ export function boardSchema<I extends z.ZodType>(image: () => I) {
       repo: z.string().regex(REPO_PATTERN, 'Expected a GitHub "owner/name"').optional(),
       /** Git tag or commit the docs and repo links are pinned to. */
       docsRef: z.string().min(1).optional(),
+      /** Slug of another board whose docs this one shares (e.g. a lite variant). */
+      docsFrom: z.string().min(1).optional(),
       /** Board revision shown on the page. */
       revision: z.string().min(1).optional(),
       /** Paths inside the repo. A trailing slash means a folder. */
@@ -77,6 +79,13 @@ export function boardSchema<I extends z.ZodType>(image: () => I) {
           code: 'custom',
           path: ['orders'],
           message: 'An available board needs at least one order option',
+        });
+      }
+      if (board.docsFrom && board.docsRef) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['docsFrom'],
+          message: 'Use docsFrom or docsRef, not both',
         });
       }
       const hasLinks = Object.values(board.links).some(Boolean);
@@ -205,4 +214,21 @@ export function landingBoards<T extends { data: Sortable & { featured: boolean }
     featured: live.filter((b) => b.data.featured),
     more: live.filter((b) => !b.data.featured).slice(0, moreCount),
   };
+}
+
+/**
+ * The board whose docs a board's Documentation link points to: itself when
+ * it has a docsRef, the `docsFrom` board once that board has a docsRef, or
+ * undefined for none yet. Throws if docsFrom names an unknown board.
+ */
+export function docsBoardFor(
+  board: { id: string; data: { docsRef?: string | undefined; docsFrom?: string | undefined } },
+  all: readonly { id: string; data: { docsRef?: string | undefined } }[],
+): string | undefined {
+  if (board.data.docsRef) return board.id;
+  const from = board.data.docsFrom;
+  if (!from) return undefined;
+  const target = all.find((b) => b.id === from);
+  if (!target) throw new Error(`Board "${board.id}" has docsFrom "${from}", which is not a board`);
+  return target.data.docsRef ? target.id : undefined;
 }
