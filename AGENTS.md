@@ -112,9 +112,10 @@ links:                           # paths inside the repo; rendered as GitHub lin
   firmware: firmware/
   bom: hardware/bom.csv
   assembly: docs/assembly.md
-images:                         # the first one is the card and page photo
+images:                         # the first one is the card and page image
   - src: ./images/canbridge-top.jpg
     alt: Top of the Droid CAN Bridge, showing the two CAN connectors
+    kind: render                # photo (default) | render
 specs:
   - label: Input voltage
     value: 7–24 V
@@ -124,6 +125,7 @@ addOns:                          # separate boards sold with this one, shown on 
     description: "A daughter board that carries the XBee radio."
     note: "Needed if you're using XBee wireless."   # optional
     orders: []                   # same shape as the board's orders
+    images: []                   # same shape as the board's images
 ---
 Freeform product description (Markdown).
 ```
@@ -132,7 +134,8 @@ Rules:
 
 - At least one `orders` entry is required when `status: available`. Order buttons link to those URLs and nowhere else. Button labels come from the data (e.g. "Assembled · Order on PCBWay").
 - A daughter board that only makes sense with one main board is an `addOns` entry on that board, not a board of its own. It gets no grid card or page; its order buttons sit under the main board's.
-- Every image needs `alt` text; the schema rejects one without it. Boards with no photo show a drawn placeholder chip.
+- Every image needs `alt` text; the schema rejects one without it. Boards with no image show a drawn placeholder chip.
+- **Images** live in `src/content/boards/images/` and are optimized at build time (`astro:assets`). Until a board has a photo, it uses the renders from its repo, marked `kind: render`: renders are shown whole and carry a "Render" tag, so buyers can tell them from the real board. Put a photo first in the list once there is one. A board page shows every image as a thumbnail that links to a full-size copy.
 - Provider names, labels and logos live in one provider map (`src/lib/providers.ts`), not in components or copy, so adding a provider means changing data, not code.
 - Show the estimated cost as an estimate, with its `asOf` date. Fab-house prices change and depend on quantity and shipping.
 - Docs are pinned to `docsRef`, so a build is reproducible and docs always match the board revision being sold. Don't build from `main`.

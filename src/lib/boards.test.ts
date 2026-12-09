@@ -100,6 +100,33 @@ describe('boardSchema', () => {
     expect(schema.safeParse({ ...base, images: [{ src: './a.jpg' }] }).success).toBe(false);
     expect(schema.safeParse({ ...base, images: [{ src: './a.jpg', alt: 'Top of the board' }] }).success).toBe(true);
   });
+
+  it('treats images as photos unless marked as renders', () => {
+    const board = schema.parse({
+      ...base,
+      images: [
+        { src: './a.jpg', alt: 'Top of the board' },
+        { src: './b.png', alt: 'Render of the top', kind: 'render' },
+      ],
+    });
+    expect(board.images.map((i) => i.kind)).toEqual(['photo', 'render']);
+    expect(
+      schema.safeParse({ ...base, images: [{ src: './a.jpg', alt: 'Top', kind: 'sketch' }] }).success,
+    ).toBe(false);
+  });
+
+  it('gives add-ons their own images, with alt text required', () => {
+    const addOn = { name: 'XBee Carrier', description: 'Carries the XBee.' };
+    expect(schema.parse({ ...base, addOns: [addOn] }).addOns[0]?.images).toEqual([]);
+    const withImage = schema.parse({
+      ...base,
+      addOns: [{ ...addOn, images: [{ src: './x.png', alt: 'Render of the carrier', kind: 'render' }] }],
+    });
+    expect(withImage.addOns[0]?.images[0]).toMatchObject({ kind: 'render' });
+    expect(
+      schema.safeParse({ ...base, addOns: [{ ...addOn, images: [{ src: './x.png' }] }] }).success,
+    ).toBe(false);
+  });
 });
 
 describe('orderLabel', () => {

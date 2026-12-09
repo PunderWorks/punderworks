@@ -4,6 +4,7 @@ import { getCollection, render, type CollectionEntry } from 'astro:content';
 import { docUrl } from '../../lib/docs/pages';
 import BoardArt from '../../components/BoardArt.astro';
 import BoardCard from '../../components/BoardCard.astro';
+import ImageLinks from '../../components/ImageLinks.astro';
 import OrderOptions from '../../components/OrderOptions.astro';
 import StatusBadge from '../../components/StatusBadge.astro';
 import TraceDivider from '../../components/TraceDivider.astro';
@@ -53,6 +54,7 @@ const buildLinks = repo
     <div class="top">
       <div class="gallery">
         <BoardArt image={images[0]} width={640} eager />
+        {images.length > 1 && <ImageLinks images={images} label={`${name} images`} />}
       </div>
 
       <div class="summary">
@@ -85,6 +87,9 @@ const buildLinks = repo
                   <h3>{addOn.name}</h3>
                   <p>{addOn.description}</p>
                   {addOn.note && <p class="addon-note">{addOn.note}</p>}
+                  {addOn.images.length > 0 && (
+                    <ImageLinks images={addOn.images} label={`${addOn.name} images`} />
+                  )}
                   {addOn.orders.length > 0 ? (
                     <OrderOptions orders={addOn.orders} secondary />
                   ) : (

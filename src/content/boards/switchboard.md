@@ -9,6 +9,14 @@ status: coming-soon
 featured: false
 sortOrder: 95
 related: [power-distribution, power-regulator]
+# Renders from the board repo until there are photos. Put a photo first when you have one.
+images:
+  - src: ./images/switchboard-front.png
+    alt: "Render of the front of SwitchBoard v1.1, marked 24 V 10 A max, with lever terminals for power in and out and a four-pin switch header"
+    kind: render
+  - src: ./images/switchboard-back.png
+    alt: "Render of the back of SwitchBoard v1.1, with the switch header pins labelled battery, switch, ground and LED"
+    kind: render
 ---
 
 Full details for SwitchBoard are coming soon.

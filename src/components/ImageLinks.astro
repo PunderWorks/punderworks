@@ -1,0 +1,71 @@
+---
+/**
+ * A row of thumbnails, each linking to a full-size copy of the image.
+ * Plain links, no JavaScript: the browser opens the image on its own.
+ */
+import type { ImageMetadata } from 'astro';
+import { Image, getImage } from 'astro:assets';
+
+interface Props {
+  images: { src: ImageMetadata; alt: string; kind: 'photo' | 'render' }[];
+  /** Accessible name for the list, e.g. "Snips images". */
+  label: string;
+}
+
+const { images, label } = Astro.props;
+const FULL_WIDTH = 1600;
+
+const items = await Promise.all(
+  images.map(async (image) => ({
+    ...image,
+    full: await getImage({
+      src: image.src,
+      width: Math.min(image.src.width, FULL_WIDTH),
+      format: 'webp',
+    }),
+  })),
+);
+---
+
+<ul class="thumbs" aria-label={label}>
+  {
+    items.map((item) => (
+      <li>
+        <a href={item.full.src}>
+          <Image src={item.src} alt={item.alt} width={112} widths={[112, 224]} sizes="112px" />
+          <span class="visually-hidden"> (opens full size)</span>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .thumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: var(--space-3) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    display: block;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: var(--color-tint);
+  }
+
+  a:hover {
+    border-color: var(--color-focus);
+  }
+
+  img {
+    display: block;
+    width: 112px;
+    height: 84px;
+    object-fit: contain;
+  }
+</style>
