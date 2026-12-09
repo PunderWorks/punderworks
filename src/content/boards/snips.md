@@ -105,4 +105,4 @@ Each controller's board is 70 × 30 mm. The printed shell around it is 80.7 × 3
 
 ### The XBee Carrier
 
-The XBee rides on its own small board instead of on Snips itself. The ESP32 module on Snips can only go through the reflow oven once, and the XBee can't go through it upside down, so the two can't be assembled on one board. The carrier is assembled on its own, then soldered to the back of Snips by hand.
+Add the XBee Carrier board for the longest range and the most secure connection.
