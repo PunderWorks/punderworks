@@ -1,0 +1,214 @@
+import { z } from 'astro/zod';
+import { describe, expect, it } from 'vitest';
+import {
+  boardSchema,
+  compareBoards,
+  formatAsOf,
+  formatCost,
+  githubUrl,
+  lowestCost,
+  orderLabel,
+  providerList,
+  resolveRelated,
+  type Order,
+} from './boards';
+
+const schema = boardSchema(() => z.string());
+
+const base = { name: 'Droid CAN Bridge', tagline: 'Bridges CAN bus.', status: 'coming-soon' };
+const order = {
+  kind: 'assembled',
+  provider: 'pcbway',
+  url: 'https://www.pcbway.com/project/shareproject/example.html',
+  estimatedCost: { amount: 45, asOf: '2026-12-01' },
+};
+
+describe('boardSchema', () => {
+  it('accepts a minimal coming-soon board and fills defaults', () => {
+    const board = schema.parse(base);
+    expect(board).toMatchObject({
+      featured: false,
+      sortOrder: 100,
+      orders: [],
+      addOns: [],
+      links: {},
+      images: [],
+      specs: [],
+      related: [],
+    });
+  });
+
+  it('requires an order option when a board is available', () => {
+    const result = schema.safeParse({ ...base, status: 'available' });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]?.path).toEqual(['orders']);
+  });
+
+  it('accepts an available board with an order, defaulting currency and parsing the date', () => {
+    const board = schema.parse({ ...base, status: 'available', orders: [order] });
+    expect(board.orders[0]?.estimatedCost).toEqual({
+      amount: 45,
+      currency: 'USD',
+      asOf: new Date('2026-12-01'),
+    });
+  });
+
+  it('accepts add-ons with their own order options', () => {
+    const board = schema.parse({
+      ...base,
+      addOns: [{ name: 'XBee Carrier', description: 'Holds the XBee radio.', note: 'Needed for wireless.', orders: [order] }],
+    });
+    expect(board.addOns[0]?.orders[0]?.provider).toBe('pcbway');
+    expect(schema.parse({ ...base, addOns: [{ name: 'X', description: 'Y' }] }).addOns[0]?.orders).toEqual([]);
+  });
+
+  it('validates add-on orders like board orders', () => {
+    const result = schema.safeParse({
+      ...base,
+      addOns: [{ name: 'X', description: 'Y', orders: [{ ...order, url: 'http://insecure.example' }] }],
+    });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]?.path.slice(0, 3)).toEqual(['addOns', 0, 'orders']);
+  });
+
+  it('rejects unknown providers, order kinds and non-https URLs', () => {
+    const bad = (o: object) => schema.safeParse({ ...base, orders: [{ ...order, ...o }] }).success;
+    expect(bad({ provider: 'oshpark' })).toBe(false);
+    expect(bad({ kind: 'kit' })).toBe(false);
+    expect(bad({ url: 'http://www.pcbway.com/x' })).toBe(false);
+    expect(bad({ url: 'not a url' })).toBe(false);
+  });
+
+  it('checks the repo format and that links have a repo', () => {
+    expect(schema.safeParse({ ...base, repo: 'PunderWorks/CANBridge' }).success).toBe(true);
+    expect(schema.safeParse({ ...base, repo: 'CANBridge' }).success).toBe(false);
+    const linksOnly = schema.safeParse({ ...base, links: { bom: 'hardware/bom.csv' } });
+    expect(linksOnly.success).toBe(false);
+    expect(linksOnly.error?.issues[0]?.path).toEqual(['repo']);
+  });
+
+  it('requires alt text on every image', () => {
+    expect(schema.safeParse({ ...base, images: [{ src: './a.jpg' }] }).success).toBe(false);
+    expect(schema.safeParse({ ...base, images: [{ src: './a.jpg', alt: 'Top of the board' }] }).success).toBe(true);
+  });
+});
+
+describe('orderLabel', () => {
+  it('names the kind and the provider', () => {
+    expect(orderLabel({ kind: 'assembled', provider: 'pcbway' })).toBe('Assembled · Order on PCBWay');
+    expect(orderLabel({ kind: 'bare-pcb', provider: 'jlcpcb' })).toBe('Bare PCB · Order on JLCPCB');
+  });
+});
+
+describe('formatCost', () => {
+  it('drops cents for whole amounts and keeps them otherwise', () => {
+    expect(formatCost({ amount: 45, currency: 'USD' })).toBe('~$45');
+    expect(formatCost({ amount: 7.5, currency: 'USD' })).toBe('~$7.50');
+  });
+
+  it('uses the currency given', () => {
+    expect(formatCost({ amount: 40, currency: 'EUR' })).toBe('~€40');
+  });
+});
+
+describe('formatAsOf', () => {
+  it('formats month and year without shifting date-only values across time zones', () => {
+    expect(formatAsOf(new Date('2026-12-01'))).toBe('Dec 2026');
+  });
+});
+
+describe('lowestCost', () => {
+  const cost = (amount: number, currency = 'USD') => ({ amount, currency, asOf: new Date('2026-12-01') });
+  const o = (estimatedCost?: ReturnType<typeof cost>): Order => ({
+    kind: 'bare-pcb',
+    provider: 'jlcpcb',
+    url: 'https://jlcpcb.com/x',
+    ...(estimatedCost ? { estimatedCost } : {}),
+  });
+
+  it('returns the cheapest estimate and skips orders without one', () => {
+    expect(lowestCost([o(cost(45)), o(), o(cost(8))])?.amount).toBe(8);
+  });
+
+  it('returns undefined when no order has an estimate', () => {
+    expect(lowestCost([o(), o()])).toBeUndefined();
+    expect(lowestCost([])).toBeUndefined();
+  });
+
+  it('does not compare across currencies', () => {
+    expect(lowestCost([o(cost(45)), o(cost(5, 'EUR'))])?.amount).toBe(45);
+  });
+});
+
+describe('githubUrl', () => {
+  const repo = 'PunderWorks/CANBridge';
+
+  it('links to the repo, pinned to a ref when given', () => {
+    expect(githubUrl(repo)).toBe('https://github.com/PunderWorks/CANBridge');
+    expect(githubUrl(repo, undefined, 'v1.2.0')).toBe('https://github.com/PunderWorks/CANBridge/tree/v1.2.0');
+  });
+
+  it('uses blob for files and tree for folders', () => {
+    expect(githubUrl(repo, 'hardware/bom.csv', 'v1.2.0')).toBe(
+      'https://github.com/PunderWorks/CANBridge/blob/v1.2.0/hardware/bom.csv',
+    );
+    expect(githubUrl(repo, '/firmware/', 'v1.2.0')).toBe(
+      'https://github.com/PunderWorks/CANBridge/tree/v1.2.0/firmware',
+    );
+  });
+
+  it('falls back to the default branch without a ref', () => {
+    expect(githubUrl(repo, 'docs/assembly.md')).toBe(
+      'https://github.com/PunderWorks/CANBridge/blob/HEAD/docs/assembly.md',
+    );
+  });
+});
+
+describe('compareBoards', () => {
+  it('sorts by status, then sortOrder, then name', () => {
+    const boards = [
+      { name: 'Retired', status: 'retired', sortOrder: 1 },
+      { name: 'Zeta', status: 'available', sortOrder: 5 },
+      { name: 'Soon', status: 'coming-soon', sortOrder: 0 },
+      { name: 'Alpha', status: 'available', sortOrder: 5 },
+      { name: 'First', status: 'available', sortOrder: 1 },
+    ] as const;
+    expect([...boards].sort(compareBoards).map((b) => b.name)).toEqual([
+      'First',
+      'Alpha',
+      'Zeta',
+      'Soon',
+      'Retired',
+    ]);
+  });
+});
+
+describe('providerList', () => {
+  const o = (provider: 'pcbway' | 'jlcpcb') => ({ provider });
+
+  it('names each provider once, in order', () => {
+    expect(providerList([o('pcbway')])).toBe('PCBWay');
+    expect(providerList([o('pcbway'), o('jlcpcb'), o('pcbway')])).toBe('PCBWay and JLCPCB');
+  });
+
+  it('is empty with no orders', () => {
+    expect(providerList([])).toBe('');
+  });
+});
+
+describe('resolveRelated', () => {
+  const all = [{ id: 'amidala' }, { id: 'amidala-lite' }, { id: 'snips' }];
+
+  it('returns related boards in the order listed, skipping the board itself', () => {
+    expect(resolveRelated('amidala', ['snips', 'amidala', 'amidala-lite'], all).map((b) => b.id)).toEqual([
+      'snips',
+      'amidala-lite',
+    ]);
+  });
+
+  it('throws on unknown slugs, naming the board and the slugs', () => {
+    expect(() => resolveRelated('amidala', ['snipz', 'nope'], all)).toThrow(
+      'Board "amidala" lists unknown related boards: snipz, nope',
+    );
+  });
+});

@@ -1,0 +1,91 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatCost, lowestCost } from '../lib/boards';
+import BoardArt from './BoardArt.astro';
+import StatusBadge from './StatusBadge.astro';
+
+interface Props {
+  board: CollectionEntry<'boards'>;
+  /** Heading level inside the page's outline. */
+  headingLevel?: 2 | 3;
+}
+
+const { board, headingLevel = 2 } = Astro.props;
+const { name, tagline, status, orders, images } = board.data;
+const cost = lowestCost(orders);
+const Heading = `h${headingLevel}` as 'h2' | 'h3';
+const href = `/boards/${board.id}/`;
+---
+
+<article class="card">
+  <BoardArt image={images[0]} width={400} />
+  <div class="body">
+    <Heading class="name">{name}</Heading>
+    <p class="tagline">{tagline}</p>
+    <div class="meta">
+      {
+        cost ? (
+          <span class="cost">
+            from <b>{formatCost(cost)}</b> <small>est.</small>
+          </span>
+        ) : (
+          <StatusBadge status={status} />
+        )
+      }
+      <a class="details" href={href}>
+        Details<span class="visually-hidden"> about {name}</span>
+      </a>
+    </div>
+  </div>
+</article>
+
+<style>
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-3);
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+  }
+
+  .body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 0 var(--space-1) var(--space-1);
+  }
+
+  .name {
+    font-size: var(--text-lg);
+    margin-bottom: var(--space-1);
+  }
+
+  .tagline {
+    flex: 1;
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .cost b {
+    font: 600 var(--text-base) var(--font-mono);
+  }
+
+  .cost small {
+    color: var(--color-muted);
+  }
+
+  .details {
+    font-weight: 700;
+    padding-block: var(--space-2);
+  }
+</style>

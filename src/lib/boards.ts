@@ -1,0 +1,191 @@
+import { z } from 'astro/zod';
+import { PROVIDER_IDS, providerName, type ProviderId } from './providers';
+
+export const BOARD_STATUSES = ['available', 'coming-soon', 'retired'] as const;
+export type BoardStatus = (typeof BOARD_STATUSES)[number];
+
+export const ORDER_KINDS = ['assembled', 'bare-pcb'] as const;
+export type OrderKind = (typeof ORDER_KINDS)[number];
+
+const REPO_PATTERN = /^[\w.-]+\/[\w.-]+$/;
+
+export const costSchema = z.object({
+  amount: z.number().positive(),
+  currency: z.string().length(3).default('USD'),
+  /** When the price was checked. Fab prices drift, so the page shows this. */
+  asOf: z.coerce.date(),
+});
+
+export const orderSchema = z.object({
+  kind: z.enum(ORDER_KINDS),
+  provider: z.enum(PROVIDER_IDS),
+  url: z.url({ protocol: /^https$/ }),
+  estimatedCost: costSchema.optional(),
+});
+
+/**
+ * A separate board sold alongside a main board (e.g. a daughter board split
+ * out for assembly reasons). It lives on the main board's page, not its own.
+ */
+export const addOnSchema = z.object({
+  name: z.string().min(1),
+  description: z.string().min(1),
+  /** Short note on when you need it, e.g. "Needed for XBee wireless." */
+  note: z.string().min(1).optional(),
+  orders: z.array(orderSchema).default([]),
+});
+
+/**
+ * Board frontmatter. `image` comes from Astro's schema context in
+ * content.config.ts; tests pass a stand-in.
+ */
+export function boardSchema<I extends z.ZodType>(image: () => I) {
+  return z
+    .object({
+      name: z.string().min(1),
+      tagline: z.string().min(1),
+      status: z.enum(BOARD_STATUSES),
+      /** Spotlight on the landing page. */
+      featured: z.boolean().default(false),
+      /** Position in the storefront grid; lower comes first. */
+      sortOrder: z.number().int().default(100),
+      orders: z.array(orderSchema).default([]),
+      /** Boards sold alongside this one and shown on its page. */
+      addOns: z.array(addOnSchema).default([]),
+      /** GitHub `owner/name`. Becomes required once docs are pulled from repos. */
+      repo: z.string().regex(REPO_PATTERN, 'Expected a GitHub "owner/name"').optional(),
+      /** Git tag or commit the docs and repo links are pinned to. */
+      docsRef: z.string().min(1).optional(),
+      /** Board revision shown on the page. */
+      revision: z.string().min(1).optional(),
+      /** Paths inside the repo. A trailing slash means a folder. */
+      links: z
+        .object({
+          firmware: z.string().min(1).optional(),
+          bom: z.string().min(1).optional(),
+          assembly: z.string().min(1).optional(),
+        })
+        .default({}),
+      images: z.array(z.object({ src: image(), alt: z.string().min(1) })).default([]),
+      specs: z.array(z.object({ label: z.string().min(1), value: z.string().min(1) })).default([]),
+      /** Slugs of related boards. */
+      related: z.array(z.string()).default([]),
+    })
+    .superRefine((board, ctx) => {
+      if (board.status === 'available' && board.orders.length === 0) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['orders'],
+          message: 'An available board needs at least one order option',
+        });
+      }
+      const hasLinks = Object.values(board.links).some(Boolean);
+      if (hasLinks && !board.repo) {
+        ctx.addIssue({ code: 'custom', path: ['repo'], message: 'links need a repo' });
+      }
+    });
+}
+
+export type Order = z.infer<typeof orderSchema>;
+export type AddOn = z.infer<typeof addOnSchema>;
+export type Cost = z.infer<typeof costSchema>;
+
+const KIND_LABELS: Record<OrderKind, string> = {
+  assembled: 'Assembled',
+  'bare-pcb': 'Bare PCB',
+};
+
+export function kindLabel(kind: OrderKind): string {
+  return KIND_LABELS[kind];
+}
+
+/** Button text, e.g. "Assembled · Order on PCBWay". */
+export function orderLabel(order: { kind: OrderKind; provider: ProviderId }): string {
+  return `${kindLabel(order.kind)} · Order on ${providerName(order.provider)}`;
+}
+
+/** "~$45" or "~$7.50": always shown as an estimate. */
+export function formatCost(cost: { amount: number; currency: string }): string {
+  const whole = Number.isInteger(cost.amount);
+  const text = new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: cost.currency,
+    minimumFractionDigits: whole ? 0 : 2,
+    maximumFractionDigits: whole ? 0 : 2,
+  }).format(cost.amount);
+  return `~${text}`;
+}
+
+/** "Dec 2026", for "price checked" notes. Uses UTC so a date-only value doesn't shift. */
+export function formatAsOf(date: Date): string {
+  return new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(date);
+}
+
+/** Lowest estimated cost across a board's orders, for the storefront card. */
+export function lowestCost(orders: readonly Order[]): Cost | undefined {
+  let best: Cost | undefined;
+  for (const { estimatedCost: c } of orders) {
+    if (c && (!best || (c.currency === best.currency && c.amount < best.amount))) best = c;
+  }
+  return best;
+}
+
+/** GitHub URL for the repo, or a path in it, pinned to `ref` (default branch if none). */
+export function githubUrl(repo: string, path?: string, ref?: string): string {
+  const base = `https://github.com/${repo}`;
+  if (!path) return ref ? `${base}/tree/${ref}` : base;
+  const clean = path.replace(/^\/+/, '');
+  const kind = clean.endsWith('/') ? 'tree' : 'blob';
+  return `${base}/${kind}/${ref ?? 'HEAD'}/${clean.replace(/\/+$/, '')}`;
+}
+
+const STATUS_RANK: Record<BoardStatus, number> = { available: 0, 'coming-soon': 1, retired: 2 };
+
+const STATUS_LABELS: Record<BoardStatus, string> = {
+  available: 'Available',
+  'coming-soon': 'Coming soon',
+  retired: 'Retired',
+};
+
+export function statusLabel(status: BoardStatus): string {
+  return STATUS_LABELS[status];
+}
+
+interface Sortable {
+  status: BoardStatus;
+  sortOrder: number;
+  name: string;
+}
+
+/** Storefront order: available, then coming soon, then retired; then sortOrder, then name. */
+export function compareBoards(a: Sortable, b: Sortable): number {
+  return (
+    STATUS_RANK[a.status] - STATUS_RANK[b.status] ||
+    a.sortOrder - b.sortOrder ||
+    a.name.localeCompare(b.name)
+  );
+}
+
+/** "PCBWay", "PCBWay and JLCPCB": the providers a board can be ordered from, in order, once each. */
+export function providerList(orders: readonly { provider: ProviderId }[]): string {
+  const names = [...new Set(orders.map((o) => providerName(o.provider)))];
+  if (names.length <= 1) return names[0] ?? '';
+  return `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+}
+
+/**
+ * Look up related boards by slug. Throws on an unknown slug so a typo fails
+ * the build instead of silently dropping the link.
+ */
+export function resolveRelated<T extends { id: string }>(
+  boardId: string,
+  related: readonly string[],
+  all: readonly T[],
+): T[] {
+  const byId = new Map(all.map((b) => [b.id, b]));
+  const missing = related.filter((slug) => !byId.has(slug));
+  if (missing.length > 0) {
+    throw new Error(`Board "${boardId}" lists unknown related boards: ${missing.join(', ')}`);
+  }
+  return related.filter((slug) => slug !== boardId).map((slug) => byId.get(slug)!);
+}

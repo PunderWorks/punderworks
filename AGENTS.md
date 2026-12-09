@@ -19,8 +19,7 @@ The product and page plan lives in [PunderWorks-plan.md](PunderWorks-plan.md).
 | --- | --- |
 | Amidala | Droid control firmware ecosystem + shield boards. Featured on the landing page. |
 | Amidala Lite | Smaller Amidala variant |
-| Snips | Split wireless droid controllers (left + right, shared PCB). Featured on the landing page. |
-| XBee Carrier | |
+| Snips | Split wireless droid controllers (left + right, shared PCB). Featured on the landing page. The XBee Carrier daughter board is an add-on on the Snips page, not its own board: it's a separate PCB for assembly reasons. |
 | Droid Power Sense | |
 | Wireless CAN | |
 | Droid CAN Bridge | |
@@ -85,37 +84,43 @@ The product and page plan lives in [PunderWorks-plan.md](PunderWorks-plan.md).
 
 ### Boards (`src/content/boards/<slug>.md`)
 
-These are the storefront entries. The board index page and the product pages are generated from this collection. Never hand-maintain a list of boards anywhere else.
+These are the storefront entries. The board index page and the product pages are generated from this collection. Never hand-maintain a list of boards anywhere else. The schema is `boardSchema` in `src/lib/boards.ts` (tested in `boards.test.ts`); the filename is the slug and the URL (`/boards/<slug>/`).
 
 ```yaml
 ---
 name: Droid CAN Bridge
-slug: canbridge
-tagline: One-line description of what it does
+tagline: "One-line description of what it does"   # quote it if it contains ": "
 status: available        # available | coming-soon | retired
 featured: false          # spotlight on the landing page
+sortOrder: 70            # position in the grid, lower first (default 100)
 orders:                  # one entry per way to buy
   - kind: assembled      # assembled | bare-pcb
     provider: pcbway     # pcbway | jlcpcb; more may be added
     url: https://www.pcbway.com/project/shareproject/...
-    estimatedCost: { amount: 45, currency: USD, asOf: 2026-12-01 }
+    estimatedCost: { amount: 45, asOf: 2026-12-01 }   # currency defaults to USD
   - kind: bare-pcb
     provider: jlcpcb
     url: https://...
-    estimatedCost: { amount: 8, currency: USD, asOf: 2026-12-01 }
-repo: PunderWorks/CANBridge      # source of docs + design files
-docsRef: v1.2.0                  # git tag/commit to pull docs from
+    estimatedCost: { amount: 8, asOf: 2026-12-01 }
+repo: PunderWorks/CANBridge      # source of docs + design files (optional until the docs loader lands)
+docsRef: v1.2.0                  # git tag/commit to pull docs from and pin repo links to
 revision: v1.2                   # board revision shown on the page
 links:                           # paths inside the repo; rendered as GitHub links
   firmware: firmware/
   bom: hardware/bom.csv
   assembly: docs/assembly.md
-images:
-  - ./images/canbridge-top.jpg
+images:                         # the first one is the card and page photo
+  - src: ./images/canbridge-top.jpg
+    alt: Top of the Droid CAN Bridge, showing the two CAN connectors
 specs:
   - label: Input voltage
     value: 7–24 V
-related: [amidala]
+related: [amidala]               # slugs; an unknown slug fails the build
+addOns:                          # separate boards sold with this one, shown on its page
+  - name: XBee Carrier
+    description: "A daughter board that carries the XBee radio."
+    note: "Needed if you're using XBee wireless."   # optional
+    orders: []                   # same shape as the board's orders
 ---
 Freeform product description (Markdown).
 ```
@@ -123,7 +128,9 @@ Freeform product description (Markdown).
 Rules:
 
 - At least one `orders` entry is required when `status: available`. Order buttons link to those URLs and nowhere else. Button labels come from the data (e.g. "Assembled · Order on PCBWay").
-- Provider names, labels and logos live in one provider map, not in components or copy, so adding a provider means changing data, not code.
+- A daughter board that only makes sense with one main board is an `addOns` entry on that board, not a board of its own. It gets no grid card or page; its order buttons sit under the main board's.
+- Every image needs `alt` text; the schema rejects one without it. Boards with no photo show a drawn placeholder chip.
+- Provider names, labels and logos live in one provider map (`src/lib/providers.ts`), not in components or copy, so adding a provider means changing data, not code.
 - Show the estimated cost as an estimate, with its `asOf` date. Fab-house prices change and depend on quantity and shipping.
 - Docs are pinned to `docsRef`, so a build is reproducible and docs always match the board revision being sold. Don't build from `main`.
 
@@ -211,11 +218,13 @@ Node 24 (see `.node-version`). pnpm's version is pinned in `package.json` (`pack
 | --- | --- |
 | `pnpm install` | Install dependencies |
 | `pnpm dev` | Dev server at http://localhost:4321 |
-| `pnpm build` | Type-check (`astro check`) then build the static site to `dist/` |
+| `pnpm build` | Type-check (`astro check`) then build the static site to `dist/`, clearing the content cache (`--force`) |
 | `pnpm preview` | Serve the built `dist/` locally |
 | `pnpm check` | Type-check only |
 | `pnpm test` | Run unit tests once (Vitest) |
 | `pnpm test:watch` | Run unit tests in watch mode |
+
+**Content cache gotcha:** Astro caches parsed content and only invalidates it when `src/content.config.ts` changes, not when the schema it imports (`src/lib/boards.ts`) does. After changing a schema, restart the dev server with `pnpm dev --force`. `pnpm build` always uses `--force`.
 
 CI (`.github/workflows/ci.yml`) runs `pnpm test` and `pnpm build` on every PR. Linting and formatting aren't set up yet.
 

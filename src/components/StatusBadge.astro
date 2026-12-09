@@ -1,0 +1,30 @@
+---
+import { statusLabel, type BoardStatus } from '../lib/boards';
+
+interface Props {
+  status: BoardStatus;
+}
+
+const { status } = Astro.props;
+---
+
+<span class:list={['badge', status]}>{statusLabel(status)}</span>
+
+<style>
+  .badge {
+    display: inline-block;
+    padding: 0.125rem 0.625rem;
+    border-radius: 999px;
+    font-size: var(--text-sm);
+    font-weight: 700;
+    border: 1px solid var(--color-line);
+    background: var(--color-surface);
+    color: var(--color-muted);
+    white-space: nowrap;
+  }
+
+  .available {
+    border-color: var(--color-link);
+    color: var(--color-link);
+  }
+</style>
