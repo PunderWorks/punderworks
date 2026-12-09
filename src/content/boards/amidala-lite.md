@@ -1,6 +1,5 @@
 ---
-# TODO(Jess): review the draft tagline and description, and add orders and
-# photos. Docs come from Amidala.
+# TODO(Jess): add orders and photos. Docs come from Amidala.
 name: Amidala Lite
 tagline: "The lite version of Amidala."
 repo: PunderWorks/Amidala   # design files in PCB/v2.x-lite

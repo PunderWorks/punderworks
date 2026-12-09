@@ -1,9 +1,10 @@
 ---
-# TODO(Jess): add docsRef (once the repo has the shared docs/ layout), revision,
-# orders, photos, and specs once known.
+# TODO(Jess): add docsRef (once the repo has the shared docs/ layout), orders,
+# and photos.
 name: SwitchBoard
 tagline: "Passes power through so you can switch it with low-power switches."
 repo: PunderWorks/SwitchBoard
+revision: v1
 status: coming-soon
 featured: false
 sortOrder: 95

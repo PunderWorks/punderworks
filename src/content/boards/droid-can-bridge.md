@@ -1,9 +1,10 @@
 ---
-# TODO(Jess): add docsRef (once the repo has the shared docs/ layout), revision,
-# orders, photos, and specs once known.
+# TODO(Jess): add docsRef (once the repo has the shared docs/ layout), orders,
+# and photos.
 name: Droid CAN Bridge
 tagline: "Use CAN bus with any board that has a UART."
 repo: PunderWorks/DroidCANBridge
+revision: v1
 status: coming-soon
 featured: false
 sortOrder: 70
