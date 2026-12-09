@@ -28,7 +28,7 @@ pnpm check:links  # after a build: find broken internal links
 | Board docs | In each board's own repo under `docs/`, pulled in at build time once the board has a `docsRef`. |
 | Colours, fonts, spacing | `src/styles/tokens.css` |
 
-Anything still marked **Draft** on the site is placeholder text waiting to be rewritten. Search for `draft: true`, `DraftLabel` and `TODO(Jess)` to find it.
+Anything still marked **Draft** on the site is placeholder text waiting to be rewritten. Search for `draft: true`, `DraftLabel`, and `TODO(Jess)` to find it. [TODO.md](TODO.md) lists everything left to do before and after launch, most important first.
 
 ## Deploy (Cloudflare Workers)
 
