@@ -1,42 +1,36 @@
 # PunderWorks to-do list
 
-Jess's checklist, in priority order: first fill out the site (board details, launch setup, docs, and photos), then the remaining loose ends, and last the order links that make boards buyable. Tick items off as they're done, and delete a section once it's all ticked.
+Jess's checklist, in priority order: first fill out the site (board copy, photos, Discord, and logo files), then the remaining loose ends, and last the order links that make boards buyable. Tick items off as they're done, and delete a section once it's all ticked.
 
 Search the repo for `TODO(Jess)` to find the placeholder text that's left.
 
-## 1. Board details
+## 1. Board copy
 
-Each file in `src/content/boards/` is a placeholder. For every board:
+Specs and build links are in for every board. What's left:
 
-- Write the tagline and description
-- Add the board `revision`
-- Add `specs` (voltage, current, connectors, size, and so on)
-- Add `links` to the firmware, BOM, and assembly instructions in its repo. Boards offering assembly must link a BOM.
-- Check the alt text on its renders
+- [ ] Amidala: tagline and description
+- [ ] Amidala Lite: tagline and description (both still placeholders)
+- [ ] Snips: description, the XBee Carrier add-on's description and note, and a sentence or two on the "assembly reasons" for the separate carrier
+- [ ] Add a `revision` to each board (none has one yet)
 
-Tick a board once all of that is in its file:
+## 2. Photos
 
-- [ ] Amidala
-- [ ] Amidala Lite
-- [ ] Snips (and the XBee Carrier add-on)
-- [ ] Droid Power Sense
-- [ ] Wireless CAN
-- [ ] Droid CAN Bridge
-- [ ] Vocalizer
-- [ ] Power Distribution
-- [ ] Power Regulator
-- [ ] SwitchBoard
+- [ ] Photograph each board you have. Put each photo first in that board's `images`, and keep or remove the renders.
+- [ ] Photograph the rest as they come back from production
 
-- [ ] Snips: explain the "assembly reasons" for the separate XBee Carrier in a sentence or two
-
-## 2. Launch setup
+## 3. Launch setup
 
 - [ ] Discord: set `DISCORD_INVITE` in `src/pages/support.astro`
 - [ ] Move punderworks.com's DNS to Cloudflare
 - [ ] Attach punderworks.com (and `www`, if wanted) to the Worker under **Settings → Domains & Routes**
 - [ ] Check the live site on the domain: pages, a missing page showing the 404 page, and order links
 
-## 3. Docs
+## 4. Logo files
+
+- [ ] A fully vector export of the color logo, needed for any large hero art
+- [ ] A 180×180 dome PNG for the apple-touch-icon (the icon iPhones use when the site is saved to the home screen)
+
+## 5. Docs
 
 Amidala and Amidala Lite link to the Amidala wiki. The other boards with firmware or wiring have no docs yet.
 
@@ -46,23 +40,21 @@ Amidala and Amidala Lite link to the Amidala wiki. The other boards with firmwar
   - set `docsUrl` if its docs already live somewhere else, like a wiki
 - [ ] Update the old links in the Amidala wiki that point to `thePunderWoman/Amidala` and `thepunderwoman.github.io`
 
-## 4. Photos
+## 6. Dome standoffs
 
-- [ ] Photograph each board you have. Put each photo first in that board's `images`, and keep or remove the renders.
-- [ ] Photograph the rest as they come back from production
+Standoffs shaped to the inside of the dome, as another option beside each board's flat standoff. They go in the board repos, by hand. Once one is in, link it on the board's page under `extras`.
 
-## 5. Logo files
+- [ ] Power Distribution and Power Regulator (PowerBoards repo)
+- [ ] Wireless CAN
+- [ ] Droid CAN Bridge
 
-- [ ] A fully vector export of the color logo, needed for any large hero art
-- [ ] A 180×180 dome PNG for the apple-touch-icon (the icon iPhones use when the site is saved to the home screen)
-
-## 6. Decisions
+## 7. Decisions
 
 - [ ] Whether to redirect punder.works to the site
 - [ ] Analytics: none, or a privacy-friendly option
 - [ ] A coverage threshold for CI
 
-## 7. Make boards buyable
+## 8. Make boards buyable
 
 A board's page shows **Coming soon** until it has at least one order link. Set `status: available` once it does.
 
