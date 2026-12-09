@@ -101,7 +101,7 @@ Each controller's board is 70 × 30 mm. The printed shell around it is 80.7 × 3
 
 ### Carrying case
 
-**Print a case for them.** The printable carrying case is shaped like R2-D2, with a magnetic flip-top dome lid, and holds both controllers. It comes in versions for the standard and pouch-cell shells, and its files are in the [Snips repo](https://github.com/PunderWorks/SnipsControllers/tree/HEAD/case/).
+**Print a case for them.** The printable carrying case is R2-D2-themed, with a magnetic flip-top dome lid, and holds both controllers. It comes in versions for the standard and pouch-cell shells, and its files are in the [Snips repo](https://github.com/PunderWorks/SnipsControllers/tree/HEAD/case/).
 
 ### The XBee Carrier
 
