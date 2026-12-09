@@ -1,6 +1,6 @@
 ---
-# TODO(Jess): replace the description, and add docsRef (once the repo has the
-# shared docs/ layout), revision, orders, photos, and specs once known.
+# TODO(Jess): review the draft description, and add docsRef (once the repo has
+# the shared docs/ layout), revision, orders, and photos.
 name: Snips Controllers
 tagline: "Dual wireless controllers with powerful options."
 repo: PunderWorks/SnipsControllers
@@ -28,6 +28,8 @@ specs:
     value: Swappable 14500 or pouch Li-ion cell, charged over USB-C
   - label: Board size
     value: 70 × 30 mm
+  - label: Shell size
+    value: 80.7 × 35 × 33.7 mm (30.3 mm tall with a pouch cell)
 related: []
 links:
   parts: shell/v2.x/ASSEMBLY.md#parts-to-buy
@@ -44,7 +46,7 @@ extras:
 addOns:
   # TODO(Jess): confirm the description and note, and add orders when the listing is up.
   - name: XBee Carrier
-    description: "A daughter board that carries the XBee radio for Snips."
+    description: "A small daughter board that carries the XBee 3 radio, soldered to the back of Snips."
     note: "Needed if you're using XBee wireless."
     links:
       bom: PCB/v2.x/xbee-carrier/production/bom/xbee_carrier-bom.csv
@@ -65,7 +67,38 @@ images:
     kind: render
 ---
 
-Full details for Snips are coming soon.
+Snips are tiny wireless controllers that keep the magic in the droid experience. They're small enough to hide in your hands, so you can drive your droid through a crowd and no one realizes it's you. Pair Snips with [Amidala](/boards/amidala/) for native support.
 
-The XBee Carrier is sold as its own small board rather than built onto Snips, for assembly reasons.
-<!-- TODO(Jess): explain the assembly reasons in a sentence or two. -->
+Each controller's board is 70 × 30 mm. The printed shell around it is 80.7 × 35 × 33.7 mm, or 30.3 mm tall with a pouch cell.
+
+### Controls
+
+**12 assignable buttons.** With Amidala, each button can have its own single-press, double-press, long-press, and alt-press actions: 53 unique button combinations per controller.
+
+**Analog trigger.** A hall-effect trigger for smooth, proportional control.
+
+**No stick drift.** Snips takes TMR or hall-effect thumbstick modules, which don't wear out the way potentiometer sticks do.
+
+**Motion controls.** An onboard accelerometer and gyroscope.
+
+### Wireless
+
+**XBee, ESP-NOW, or Bluetooth.** With the XBee Carrier fitted, Snips joins your droid's XBee network over an encrypted connection. Without it, connect over ESP-NOW or Bluetooth.
+
+**Quick switching between droids.** Control more than one droid, and switch between them right from the controller.
+
+### Screen
+
+**Live info on an OLED screen.** A monochrome screen above the stick shows the battery level, the droid's signal strength, and other live info.
+
+### Power
+
+**Your choice of battery.** A replaceable 14500 Li-ion cell, which you can swap mid-event, or a slimmer pouch cell: your preference. Each has its own printed shell bottom.
+
+**Charges over USB-C.** Charging is built in, so there's no separate charger to carry.
+
+**Native power management.** The screen turns off when the controller is idle, and the controller sleeps until you press a button, so each charge goes further.
+
+### The XBee Carrier
+
+The XBee rides on its own small board instead of on Snips itself. The ESP32 module on Snips can only go through the reflow oven once, and the XBee can't go through it upside down, so the two can't be assembled on one board. The carrier is assembled on its own, then soldered to the back of Snips by hand.
