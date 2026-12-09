@@ -10,7 +10,7 @@ Specs and build links are in for every board. What's left:
 
 - [x] Amidala: tagline, description, and revision (v2)
 - [ ] Amidala Lite: review the draft tagline and description (revision v2 is set)
-- [ ] Snips: description, the XBee Carrier add-on's description and note, and a sentence or two on the "assembly reasons" for the separate carrier
+- [ ] Snips: review the draft description and the XBee Carrier's description and note
 - [ ] Add a `revision` to each of the other boards (Amidala and Amidala Lite are v2)
 
 ## 2. Photos
