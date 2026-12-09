@@ -19,7 +19,7 @@ Search the repo for `TODO(Jess)` to find the placeholder text that's left.
 ## 3. Logo files
 
 - [x] A fully vector export of the color logo, needed for any large hero art
-- [ ] A 180×180 dome PNG for the apple-touch-icon (the icon iPhones use when the site is saved to the home screen)
+- [x] A 180×180 dome PNG for the apple-touch-icon (the icon iPhones use when the site is saved to the home screen)
 
 ## 4. Docs
 
