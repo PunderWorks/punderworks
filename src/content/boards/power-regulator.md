@@ -11,7 +11,7 @@ specs:
   - label: Input voltage
     value: 9–32 V (14–32 V with the 12 V module)
   - label: Output current
-    value: The Pololu module's rating
+    value: 6 A (5 A with the 12 V module)
   - label: Regulator
     value: Pololu D42V55Fx (any output voltage)
   - label: Outputs
