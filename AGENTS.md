@@ -7,9 +7,9 @@ Guidance for AI agents (and humans) working in this repo. Read this first.
 **Jessica's PunderWorks** (punderworks.com) is the website for PunderWorks, Jess's shop for making her droid-building PCBs available to other builders **at cost**. Everything is open source. It has two jobs:
 
 1. **Storefront**: one page per board. The site takes **no payments** itself. Each product page sends buyers to a fab house to order the board (see [Ordering](#ordering--money-what-the-site-must-say)).
-2. **Docs**: pinouts, wiring, firmware flashing and troubleshooting for every board. The docs live in each board's GitHub repo and are **pulled in at build time**. Product pages also link straight to the repo for firmware, BOM and assembly instructions.
+2. **Docs**: pinouts, wiring, firmware flashing, and troubleshooting for every board. The docs live in each board's GitHub repo and are **pulled in at build time**. Product pages also link straight to the repo for firmware, BOM, and assembly instructions.
 
-It is a static site and should stay easy to maintain. If a change adds a server, a database, accounts or a checkout, push back.
+It is a static site and should stay easy to maintain. If a change adds a server, a database, accounts, or a checkout, push back.
 
 The product and page plan lives in [PunderWorks-plan.md](PunderWorks-plan.md).
 
@@ -30,13 +30,13 @@ The product and page plan lives in [PunderWorks-plan.md](PunderWorks-plan.md).
 
 ## Stack
 
-- **Astro** (static output) for pages, routing and content.
+- **Astro** (static output) for pages, routing, and content.
 - **React** only for interactive islands (image gallery, pinout explorer, variant picker, etc.). Write everything else as `.astro` components. Don't ship a JS framework for static content.
 - **TypeScript**, strict mode.
 - **pnpm** as the package manager. Commit `pnpm-lock.yaml`.
-- **Vitest** for unit tests (schemas, the docs loader, link rewriting and other helpers).
+- **Vitest** for unit tests (schemas, the docs loader, link rewriting, and other helpers).
 - **Markdown / MDX** for content.
-- **Astro content collections** with Zod schemas for boards, FAQ entries and docs.
+- **Astro content collections** with Zod schemas for boards, FAQ entries, and docs.
 - **Hosting**: a Cloudflare Worker serving static assets (not Pages), built by Cloudflare from this repo on every push. Its config is `wrangler.jsonc` (including `not_found_handling: "404-page"`, so missing pages get `404.html`). Live at https://punderworks.jessica-janiuk.workers.dev; punderworks.com is attached later, once its DNS moves to Cloudflare. Deploy steps are in README.md; response headers are in `public/_headers`.
 - **SEO**: `@astrojs/sitemap` writes `sitemap-index.xml` for every built page; `public/robots.txt` points to it. `BaseLayout.astro` sets Open Graph tags, using the full color logo PNG as the share image.
 
@@ -136,7 +136,7 @@ Rules:
 - A daughter board that only makes sense with one main board is an `addOns` entry on that board, not a board of its own. It gets no grid card or page; its order buttons sit under the main board's.
 - Every image needs `alt` text; the schema rejects one without it. Boards with no image show a drawn placeholder chip.
 - **Images** live in `src/content/boards/images/` and are optimized at build time (`astro:assets`). Until a board has a photo, it uses the renders from its repo, marked `kind: render`: renders are shown whole and carry a "Render" tag, so buyers can tell them from the real board. Put a photo first in the list once there is one. A board page shows every image as a thumbnail that links to a full-size copy.
-- Provider names, labels and logos live in one provider map (`src/lib/providers.ts`), not in components or copy, so adding a provider means changing data, not code.
+- Provider names, labels, and logos live in one provider map (`src/lib/providers.ts`), not in components or copy, so adding a provider means changing data, not code.
 - Show the estimated cost as an estimate, with its `asOf` date. Fab-house prices change and depend on quantity and shipping.
 - Docs are pinned to `docsRef`, so a build is reproducible and docs always match the board revision being sold. Don't build from `main`.
 
@@ -165,7 +165,7 @@ docs/
 - **Shared docs.** A board that shares another board's docs (Amidala Lite: same firmware as Amidala, fewer parts) sets `docsFrom: <slug>` instead of `docsRef`. Its Documentation link goes to that board's docs once they exist. An unknown slug fails the build.
 - **`repo` alone** turns on GitHub links (source, issues) but pulls no docs. **Add `docsRef` only once the repo follows the layout above**, pinned to a tag or commit.
 - Docs frontmatter: `title` (required), `order` (sidebar position), optional `description`. `index.md` is always first, as the board's docs home (`/docs/<board>/`).
-- If a board with a `docsRef` is missing a required page (`index`, `pinout`, `wiring`, `troubleshooting`; `firmware` is optional), **the build fails** naming the board, repo, ref and missing files.
+- If a board with a `docsRef` is missing a required page (`index`, `pinout`, `wiring`, `troubleshooting`; `firmware` is optional), **the build fails** naming the board, repo, ref, and missing files.
 - Links are rewritten (`src/lib/docs/links.ts`): links to other doc pages become `/docs/<board>/<page>/`, other relative links go to GitHub at the ref, and images load from `raw.githubusercontent.com` at the ref. Copying images into the build (to optimize them) is a possible follow-up.
 - Set a `GITHUB_TOKEN` environment variable (in the Worker's build settings too) to avoid GitHub API rate limits; the build warns without one. A token with read-only access to public repos is enough. Never commit it.
 
@@ -175,7 +175,7 @@ docs/
 
 - **Assembled boards** are ordered from the board's **PCBWay shared project**.
 - **Bare PCBs** are ordered with a one-click link to **JLCPCB or PCBWay**.
-- The site itself takes no payments and has no checkout. The fab house handles payment, shipping and returns, and the site should say so plainly.
+- The site itself takes no payments and has no checkout. The fab house handles payment, shipping, and returns, and the site should say so plainly.
 - PCBWay pays shared-project authors a commission (currently 10% of the PCB and SMT assembly amounts). It doesn't raise the buyer's price. **PunderWorks gives that commission to charity.** The FAQ explains this. **Exact wording is Jess's. Don't invent the policy details** (which charity, how often, etc.).
 - Assembly orders depend on an accurate BOM. Board pages offering assembly link to the BOM in the board repo, and docs note any parts the buyer has to source or solder themselves.
 
@@ -207,8 +207,9 @@ docs/
   - `src/styles/tokens.test.ts` checks AA contrast for the key colour pairs in both modes. Add any new text/background pair there.
 - Decorative motifs come from the logo: rounded traces ending in via dots, the dome arc.
 - Use CSS custom properties (design tokens) in `src/styles/tokens.css` so the theme can change in one place.
-- **Typefaces:** Belleza for headings and the "Jessica's" signature, Atkinson Hyperlegible for body text, JetBrains Mono for specs, prices and part numbers. They load through Astro's built-in fonts API (`fonts` in `astro.config.mjs`), which downloads them at build time and serves them from the site.
+- **Typefaces:** Belleza for headings and the "Jessica's" signature, Atkinson Hyperlegible for body text, JetBrains Mono for specs, prices, and part numbers. They load through Astro's built-in fonts API (`fonts` in `astro.config.mjs`), which downloads them at build time and serves them from the site.
 - Tone: friendly hobby shop, maker-to-maker, practical. Dry puns are welcome in small doses (404 page, footer, FAQ), never in specs or safety info.
+- **Use the serial (Oxford) comma** in lists of three or more: "firmware, BOM, and build guide". This covers site copy, alt text, docs, and comments. Lists built in code use `formatList` in `src/lib/boards.ts`.
 - Accessibility: semantic HTML, alt text on every board photo, visible focus states, AA contrast minimum.
 - Performance: static HTML first, optimized images (`astro:assets`), minimal client JS.
 
@@ -219,7 +220,7 @@ docs/
 - Keep changes small and focused; one concern per PR.
 - Don't add dependencies without saying why. Prefer Astro built-ins.
 - **Long-running commands** (installs, builds, dev servers): watch them closely and time out after about **60 seconds**. If something runs for more than a minute or two, assume it's stuck. Stop and report it instead of waiting.
-- Don't put real payment details, API tokens or fab-house / vendor account credentials anywhere in the repo.
+- Don't put real payment details, API tokens, or fab-house / vendor account credentials anywhere in the repo.
 
 ## Commands
 

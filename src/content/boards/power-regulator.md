@@ -1,6 +1,6 @@
 ---
 # TODO(Jess): check the tagline, specs and description, and add revision,
-# orders and images. No docs pages: the BOM and the README's assembly steps
+# orders, and images. No docs pages: the BOM and the README's assembly steps
 # are linked instead.
 name: Power Regulator
 tagline: "A plug-in Pololu regulator feeding four lever-terminal outputs."
@@ -24,7 +24,7 @@ related: [power-distribution, switchboard]
 # Renders from the board repo until there are photos. Put a photo first when you have one.
 images:
   - src: ./images/power-regulator-angle.png
-    alt: "Render of Power Regulator v1.0 at an angle, with an input terminal, a socket for a Pololu D42V55Fx regulator and four output terminals"
+    alt: "Render of Power Regulator v1.0 at an angle, with an input terminal, a socket for a Pololu D42V55Fx regulator, and four output terminals"
     kind: render
   - src: ./images/power-regulator-front.png
     alt: "Render of the top of Power Regulator v1.0, marked 9–32 V DC in and 6 A max total out"
@@ -36,4 +36,4 @@ images:
 
 A small board that takes a plug-in Pololu D42V55Fx step-down regulator, in whichever output voltage you need, and feeds four WAGO 2601 lever-terminal outputs over shared V+ and GND planes.
 
-The assembly steps and a parts list with Mouser, DigiKey and LCSC numbers are in the board's README on GitHub.
+The assembly steps and a parts list with Mouser, DigiKey, and LCSC numbers are in the board's README on GitHub.

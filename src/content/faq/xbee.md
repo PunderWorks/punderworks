@@ -1,5 +1,5 @@
 ---
-question: Why XBee and not ESP-NOW, Bluetooth or RC?
+question: Why XBee and not ESP-NOW, Bluetooth, or RC?
 order: 60
 draft: true
 ---

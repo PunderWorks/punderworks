@@ -1,7 +1,7 @@
 ---
 # TODO(Jess): placeholder entry. Replace the tagline and description, and add
 # docsRef (once the repo has the shared docs/ layout), revision, links, orders,
-# images and specs once known.
+# images, and specs once known.
 name: Snips
 tagline: "Split wireless droid controllers: left and right halves share one PCB."
 repo: PunderWorks/SnipsControllers
@@ -24,7 +24,7 @@ addOns:
 # Renders from the board repo until there are photos. Put a photo first when you have one.
 images:
   - src: ./images/snips-front.png
-    alt: "Render of the front of a Snips controller board: a long, narrow PCB with a thumbstick, buttons, a radio module and USB-C"
+    alt: "Render of the front of a Snips controller board: a long, narrow PCB with a thumbstick, buttons, a radio module, and USB-C"
     kind: render
   - src: ./images/snips-back.png
     alt: "Render of the back of a Snips controller board"

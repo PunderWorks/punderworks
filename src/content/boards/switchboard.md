@@ -1,7 +1,7 @@
 ---
 # TODO(Jess): placeholder entry. Replace the tagline and description, and add
 # docsRef (once the repo has the shared docs/ layout), revision, links, orders,
-# images and specs once known.
+# images, and specs once known.
 name: SwitchBoard
 tagline: "Passes power through so you can switch it with low-power switches."
 repo: PunderWorks/SwitchBoard
@@ -15,7 +15,7 @@ images:
     alt: "Render of the front of SwitchBoard v1.1, marked 24 V 10 A max, with lever terminals for power in and out and a four-pin switch header"
     kind: render
   - src: ./images/switchboard-back.png
-    alt: "Render of the back of SwitchBoard v1.1, with the switch header pins labelled battery, switch, ground and LED"
+    alt: "Render of the back of SwitchBoard v1.1, with the switch header pins labelled battery, switch, ground, and LED"
     kind: render
 ---
 
