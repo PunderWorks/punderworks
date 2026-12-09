@@ -1,12 +1,13 @@
 ---
 /**
- * A board's first photo, or a drawn placeholder chip when it has none yet.
+ * A board image, or a drawn placeholder chip when there is none yet.
+ * Renders are shown whole (not cropped) and carry a "Render" tag.
  */
 import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
 
 interface Props {
-  image?: { src: ImageMetadata; alt: string } | undefined;
+  image?: { src: ImageMetadata; alt: string; kind: 'photo' | 'render' } | undefined;
   /** Rendered width in px, used for image sizing. */
   width: number;
   /** Load eagerly (for the main image above the fold). */
@@ -17,9 +18,10 @@ const { image, width, eager = false } = Astro.props;
 const pins = [24, 36, 48, 60];
 ---
 
-<div class="art">
+<div class:list={['art', image?.kind]}>
   {
     image ? (
+      <>
       <Image
         src={image.src}
         alt={image.alt}
@@ -28,6 +30,8 @@ const pins = [24, 36, 48, 60];
         widths={[width, width * 2]}
         sizes={`(max-width: ${width}px) 100vw, ${width}px`}
       />
+      {image.kind === 'render' && <span class="tag">Render</span>}
+      </>
     ) : (
       <svg viewBox="0 0 84 84" role="img" aria-label="Photo coming soon">
         <rect x="14" y="14" width="56" height="56" rx="8" fill="var(--color-accent)" />
@@ -55,10 +59,34 @@ const pins = [24, 36, 48, 60];
     overflow: hidden;
   }
 
+  .art {
+    position: relative;
+  }
+
+  /* Pinned to the frame, so a tall image can't stretch the grid row. */
   .art :global(img) {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+
+  /* Renders come in many shapes (Snips is tall and narrow): show the whole board. */
+  .render :global(img) {
+    object-fit: contain;
+  }
+
+  .tag {
+    position: absolute;
+    top: var(--space-2);
+    left: var(--space-2);
+    padding: 0.1em 0.5em;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    line-height: 1.5;
   }
 
   svg {

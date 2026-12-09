@@ -21,6 +21,17 @@ specs:
   - label: Outputs
     value: 4 × WAGO 2601
 related: [power-distribution, switchboard]
+# Renders from the board repo until there are photos. Put a photo first when you have one.
+images:
+  - src: ./images/power-regulator-angle.png
+    alt: "Render of Power Regulator v1.0 at an angle, with an input terminal, a socket for a Pololu D42V55Fx regulator and four output terminals"
+    kind: render
+  - src: ./images/power-regulator-front.png
+    alt: "Render of the top of Power Regulator v1.0, marked 9–32 V DC in and 6 A max total out"
+    kind: render
+  - src: ./images/power-regulator-back.png
+    alt: "Render of the back of Power Regulator v1.0, with the PunderWorks logo and a QR code"
+    kind: render
 ---
 
 A small board that takes a plug-in Pololu D42V55Fx step-down regulator, in whichever output voltage you need, and feeds four WAGO 2601 lever-terminal outputs over shared V+ and GND planes.

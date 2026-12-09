@@ -9,6 +9,14 @@ status: coming-soon
 featured: false
 sortOrder: 20
 related: [amidala]
+# Renders from the board repo until there are photos. Put a photo first when you have one.
+images:
+  - src: ./images/amidala-lite-front.png
+    alt: "Render of the front of Amidala v2 Lite, a smaller board with the ESP32 module, XBee socket, servo, serial and CAN headers"
+    kind: render
+  - src: ./images/amidala-lite-back.png
+    alt: "Render of the back of Amidala v2 Lite, with its GitHub link and QR code"
+    kind: render
 ---
 
 Full details for Amidala Lite are coming soon.

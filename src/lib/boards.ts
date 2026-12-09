@@ -23,17 +23,35 @@ export const orderSchema = z.object({
   estimatedCost: costSchema.optional(),
 });
 
+export const IMAGE_KINDS = ['photo', 'render'] as const;
+export type ImageKind = (typeof IMAGE_KINDS)[number];
+
+/**
+ * A board image. `kind: render` marks a 3D render from the design files, so
+ * the site can label it and buyers don't mistake it for the real board.
+ */
+export function imageSchema<I extends z.ZodType>(image: () => I) {
+  return z.object({
+    src: image(),
+    alt: z.string().min(1),
+    kind: z.enum(IMAGE_KINDS).default('photo'),
+  });
+}
+
 /**
  * A separate board sold alongside a main board (e.g. a daughter board split
  * out for assembly reasons). It lives on the main board's page, not its own.
  */
-export const addOnSchema = z.object({
-  name: z.string().min(1),
-  description: z.string().min(1),
-  /** Short note on when you need it, e.g. "Needed for XBee wireless." */
-  note: z.string().min(1).optional(),
-  orders: z.array(orderSchema).default([]),
-});
+export function addOnSchema<I extends z.ZodType>(image: () => I) {
+  return z.object({
+    name: z.string().min(1),
+    description: z.string().min(1),
+    /** Short note on when you need it, e.g. "Needed for XBee wireless." */
+    note: z.string().min(1).optional(),
+    orders: z.array(orderSchema).default([]),
+    images: z.array(imageSchema(image)).default([]),
+  });
+}
 
 /**
  * Board frontmatter. `image` comes from Astro's schema context in
@@ -51,7 +69,7 @@ export function boardSchema<I extends z.ZodType>(image: () => I) {
       sortOrder: z.number().int().default(100),
       orders: z.array(orderSchema).default([]),
       /** Boards sold alongside this one and shown on its page. */
-      addOns: z.array(addOnSchema).default([]),
+      addOns: z.array(addOnSchema(image)).default([]),
       /** GitHub `owner/name`. Becomes required once docs are pulled from repos. */
       repo: z.string().regex(REPO_PATTERN, 'Expected a GitHub "owner/name"').optional(),
       /** Git tag or commit the docs and repo links are pinned to. */
@@ -68,7 +86,8 @@ export function boardSchema<I extends z.ZodType>(image: () => I) {
           assembly: z.string().min(1).optional(),
         })
         .default({}),
-      images: z.array(z.object({ src: image(), alt: z.string().min(1) })).default([]),
+      /** The first image is the card and page image. */
+      images: z.array(imageSchema(image)).default([]),
       specs: z.array(z.object({ label: z.string().min(1), value: z.string().min(1) })).default([]),
       /** Slugs of related boards. */
       related: z.array(z.string()).default([]),
@@ -96,7 +115,6 @@ export function boardSchema<I extends z.ZodType>(image: () => I) {
 }
 
 export type Order = z.infer<typeof orderSchema>;
-export type AddOn = z.infer<typeof addOnSchema>;
 export type Cost = z.infer<typeof costSchema>;
 
 const KIND_LABELS: Record<OrderKind, string> = {
