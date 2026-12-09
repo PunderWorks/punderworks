@@ -30,6 +30,7 @@ describe('boardSchema', () => {
       featured: false,
       sortOrder: 100,
       orders: [],
+      addOns: [],
       links: {},
       images: [],
       specs: [],
@@ -50,6 +51,24 @@ describe('boardSchema', () => {
       currency: 'USD',
       asOf: new Date('2026-12-01'),
     });
+  });
+
+  it('accepts add-ons with their own order options', () => {
+    const board = schema.parse({
+      ...base,
+      addOns: [{ name: 'XBee Carrier', description: 'Holds the XBee radio.', note: 'Needed for wireless.', orders: [order] }],
+    });
+    expect(board.addOns[0]?.orders[0]?.provider).toBe('pcbway');
+    expect(schema.parse({ ...base, addOns: [{ name: 'X', description: 'Y' }] }).addOns[0]?.orders).toEqual([]);
+  });
+
+  it('validates add-on orders like board orders', () => {
+    const result = schema.safeParse({
+      ...base,
+      addOns: [{ name: 'X', description: 'Y', orders: [{ ...order, url: 'http://insecure.example' }] }],
+    });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]?.path.slice(0, 3)).toEqual(['addOns', 0, 'orders']);
   });
 
   it('rejects unknown providers, order kinds and non-https URLs', () => {

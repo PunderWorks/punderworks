@@ -3,17 +3,11 @@ import type { GetStaticPaths } from 'astro';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BoardArt from '../../components/BoardArt.astro';
 import BoardCard from '../../components/BoardCard.astro';
+import OrderOptions from '../../components/OrderOptions.astro';
 import StatusBadge from '../../components/StatusBadge.astro';
 import TraceDivider from '../../components/TraceDivider.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import {
-  formatAsOf,
-  formatCost,
-  githubUrl,
-  orderLabel,
-  providerList,
-  resolveRelated,
-} from '../../lib/boards';
+import { githubUrl, providerList, resolveRelated } from '../../lib/boards';
 
 export const getStaticPaths = (async () => {
   const boards = await getCollection('boards');
@@ -26,11 +20,13 @@ interface Props {
 }
 
 const { board, all } = Astro.props;
-const { name, tagline, status, revision, orders, repo, docsRef, links, images, specs } = board.data;
+const { name, tagline, status, revision, orders, addOns, repo, docsRef, links, images, specs } =
+  board.data;
 const { Content } = await render(board);
 const related = resolveRelated(board.id, board.data.related, all);
-const sellers = providerList(orders);
-const hasAssembled = orders.some((o) => o.kind === 'assembled');
+const allOrders = [...orders, ...addOns.flatMap((a) => a.orders)];
+const sellers = providerList(allOrders);
+const hasAssembled = allOrders.some((o) => o.kind === 'assembled');
 
 const buildLinks = repo
   ? [
@@ -64,35 +60,7 @@ const buildLinks = repo
           <h2 id="order-heading" class="visually-hidden">Order</h2>
           {
             orders.length > 0 ? (
-              <>
-                <ul class="options" role="list">
-                  {orders.map((order) => (
-                    <li>
-                      <a class="button" href={order.url}>
-                        {orderLabel(order)}
-                      </a>
-                      {order.estimatedCost && (
-                        <p class="estimate">
-                          <b>{formatCost(order.estimatedCost)}</b> estimated, checked{' '}
-                          {formatAsOf(order.estimatedCost.asOf)}. The final price depends on
-                          quantity and shipping.
-                        </p>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-                <p class="note">
-                  Payment, shipping and returns are handled by {sellers}. PunderWorks never takes
-                  payment on this site.
-                </p>
-                {hasAssembled && links.bom && repo && (
-                  <p class="note">
-                    Assembled boards are built from the{' '}
-                    <a href={githubUrl(repo, links.bom, docsRef)}>BOM</a>. Check it for any parts
-                    you need to source or solder yourself.
-                  </p>
-                )}
-              </>
+              <OrderOptions orders={orders} />
             ) : (
               <p class="note">
                 {status === 'retired'
@@ -102,6 +70,44 @@ const buildLinks = repo
             )
           }
         </section>
+
+        {
+          addOns.length > 0 && (
+            <section class="addons" aria-labelledby="addons-heading">
+              <h2 id="addons-heading">Add-ons</h2>
+              {addOns.map((addOn) => (
+                <div class="addon">
+                  <h3>{addOn.name}</h3>
+                  <p>{addOn.description}</p>
+                  {addOn.note && <p class="addon-note">{addOn.note}</p>}
+                  {addOn.orders.length > 0 ? (
+                    <OrderOptions orders={addOn.orders} secondary />
+                  ) : (
+                    <p class="note">Not available to order yet.</p>
+                  )}
+                </div>
+              ))}
+            </section>
+          )
+        }
+
+        {
+          allOrders.length > 0 && (
+            <div class="fine-print">
+              <p class="note">
+                Payment, shipping and returns are handled by {sellers}. PunderWorks never takes
+                payment on this site.
+              </p>
+              {hasAssembled && links.bom && repo && (
+                <p class="note">
+                  Assembled boards are built from the{' '}
+                  <a href={githubUrl(repo, links.bom, docsRef)}>BOM</a>. Check it for any parts you
+                  need to source or solder yourself.
+                </p>
+              )}
+            </div>
+          )
+        }
       </div>
     </div>
 
@@ -195,39 +201,39 @@ const buildLinks = repo
     color: var(--color-ink);
   }
 
-  .options {
-    display: grid;
-    gap: var(--space-4);
-    margin: var(--space-6) 0 var(--space-4);
-    padding: 0;
-    list-style: none;
+  .addons {
+    margin-top: var(--space-8);
   }
 
-  .button {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: var(--space-2) var(--space-4);
-    border-radius: var(--radius-sm);
-    background: var(--color-accent);
-    color: var(--color-on-accent);
+  .fine-print {
+    margin-top: var(--space-6);
+  }
+
+  .addons h2 {
+    font-size: var(--text-lg);
+  }
+
+  .addon {
+    padding: var(--space-4);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+  }
+
+  .addon + .addon {
+    margin-top: var(--space-4);
+  }
+
+  .addon h3 {
+    margin-bottom: var(--space-2);
+  }
+
+  .addon p {
+    margin-bottom: var(--space-2);
+  }
+
+  .addon-note {
     font-weight: 700;
-    text-decoration: none;
-  }
-
-  .button:hover {
-    background: color-mix(in srgb, var(--color-accent) 85%, black);
-  }
-
-  .estimate {
-    margin: var(--space-2) 0 0;
-    font-size: var(--text-sm);
-    color: var(--color-muted);
-  }
-
-  .estimate b {
-    font: 600 var(--text-base) var(--font-mono);
-    color: var(--color-ink);
   }
 
   .note {

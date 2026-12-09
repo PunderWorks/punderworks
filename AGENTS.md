@@ -19,8 +19,7 @@ The product and page plan lives in [PunderWorks-plan.md](PunderWorks-plan.md).
 | --- | --- |
 | Amidala | Droid control firmware ecosystem + shield boards. Featured on the landing page. |
 | Amidala Lite | Smaller Amidala variant |
-| Snips | Split wireless droid controllers (left + right, shared PCB). Featured on the landing page. |
-| XBee Carrier | |
+| Snips | Split wireless droid controllers (left + right, shared PCB). Featured on the landing page. The XBee Carrier daughter board is an add-on on the Snips page, not its own board: it's a separate PCB for assembly reasons. |
 | Droid Power Sense | |
 | Wireless CAN | |
 | Droid CAN Bridge | |
@@ -117,6 +116,11 @@ specs:
   - label: Input voltage
     value: 7–24 V
 related: [amidala]               # slugs; an unknown slug fails the build
+addOns:                          # separate boards sold with this one, shown on its page
+  - name: XBee Carrier
+    description: "A daughter board that carries the XBee radio."
+    note: "Needed if you're using XBee wireless."   # optional
+    orders: []                   # same shape as the board's orders
 ---
 Freeform product description (Markdown).
 ```
@@ -124,6 +128,7 @@ Freeform product description (Markdown).
 Rules:
 
 - At least one `orders` entry is required when `status: available`. Order buttons link to those URLs and nowhere else. Button labels come from the data (e.g. "Assembled · Order on PCBWay").
+- A daughter board that only makes sense with one main board is an `addOns` entry on that board, not a board of its own. It gets no grid card or page; its order buttons sit under the main board's.
 - Every image needs `alt` text; the schema rejects one without it. Boards with no photo show a drawn placeholder chip.
 - Provider names, labels and logos live in one provider map (`src/lib/providers.ts`), not in components or copy, so adding a provider means changing data, not code.
 - Show the estimated cost as an estimate, with its `asOf` date. Fab-house prices change and depend on quantity and shipping.
@@ -213,11 +218,13 @@ Node 24 (see `.node-version`). pnpm's version is pinned in `package.json` (`pack
 | --- | --- |
 | `pnpm install` | Install dependencies |
 | `pnpm dev` | Dev server at http://localhost:4321 |
-| `pnpm build` | Type-check (`astro check`) then build the static site to `dist/` |
+| `pnpm build` | Type-check (`astro check`) then build the static site to `dist/`, clearing the content cache (`--force`) |
 | `pnpm preview` | Serve the built `dist/` locally |
 | `pnpm check` | Type-check only |
 | `pnpm test` | Run unit tests once (Vitest) |
 | `pnpm test:watch` | Run unit tests in watch mode |
+
+**Content cache gotcha:** Astro caches parsed content and only invalidates it when `src/content.config.ts` changes, not when the schema it imports (`src/lib/boards.ts`) does. After changing a schema, restart the dev server with `pnpm dev --force`. `pnpm build` always uses `--force`.
 
 CI (`.github/workflows/ci.yml`) runs `pnpm test` and `pnpm build` on every PR. Linting and formatting aren't set up yet.
 
