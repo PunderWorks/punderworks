@@ -36,7 +36,8 @@ The product and page plan lives in [PunderWorks-plan.md](PunderWorks-plan.md).
 - **Vitest** for unit tests (schemas, the docs loader, link rewriting and other helpers).
 - **Markdown / MDX** for content.
 - **Astro content collections** with Zod schemas for boards, FAQ entries and docs.
-- **Hosting**: Cloudflare Pages. Jess owns punderworks.com; DNS is managed separately.
+- **Hosting**: Cloudflare Pages. Jess owns punderworks.com; DNS is managed separately. Deploy steps are in README.md; response headers are in `public/_headers`.
+- **SEO**: `@astrojs/sitemap` writes `sitemap-index.xml` for every built page; `public/robots.txt` points to it. `BaseLayout.astro` sets Open Graph tags, using the full color logo PNG as the share image.
 
 ## Repo layout (target)
 

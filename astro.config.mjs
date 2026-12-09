@@ -1,9 +1,12 @@
 // @ts-check
+import sitemap from '@astrojs/sitemap';
 import { defineConfig, fontProviders } from 'astro/config';
 
 export default defineConfig({
   site: 'https://punderworks.com',
   output: 'static',
+  // Writes sitemap-index.xml listing every built page.
+  integrations: [sitemap()],
   // Fonts are downloaded at build time and served from the site itself.
   fonts: [
     {
