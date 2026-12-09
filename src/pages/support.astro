@@ -1,0 +1,144 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { compareBoards, githubUrl } from '../lib/boards';
+
+const withRepos = (await getCollection('boards'))
+  .filter((b) => b.data.repo)
+  .sort((a, b) => compareBoards(a.data, b.data));
+
+// TODO(Jess): set the invite link once the Discord server is ready.
+const DISCORD_INVITE: string | undefined = undefined;
+---
+
+<BaseLayout title="Support" description="Where to get help with PunderWorks boards.">
+  <div class="container">
+    <header class="page-intro">
+      <h1>Support</h1>
+      <p>
+        Stuck on a build? Here's where to look, roughly in the order that gets you an answer fastest.
+      </p>
+    </header>
+
+    <ol class="steps" role="list">
+      <li>
+        <h2>Read the board's docs</h2>
+        <p>
+          Boards with firmware or wiring to explain have docs on pinouts, wiring, firmware and
+          troubleshooting. Simpler boards link their BOM and assembly steps instead. Find your board
+          on the <a href="/boards/">boards page</a>.
+        </p>
+      </li>
+      <li>
+        <h2>Check the FAQ</h2>
+        <p>
+          Ordering, soldering and design questions are covered in the <a href="/faq/">FAQ</a>.
+        </p>
+      </li>
+      <li>
+        <h2>Ask on Discord</h2>
+        {
+          DISCORD_INVITE ? (
+            <p>
+              Join the <a href={DISCORD_INVITE}>PunderWorks Discord</a> to ask questions, share your
+              build and see what other builders are making.
+            </p>
+          ) : (
+            <p>A PunderWorks Discord server is coming soon.</p>
+          )
+        }
+      </li>
+      <li>
+        <h2>Report a bug</h2>
+        <p>
+          Found a problem with a board, its firmware or its docs? Open an issue on the board's GitHub
+          repo.
+        </p>
+        {
+          withRepos.length > 0 ? (
+            <ul>
+              {withRepos.map((b) => (
+                <li>
+                  <a href={`${githubUrl(b.data.repo!)}/issues`}>{b.data.name} issues</a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>
+              All PunderWorks repos are on <a href="https://github.com/PunderWorks">GitHub</a>.
+            </p>
+          )
+        }
+      </li>
+    </ol>
+
+    <section class="orders" aria-labelledby="orders-heading">
+      <h2 id="orders-heading">Problems with an order?</h2>
+      <p>
+        PunderWorks doesn't take payment or ship boards, so it can't change an order. For payment,
+        shipping, returns or a board that arrived damaged, contact the fab house you ordered from.
+      </p>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: var(--space-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+
+  .steps > li {
+    counter-increment: step;
+    padding: var(--space-6);
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+  }
+
+  .steps > li::before {
+    content: counter(step);
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    margin-bottom: var(--space-3);
+    border-radius: 50%;
+    border: var(--trace-width) solid var(--color-decor);
+    font: 600 var(--text-sm) var(--font-mono);
+  }
+
+  .steps h2 {
+    font-size: var(--text-lg);
+  }
+
+  .steps p {
+    margin-bottom: var(--space-2);
+  }
+
+  .steps ul {
+    margin: 0;
+    padding-left: 1.2em;
+  }
+
+  .orders {
+    margin-top: var(--space-12);
+    padding: var(--space-8);
+    background: var(--color-tint);
+    border-radius: var(--radius-lg);
+  }
+
+  .orders h2 {
+    font-size: var(--text-xl);
+  }
+
+  .orders p {
+    max-width: 62ch;
+    margin: 0;
+  }
+</style>

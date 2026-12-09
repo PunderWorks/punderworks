@@ -1,0 +1,76 @@
+---
+import { getCollection, render } from 'astro:content';
+import DraftLabel from '../components/DraftLabel.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { compareFaq } from '../lib/faq';
+
+const entries = (await getCollection('faq')).sort((a, b) => compareFaq(a.data, b.data));
+const items = await Promise.all(
+  entries.map(async (entry) => ({ entry, Content: (await render(entry)).Content })),
+);
+---
+
+<BaseLayout
+  title="FAQ"
+  description="How ordering works, why everything is open source, and other questions about PunderWorks boards."
+>
+  <div class="container">
+    <header class="page-intro">
+      <h1>Frequently asked questions</h1>
+      <p>How ordering works, why things are built the way they are, and where to get help.</p>
+    </header>
+
+    <nav class="toc" aria-labelledby="toc-heading">
+      <h2 id="toc-heading" class="visually-hidden">Questions</h2>
+      <ul>
+        {
+          items.map(({ entry }) => (
+            <li>
+              <a href={`#${entry.id}`}>{entry.data.question}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="answers">
+      {
+        items.map(({ entry, Content }) => (
+          <section id={entry.id} class="qa" aria-labelledby={`${entry.id}-q`}>
+            <h2 id={`${entry.id}-q`}>{entry.data.question}</h2>
+            {entry.data.draft && <DraftLabel />}
+            <div class="prose">
+              <Content />
+            </div>
+          </section>
+        ))
+      }
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .toc ul {
+    margin: 0;
+    padding: var(--space-6);
+    list-style: none;
+    columns: 2 20rem;
+    column-gap: var(--space-8);
+    background: var(--color-tint);
+    border-radius: var(--radius-lg);
+  }
+
+  .toc li {
+    break-inside: avoid;
+    padding-block: var(--space-1);
+  }
+
+  .qa {
+    padding-top: var(--space-8);
+    scroll-margin-top: var(--space-4);
+  }
+
+  .qa h2 {
+    font-size: var(--text-xl);
+  }
+</style>

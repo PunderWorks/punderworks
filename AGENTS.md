@@ -136,7 +136,9 @@ Rules:
 
 ### FAQ (`src/content/faq/<slug>.md`)
 
-Frontmatter: `question`, `order`. The body is the answer. The FAQ page is generated from this collection.
+Frontmatter: `question`, `order`, optional `draft: true`. The body is the answer, and the filename is its anchor (`/faq/#<slug>`). The FAQ page is generated from this collection.
+
+**Drafts.** Text Jess hasn't written or approved yet carries a visible "Draft" label: `draft: true` on FAQ entries, `<DraftLabel />` on pages like About. Drafts state only what's already decided. Jess's own story and reasoning (her background, why XBee, which charity) stay as "coming soon" placeholders with a `TODO(Jess)` comment. Remove the flag or label once Jess has rewritten the text.
 
 ### Docs (pulled from board repos)
 

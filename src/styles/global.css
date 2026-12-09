@@ -84,6 +84,33 @@ pre {
   padding-inline: var(--gutter);
 }
 
+/* Long-form text, including rendered Markdown. */
+.prose {
+  max-width: 68ch;
+}
+
+.prose :is(ul, ol) {
+  padding-left: 1.25em;
+  margin: 0 0 var(--space-4);
+}
+
+.prose li + li {
+  margin-top: var(--space-2);
+}
+
+.prose h2 {
+  margin-top: var(--space-8);
+}
+
+.page-intro {
+  padding-block: var(--space-12) var(--space-6);
+}
+
+.page-intro p {
+  max-width: 62ch;
+  color: var(--color-muted);
+}
+
 /* Buttons: a link or button that looks like a button. */
 .button {
   display: inline-flex;
