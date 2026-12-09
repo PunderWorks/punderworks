@@ -15,7 +15,7 @@ describe('extractLinks and extractIds', () => {
 });
 
 describe('candidateFiles', () => {
-  it('maps directories, files and extensionless paths', () => {
+  it('maps directories, files, and extensionless paths', () => {
     expect(candidateFiles('/')).toEqual(['index.html']);
     expect(candidateFiles('/boards/')).toEqual(['boards/index.html']);
     expect(candidateFiles('/robots.txt')).toEqual(['robots.txt']);

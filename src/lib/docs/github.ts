@@ -18,7 +18,7 @@ const KNOWN = new Set<string>([...REQUIRED_DOC_PAGES, ...OPTIONAL_DOC_PAGES]);
 /**
  * Fetch a board repo's docs/*.md at its pinned ref. Lists the folder with
  * the GitHub API (authenticated if a token is given), then downloads each
- * known page raw. Throws with the board, repo and ref in the message.
+ * known page raw. Throws with the board, repo, and ref in the message.
  */
 export async function fetchBoardDocs(
   source: DocsSource,

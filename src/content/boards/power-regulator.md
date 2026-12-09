@@ -1,5 +1,5 @@
 ---
-# TODO(Jess): check the tagline, specs and description, and add revision,
+# TODO(Jess): check the tagline, specs, and description, and add revision,
 # orders, and images. No docs pages: the BOM and the README's assembly steps
 # are linked instead.
 name: Power Regulator

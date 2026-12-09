@@ -24,7 +24,7 @@ describe('rewriteTarget', () => {
     expect(rewriteTarget('../README.md#build', ctx, false)).toBe(`${gh}/blob/v1.0.0/README.md#build`);
   });
 
-  it('leaves absolute URLs, site paths, anchors and mailto alone', () => {
+  it('leaves absolute URLs, site paths, anchors, and mailto alone', () => {
     for (const t of ['https://example.com/x', '//cdn.example.com/x', '/boards/', '#power', 'mailto:a@b.c']) {
       expect(rewriteTarget(t, ctx, false)).toBe(t);
     }
