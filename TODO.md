@@ -9,9 +9,9 @@ Search the repo for `TODO(Jess)` to find the placeholder text that's left.
 Specs and build links are in for every board. What's left:
 
 - [x] Amidala: tagline, description, and revision (v2)
-- [ ] Amidala Lite: tagline and description (both still placeholders)
+- [ ] Amidala Lite: review the draft tagline and description (revision v2 is set)
 - [ ] Snips: description, the XBee Carrier add-on's description and note, and a sentence or two on the "assembly reasons" for the separate carrier
-- [ ] Add a `revision` to each of the other boards (Amidala has v2)
+- [ ] Add a `revision` to each of the other boards (Amidala and Amidala Lite are v2)
 
 ## 2. Photos
 

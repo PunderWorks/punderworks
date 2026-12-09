@@ -1,9 +1,10 @@
 ---
-# TODO(Jess): placeholder entry. Replace the tagline and description, and add
-# revision, orders, photos, and specs once known. Docs come from Amidala.
+# TODO(Jess): review the draft tagline and description, and add orders and
+# photos. Docs come from Amidala.
 name: Amidala Lite
-tagline: "A smaller version of Amidala."
+tagline: "The lite version of Amidala."
 repo: PunderWorks/Amidala   # design files in PCB/v2.x-lite
+revision: v2
 docsFrom: amidala            # same firmware, fewer components
 status: coming-soon
 featured: false
@@ -48,4 +49,44 @@ images:
     kind: render
 ---
 
-Full details for Amidala Lite are coming soon.
+Everything Amidala offers, but pared down. If you're running a vocalizer, this is the version you will want to use.
+
+Amidala Lite runs the same open-source firmware as [Amidala](/boards/amidala/), on a smaller, cheaper board. It leaves off the built-in audio, the RC (PPM) input, the general-purpose pins, and the I2C and SPI headers, and keeps everything else.
+
+### Controllers
+
+**Snips, Stealth, or Bluetooth.** Amidala Lite is built for [Snips Controllers](/boards/snips/), and also works with classic Stealth controllers and Bluetooth gamepads.
+
+**Long-range, encrypted wireless.** Snips and Stealth controllers talk to the droid over XBee 3 modules, with AES-encrypted links and the range for a convention floor.
+
+**Every button does four things.** Each button can have a single-press, double-press, long-press, and alt-press action, so a pair of controllers covers a lot of droid.
+
+**Stick gestures.** Define up to 10 dome-stick gestures, like up-up-down, and trigger any action with them.
+
+### Drive and dome
+
+**Works with the motor controllers you have.** Drive with PWM, Sabertooth serial, or RoboteQ (PWM, serial, or hybrid). Drive the dome with a RoboClaw and encoder motor, a basic PWM controller like the Syren 10, or a classic Roam-a-dome.
+
+**Smart dome drive.** With an encoder dome motor and the built-in Hall sensor input, the dome homes itself, turns to a set heading, faces front on command, or wanders at random.
+
+### Set up and control from your phone
+
+**Full configuration over Wi-Fi.** Amidala Lite hosts its own Wi-Fi network and web page. Set up controllers, button actions, serial commands, sound, dome positions, and safety timeouts from a browser, with no SD card or laptop cable needed.
+
+**Drive it from the browser.** The Droid Control page plays sounds, triggers emotes, moves the dome, and sends serial commands live.
+
+**Live monitor.** Watch serial, CAN bus, and WCB traffic as it happens, and send commands, all from the web page.
+
+**Firmware updates over Wi-Fi.** After the first flash, new firmware installs from the browser. The Firmware Installer flashes a board over USB with no toolchain, and the Config Converter brings over Stealth RC and original Amidala configs.
+
+### Sound and the rest of the droid
+
+**Native vocalizer support.** Amidala Lite speaks HCR (Human Cyborg Relations) natively, including emotes and Muse mode, whether the vocalizer is wired to the board or runs on a WCB. VMusic2 sound boards work too.
+
+**Joins the WCB network directly.** Amidala Lite connects straight to a [WCB](https://github.com/greghulette/WCBClient) ESP-NOW mesh, so it can send commands to the other boards in your droid with no extra wiring.
+
+**Servos, gadgets, and serial strings.** Four servo outputs, and as many serial strings and named gadgets as your droid needs.
+
+### Safety
+
+**Built-in safety.** The motors stop immediately when a controller disconnects, and an e-stop is a button combination or a tap on the web page away. The dome motor cuts out if it's blocked, idle drive motors are disabled, and an e-stop can tell the other boards on the WCB mesh to stop too.
