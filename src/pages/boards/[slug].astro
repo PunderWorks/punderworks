@@ -9,7 +9,13 @@ import OrderOptions from '../../components/OrderOptions.astro';
 import StatusBadge from '../../components/StatusBadge.astro';
 import TraceDivider from '../../components/TraceDivider.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { docsBoardFor, githubUrl, providerList, resolveRelated } from '../../lib/boards';
+import {
+  docsBoardFor,
+  externalDocsUrl,
+  githubUrl,
+  providerList,
+  resolveRelated,
+} from '../../lib/boards';
 
 export const getStaticPaths = (async () => {
   const boards = await getCollection('boards');
@@ -27,6 +33,7 @@ const { name, tagline, status, revision, orders, addOns, repo, docsRef, links, i
 const { Content } = await render(board);
 const related = resolveRelated(board.id, board.data.related, all);
 const docsBoard = docsBoardFor(board, all);
+const docsUrl = externalDocsUrl(board, all);
 const hasDocs =
   docsBoard !== undefined &&
   (await getCollection('docs', (d) => d.data.board === docsBoard)).length > 0;
@@ -160,6 +167,11 @@ const buildLinks = repo
                 {hasDocs && docsBoard && (
                   <li>
                     <a href={docUrl(docsBoard, '')}>Documentation</a>
+                  </li>
+                )}
+                {docsUrl && (
+                  <li>
+                    <a href={docsUrl}>Documentation</a>
                   </li>
                 )}
                 <li>

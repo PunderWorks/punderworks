@@ -107,6 +107,7 @@ orders:                  # one entry per way to buy
 repo: PunderWorks/CANBridge      # source of docs + design files (optional until the docs loader lands)
 docsRef: v1.2.0                  # git tag/commit to pull docs from and pin repo links to
 docsFrom: amidala                # instead of docsRef: share another board's docs
+docsUrl: https://github.com/PunderWorks/Amidala/wiki   # instead: link to docs hosted elsewhere
 revision: v1.2                   # board revision shown on the page
 links:                           # paths inside the repo; rendered as GitHub links
   firmware: firmware/
@@ -162,6 +163,7 @@ docs/
 
 - The `docs` collection's loader (`src/lib/docs/loader.ts`) pulls `docs/` from each board's `repo` at its `docsRef` during the build: one GitHub API call lists the folder, then each page is downloaded raw.
 - **Boards without docs pages.** Simple passive boards (the power boards) don't get docs pages. Link their BOM and assembly instructions with `links` instead; no `docsRef`.
+- **Docs hosted elsewhere.** A board whose docs don't fit this layout sets `docsUrl` (https only) instead of `docsRef`, and its Documentation link goes there. Amidala does this: its firmware docs are a 24-page GitHub wiki. A board with `docsFrom` pointing at such a board links to the same URL. Only one of `docsUrl`, `docsRef`, and `docsFrom` may be set.
 - **Shared docs.** A board that shares another board's docs (Amidala Lite: same firmware as Amidala, fewer parts) sets `docsFrom: <slug>` instead of `docsRef`. Its Documentation link goes to that board's docs once they exist. An unknown slug fails the build.
 - **`repo` alone** turns on GitHub links (source, issues) but pulls no docs. **Add `docsRef` only once the repo follows the layout above**, pinned to a tag or commit.
 - Docs frontmatter: `title` (required), `order` (sidebar position), optional `description`. `index.md` is always first, as the board's docs home (`/docs/<board>/`).
@@ -247,7 +249,7 @@ CI (`.github/workflows/ci.yml`) runs `pnpm coverage` (posting a summary to the r
 - [ ] Fully vector color logo exports (needed for large hero art)
 - [ ] A dome PNG (180×180) for the apple-touch-icon. Astro won't rasterize SVGs without enabling `image.dangerouslyProcessSVG` site-wide.
 - [ ] FAQ wording, including the charity details
-- [ ] Docs tags: no board repo has the shared `docs/` layout yet, so no board has a `docsRef`
+- [ ] Docs tags: no board repo has the shared `docs/` layout yet, so no board has a `docsRef` (Amidala links to its wiki instead)
 - [ ] Discord invite link for the support page
 - [ ] Whether to add punder.works later as a redirect
 - [ ] Analytics (if any; privacy-friendly only)

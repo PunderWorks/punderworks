@@ -4,6 +4,7 @@ import {
   boardSchema,
   compareBoards,
   docsBoardFor,
+  externalDocsUrl,
   formatAsOf,
   formatCost,
   formatList,
@@ -317,5 +318,40 @@ describe('docsBoardFor', () => {
     expect(() => docsBoardFor({ id: 'x', data: { docsFrom: 'nope' } }, all)).toThrow(
       'Board "x" has docsFrom "nope", which is not a board',
     );
+  });
+});
+
+describe('externalDocsUrl', () => {
+  const wiki = 'https://github.com/PunderWorks/Amidala/wiki';
+  const amidala = { id: 'amidala', data: { docsUrl: wiki } };
+  const lite = { id: 'amidala-lite', data: { docsFrom: 'amidala' } };
+  const snips = { id: 'snips', data: {} };
+  const all = [amidala, lite, snips];
+
+  it("returns the board's own docs URL", () => {
+    expect(externalDocsUrl(amidala, all)).toBe(wiki);
+  });
+
+  it('follows docsFrom to a board with external docs', () => {
+    expect(externalDocsUrl(lite, all)).toBe(wiki);
+  });
+
+  it('is undefined for boards without external docs', () => {
+    expect(externalDocsUrl(snips, all)).toBeUndefined();
+    expect(externalDocsUrl({ data: { docsFrom: 'snips' } }, all)).toBeUndefined();
+  });
+});
+
+describe('boardSchema docsUrl', () => {
+  const wiki = 'https://github.com/PunderWorks/Amidala/wiki';
+
+  it('accepts an https docs URL on its own', () => {
+    expect(schema.parse({ ...base, docsUrl: wiki }).docsUrl).toBe(wiki);
+    expect(schema.safeParse({ ...base, docsUrl: 'http://example.com/wiki' }).success).toBe(false);
+  });
+
+  it('rejects docsUrl alongside docsRef or docsFrom', () => {
+    expect(schema.safeParse({ ...base, repo: 'PunderWorks/Amidala', docsUrl: wiki, docsRef: 'v1' }).success).toBe(false);
+    expect(schema.safeParse({ ...base, docsUrl: wiki, docsFrom: 'amidala' }).success).toBe(false);
   });
 });

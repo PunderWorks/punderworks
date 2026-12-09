@@ -76,6 +76,8 @@ export function boardSchema<I extends z.ZodType>(image: () => I) {
       docsRef: z.string().min(1).optional(),
       /** Slug of another board whose docs this one shares (e.g. a lite variant). */
       docsFrom: z.string().min(1).optional(),
+      /** Docs hosted elsewhere, such as a GitHub wiki, linked instead of pulled in. */
+      docsUrl: z.url({ protocol: /^https$/ }).optional(),
       /** Board revision shown on the page. */
       revision: z.string().min(1).optional(),
       /** Paths inside the repo. A trailing slash means a folder. */
@@ -105,6 +107,13 @@ export function boardSchema<I extends z.ZodType>(image: () => I) {
           code: 'custom',
           path: ['docsFrom'],
           message: 'Use docsFrom or docsRef, not both',
+        });
+      }
+      if (board.docsUrl && (board.docsRef || board.docsFrom)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['docsUrl'],
+          message: 'Use docsUrl, docsRef, or docsFrom, not more than one',
         });
       }
       const hasLinks = Object.values(board.links).some(Boolean);
@@ -253,4 +262,17 @@ export function docsBoardFor(
   const target = all.find((b) => b.id === from);
   if (!target) throw new Error(`Board "${board.id}" has docsFrom "${from}", which is not a board`);
   return target.data.docsRef ? target.id : undefined;
+}
+
+/**
+ * Where a board's docs live outside this site: its own `docsUrl`, or the
+ * `docsFrom` board's. Undefined when its docs are pulled in, or there are none.
+ */
+export function externalDocsUrl(
+  board: { data: { docsUrl?: string | undefined; docsFrom?: string | undefined } },
+  all: readonly { id: string; data: { docsUrl?: string | undefined } }[],
+): string | undefined {
+  if (board.data.docsUrl) return board.data.docsUrl;
+  const from = board.data.docsFrom;
+  return from ? all.find((b) => b.id === from)?.data.docsUrl : undefined;
 }
