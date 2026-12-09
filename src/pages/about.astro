@@ -1,7 +1,6 @@
 ---
 import { Image } from 'astro:assets';
 import jessica from '../../assets/jessica.jpg';
-import DraftLabel from '../components/DraftLabel.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 /** Sauce+ video from Open Sauce 2026, starting at Jessica's interview (6:31). */
@@ -30,32 +29,30 @@ const INTERVIEW = { id: 'fqNuXViFePQ', start: 391 };
       <div class="prose">
         <section aria-labelledby="who">
           <h2 id="who">Who is Jessica?</h2>
-          <DraftLabel />
           <p>
-            Jessica is a droid builder and the designer behind every PunderWorks board.
-            <!-- TODO(Jess): a few sentences about you. -->
+            Jessica is a software engineer and droid builder based in the San Francisco Bay Area.
+            She loves making stuff, photography, puns, and cats.
           </p>
         </section>
 
         <section aria-labelledby="how-long">
           <h2 id="how-long">How long has she been building droids?</h2>
-          <DraftLabel />
-          <p>Coming soon.</p>
-          <!-- TODO(Jess): when you started, which droids, and how that led to designing boards. -->
+          <p>
+            Jessica started building droids in 2015 with a full aluminum build of R2-D2. She's since
+            built several other droids, like an MSE-6, Chopper, and a Battle Droid. More on the way.
+          </p>
         </section>
 
         <section aria-labelledby="why">
           <h2 id="why">Why does PunderWorks exist?</h2>
-          <DraftLabel />
           <p>
-            PunderWorks exists to make Jessica's droid boards available to other builders at cost.
-            Every design is open source, and you order boards straight from the fab house, so nobody
-            has to wait for a restock or pay a markup.
+            Jessica has been building out Amidala and the PCBs to support it for a while, and she
+            wanted to make them available for others. She highly values open source, and wants to
+            give back to the building community. So she created PunderWorks to house her designs.
           </p>
           <p>
             The PunderWorks dome doubles as Jessica's maker's mark on the silkscreen of her boards.
           </p>
-          <!-- TODO(Jess): the story behind PunderWorks, and the name. -->
         </section>
 
         <section aria-labelledby="interview">
