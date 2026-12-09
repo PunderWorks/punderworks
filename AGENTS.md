@@ -31,7 +31,7 @@ The product and page plan lives in [PunderWorks-plan.md](PunderWorks-plan.md).
 ## Stack
 
 - **Astro** (static output) for pages, routing, and content.
-- **React** only for interactive islands (image gallery, pinout explorer, variant picker, etc.). Write everything else as `.astro` components. Don't ship a JS framework for static content.
+- **React** only for interactive islands that need it (pinout explorer, variant picker, etc.). Small interactions use a plain `<script>` in an `.astro` component instead: the image gallery (`Gallery.astro`) does. Write everything else as `.astro` components. Don't ship a JS framework for static content.
 - **TypeScript**, strict mode.
 - **pnpm** as the package manager. Commit `pnpm-lock.yaml`.
 - **Vitest** for unit tests (schemas, the docs loader, link rewriting, and other helpers).
@@ -146,7 +146,7 @@ Rules:
 - At least one `orders` entry is required when `status: available`. Order buttons link to those URLs and nowhere else. Button labels come from the data (e.g. "Assembled · Order on PCBWay").
 - A daughter board that only makes sense with one main board is an `addOns` entry on that board, not a board of its own. It gets no grid card or page; its order buttons sit under the main board's.
 - Every image needs `alt` text; the schema rejects one without it. Boards with no image show a drawn placeholder chip.
-- **Images** live in `src/content/boards/images/` and are optimized at build time (`astro:assets`). Until a board has a photo, it uses the renders from its repo, marked `kind: render`: renders are shown whole and carry a "Render" tag, so buyers can tell them from the real board. Put a photo first in the list once there is one. A board page shows every image as a thumbnail that links to a full-size copy.
+- **Images** live in `src/content/boards/images/` and are optimized at build time (`astro:assets`). Until a board has a photo, it uses the renders from its repo, marked `kind: render`: renders are shown whole and carry a "Render" tag, so buyers can tell them from the real board. Put a photo first in the list once there is one. A board page shows its images in a carousel with thumbnails (`Gallery.astro`); clicking the large image opens a full-size viewer with prev/next buttons, arrow keys, and swipe. Add-on images are thumbnails that open the same viewer. Without JavaScript, each image links to its full-size copy.
 - **Build links** (`links`, `extras`, and add-on `links`) need a `repo`. Every board with a printable standoff links it. Check that a path exists in the repo before adding it; the build doesn't.
 - Provider names, labels, and logos live in one provider map (`src/lib/providers.ts`), not in components or copy, so adding a provider means changing data, not code.
 - Show the estimated cost as an estimate, with its `asOf` date. Fab-house prices change and depend on quantity and shipping.
