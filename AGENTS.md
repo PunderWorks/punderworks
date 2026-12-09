@@ -26,6 +26,7 @@ The product and page plan lives in [PunderWorks-plan.md](PunderWorks-plan.md).
 | Vocalizer | |
 | Power distribution boards | One or more variants |
 | Power regulator board | |
+| SwitchBoard | Passes power through so low-power switches can control it. |
 
 ## Stack
 
@@ -238,8 +239,7 @@ CI (`.github/workflows/ci.yml`) runs `pnpm test` and `pnpm build` on every PR. L
 - [ ] A dome PNG (180×180) for the apple-touch-icon. Astro won't rasterize SVGs without enabling `image.dangerouslyProcessSVG` site-wide.
 - [ ] FAQ wording, including the charity details
 - [ ] Docs tags: no board repo has the shared `docs/` layout yet, so no board has a `docsRef`
-- [ ] Repo for Amidala Lite (all other boards have one in the PunderWorks org; Power Distribution and Power Regulator share `PowerBoards`)
-- [ ] Whether `SwitchBoard` (in the PunderWorks org) belongs in the lineup
+- [ ] Docs for boards that share a repo: Amidala and Amidala Lite share `Amidala` (Lite is in `PCB/v2.x-lite`), and Power Distribution and Power Regulator share `PowerBoards`. The loader reads one `docs/` folder per repo, so these will need a per-board docs path (or separate pages in one folder) before they get a `docsRef`.
 - [ ] Discord invite link for the support page
 - [ ] Whether to add punder.works later as a redirect
 - [ ] Analytics (if any; privacy-friendly only)
