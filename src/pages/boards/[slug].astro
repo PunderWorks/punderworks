@@ -360,12 +360,14 @@ const boardLinks = repo ? buildLinks(repo, links, docsRef) : [];
     text-align: left;
     font-weight: 400;
     padding-right: var(--space-4);
+    white-space: nowrap;
   }
 
+  /* Values can be a sentence long ("3 UARTs on JST-XH (3.3 V out, ...)"), so they wrap. */
   .specs td {
-    text-align: right;
     font-family: var(--font-mono);
-    white-space: nowrap;
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
   }
 
   .links {

@@ -7,6 +7,21 @@ repo: PunderWorks/DroidCANBridge
 status: coming-soon
 featured: false
 sortOrder: 70
+specs:
+  - label: Controller
+    value: STM32C092
+  - label: CAN
+    value: Classic CAN 2.0 (CAN FD-capable hardware), 2 × JST-XH for daisy-chaining, termination jumper
+  - label: Serial
+    value: 1 UART on JST-XH, 3.3 V or 5 V by jumper
+  - label: Power in
+    value: 5 V on a WAGO lever terminal, reverse-polarity protected, under 100 mA
+  - label: Power out
+    value: 5 V passthrough on a second WAGO terminal
+  - label: Programming
+    value: 6-pin FTDI header
+  - label: Size
+    value: 50 × 40 mm, 2 M3 holes
 related: []
 links:
   bom: PCB/production/bom/DroidCANBridge-bom.csv

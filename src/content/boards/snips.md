@@ -9,6 +9,23 @@ logo:
 status: coming-soon
 featured: true
 sortOrder: 30
+specs:
+  - label: Controller
+    value: ESP32-S3 module with an external antenna
+  - label: Wireless
+    value: Bluetooth LE and ESP-NOW; XBee 3 (Zigbee) with the XBee Carrier
+  - label: Buttons
+    value: "13 programmable buttons per controller, including the stick click"
+  - label: Trigger
+    value: Hall-effect analog trigger
+  - label: Thumbstick
+    value: GuliKit hall-effect or TMR stick module
+  - label: Display
+    value: 0.96″ 128 × 64 OLED
+  - label: Battery
+    value: One swappable 14500 Li-ion cell, charged over USB-C
+  - label: Board size
+    value: 70 × 30 mm
 related: []
 links:
   parts: shell/v2.x/ASSEMBLY.md#parts-to-buy
