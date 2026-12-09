@@ -335,6 +335,25 @@ const boardLinks = repo ? buildLinks(repo, links, docsRef) : [];
     max-width: 68ch;
   }
 
+  /* Videos embedded in a board's Markdown description. */
+  .description :global(figure) {
+    margin: var(--space-4) 0;
+  }
+
+  .description :global(video) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-sm);
+    background: var(--color-tint);
+  }
+
+  .description :global(figcaption) {
+    margin-top: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+
   .side h2 {
     font-size: var(--text-lg);
   }
