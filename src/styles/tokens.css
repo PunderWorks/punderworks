@@ -1,0 +1,73 @@
+/*
+ * Design tokens for Jessica's PunderWorks. Change the theme here.
+ *
+ * Colour tokens use light-dark(LIGHT, DARK): the browser picks one from the
+ * active color-scheme. By default that follows the system setting; the theme
+ * toggle sets data-theme on <html> to force one. Keep every colour token on
+ * one line as `--name: light-dark(#rrggbb, #rrggbb);` because tokens.test.ts
+ * reads this file to check contrast in both modes.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* Logo palette (fixed in both modes). */
+  --logo-violet: #9800ff;
+  --logo-magenta: #f800ff;
+  --logo-pink: #ff8ce8;
+
+  /* Surfaces */
+  --color-bg: light-dark(#fcf9ff, #0b0910);
+  --color-surface: light-dark(#ffffff, #16121d);
+  --color-tint: light-dark(#fbe6f8, #2a1530);
+  --color-line: light-dark(#e6dcf1, #2c2436);
+
+  /* Text */
+  --color-ink: light-dark(#1c1024, #f4eefa);
+  --color-muted: light-dark(#5e4d6b, #b8a9c6);
+  --color-link: light-dark(#9800ff, #c77dff);
+
+  /* Buttons and accents */
+  --color-accent: light-dark(#9800ff, #9800ff);
+  --color-on-accent: light-dark(#ffffff, #ffffff);
+  --color-decor: light-dark(#ff8ce8, #ff8ce8);
+  --color-focus: light-dark(#f800ff, #ff5cff);
+
+  /* "Jessica's" over the logo lockup */
+  --color-signature: light-dark(#9800ff, #ff8ce8);
+
+  /* Type */
+  --font-heading: var(--font-belleza), "Optima", "Candara", sans-serif;
+  --font-body: var(--font-atkinson), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, "SFMono-Regular", monospace;
+
+  --text-sm: 0.875rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.375rem;
+  --text-xl: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
+  --text-2xl: clamp(2.125rem, 1.4rem + 3vw, 3.25rem);
+
+  /* Space and shape */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --gutter: max(5vw, 1rem);
+  --content-max: 77.5rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 0.875rem;
+  --trace-width: 4px;
+  --focus-ring: 3px solid var(--color-focus);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}

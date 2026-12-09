@@ -1,0 +1,58 @@
+---
+import { Font } from 'astro:assets';
+import dome from '../../assets/PunderWorks-dome-only-color.svg';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import '../styles/global.css';
+
+interface Props {
+  /** Page title; the site name is appended. Omit on the home page. */
+  title?: string;
+  description?: string;
+}
+
+const SITE = "Jessica's PunderWorks";
+const {
+  title,
+  description = 'Open-source droid-building PCBs from Jessica’s PunderWorks, available at cost.',
+} = Astro.props;
+const fullTitle = title ? `${title} · ${SITE}` : SITE;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="icon" type="image/svg+xml" href={dome.src} />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      // Runs before first paint. Mirrors parseStoredTheme/resolveTheme in src/lib/theme.ts.
+      (function () {
+        var root = document.documentElement;
+        var stored = null;
+        try {
+          stored = localStorage.getItem('theme');
+        } catch (e) {}
+        if (stored === 'light' || stored === 'dark') root.dataset.theme = stored;
+        else stored = null;
+        root.dataset.activeTheme =
+          stored || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      })();
+    </script>
+    <Font cssVariable="--font-belleza" preload />
+    <Font cssVariable="--font-atkinson" preload={[{ weight: '400', style: 'normal' }]} />
+    <Font cssVariable="--font-jetbrains-mono" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

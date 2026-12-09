@@ -54,6 +54,7 @@ The product and page plan lives in [PunderWorks-plan.md](PunderWorks-plan.md).
 │   │   └── faq/               # one .md per FAQ entry
 │   ├── components/            # .astro components; React islands in components/islands/
 │   ├── layouts/
+│   ├── lib/                   # plain TS logic (theme, contrast, ...) with *.test.ts beside it
 │   ├── pages/
 │   │   ├── index.astro        # landing
 │   │   ├── boards/index.astro # storefront grid
@@ -168,11 +169,12 @@ docs/
 
   | File | Use |
   | --- | --- |
-  | `PunderWorks-dome-only-color.svg` | Header mark (next to "Jessica's PunderWorks" set in type) and favicon |
-  | `PunderWorks-wordmark-color.svg` | Landing-page lockup with the dome |
-  | `PunderWorks-color.svg` | Full lockup (dome + wordmark), e.g. social share images |
+  | `PunderWorks-color.svg` | Full lockup (dome + wordmark): the site header, through `src/components/Lockup.astro` |
+  | `PunderWorks-dome-only-color.svg` | Favicon, and anywhere the mark must be tiny |
+  | `PunderWorks-wordmark-color.svg` | Wordmark on its own, if a layout needs it |
   | `PunderWorks-black.svg`, `-white.svg` | Single-color lockups; fully vector |
 
+- **Site lockup:** the full logo with "Jessica's" set in Belleza over its empty top-left corner, tilted about 8.6° to match the wordmark. The overlay is HTML text sized in container units (`cqw`), so it scales with the logo; the logo file isn't touched. Use `Lockup.astro` rather than rebuilding it.
 - The color SVGs embed PNGs at roughly 520px wide (dome trace, eye, wordmark), so they aren't fully vector. They're sharp up to about 250px wide on high-DPI screens. Don't scale them up for large hero art. Load them with `<img>` rather than inlining them: the dome-only and wordmark files both use the internal id `_Image1`, which would clash on one page.
 - **Palette** comes from the logo:
 
@@ -182,9 +184,12 @@ docs/
   | magenta | `#F800FF` | Focus rings, hover, small highlights. 3.3:1 on white, never small text. |
   | pink | `#FF8CE8` | Decorative fills and accents. Not for text. |
 
-- **Light and dark modes.** Light is a near-white lavender background with near-black plum text. Dark is a "black soldermask" look: true black or near-black, not the personal site's purple. Follow `prefers-color-scheme` by default with a toggle that remembers the choice, and set the theme before first paint (no flash). Check contrast in both modes.
+- **Light and dark modes.** Light is a near-white lavender background with near-black plum text. Dark is a "black soldermask" look: near-black, not the personal site's purple. Logo violet is too dark for text on black, so dark-mode links use `#C77DFF`; buttons keep logo violet in both modes.
+  - Colour tokens in `src/styles/tokens.css` use `light-dark(LIGHT, DARK)`, so the site follows the system setting with no JS. The toggle (`ThemeToggle.astro`) stores a choice in `localStorage` and sets `data-theme` on `<html>`; an inline script in `BaseLayout.astro` applies it before first paint.
+  - `src/styles/tokens.test.ts` checks AA contrast for the key colour pairs in both modes. Add any new text/background pair there.
 - Decorative motifs come from the logo: rounded traces ending in via dots, the dome arc.
-- Use CSS custom properties (design tokens) in `src/styles/` so the theme can change in one place.
+- Use CSS custom properties (design tokens) in `src/styles/tokens.css` so the theme can change in one place.
+- **Typefaces:** Belleza for headings and the "Jessica's" signature, Atkinson Hyperlegible for body text, JetBrains Mono for specs, prices and part numbers. They load through Astro's built-in fonts API (`fonts` in `astro.config.mjs`), which downloads them at build time and serves them from the site.
 - Tone: friendly hobby shop, maker-to-maker, practical. Dry puns are welcome in small doses (404 page, footer, FAQ), never in specs or safety info.
 - Accessibility: semantic HTML, alt text on every board photo, visible focus states, AA contrast minimum.
 - Performance: static HTML first, optimized images (`astro:assets`), minimal client JS.
@@ -216,8 +221,8 @@ CI (`.github/workflows/ci.yml`) runs `pnpm test` and `pnpm build` on every PR. L
 
 ## Open decisions
 
-- [ ] Typefaces (proposed: a flared Optima-style sans for headings such as Belleza or Tenor Sans, Atkinson Hyperlegible for body text, a monospace for specs)
-- [ ] Fully vector color logo exports (only needed for large hero art)
+- [ ] Fully vector color logo exports (needed for large hero art)
+- [ ] A dome PNG (180×180) for the apple-touch-icon. Astro won't rasterize SVGs without enabling `image.dangerouslyProcessSVG` site-wide.
 - [ ] FAQ wording, including the charity details
 - [ ] Exact board slugs, repos and docs tags for the launch lineup
 - [ ] Discord invite link for the support page

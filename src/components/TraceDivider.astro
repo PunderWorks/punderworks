@@ -1,0 +1,29 @@
+---
+/** A PCB trace with a via at each end, taken from the logo. Decorative. */
+---
+
+<div class="trace" aria-hidden="true"><i></i><b></b><i></i></div>
+
+<style>
+  .trace {
+    display: flex;
+    align-items: center;
+    margin-block: var(--space-6);
+  }
+
+  i {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: var(--trace-width) solid var(--color-decor);
+    background: var(--color-bg);
+  }
+
+  b {
+    flex: 1;
+    height: var(--trace-width);
+    border-radius: 2px;
+    background: var(--color-accent);
+  }
+</style>
