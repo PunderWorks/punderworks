@@ -47,7 +47,7 @@ The product and page plan lives in [PunderWorks-plan.md](PunderWorks-plan.md).
 ├── AGENTS.md
 ├── PunderWorks-plan.md
 ├── astro.config.mjs
-├── assets/                    # source logo files (SVG, PNG, Affinity .af); not served directly
+├── assets/                    # source logo files and site photos (jessica.jpg); imported, never served as-is
 ├── src/
 │   ├── content.config.ts      # collection schemas + GitHub docs loader
 │   ├── content/
