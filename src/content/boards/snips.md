@@ -1,6 +1,6 @@
 ---
 # TODO(Jess): replace the description, and add docsRef (once the repo has the
-# shared docs/ layout), revision, links, orders, photos, and specs once known.
+# shared docs/ layout), revision, orders, photos, and specs once known.
 name: Snips Controllers
 tagline: "Dual wireless controllers with powerful options."
 repo: PunderWorks/SnipsControllers
@@ -8,11 +8,25 @@ status: coming-soon
 featured: true
 sortOrder: 30
 related: []
+links:
+  parts: shell/v2.x/ASSEMBLY.md#parts-to-buy
+  assembly: shell/v2.x/ASSEMBLY.md
+  bom: PCB/v2.x/snips/production/bom/snips_controller-bom.csv
+  firmware: src/
+extras:
+  - label: Printable controller shell
+    path: shell/v2.x/
+    description: "The 3D-printed shell, in standard (14500) and pouch-cell versions."
+  - label: Printable carrying case
+    path: case/
+    description: "An R2-D2-themed case that carries both controllers, with a magnetic flip-top dome lid."
 addOns:
   # TODO(Jess): confirm the description and note, and add orders when the listing is up.
   - name: XBee Carrier
     description: "A daughter board that carries the XBee radio for Snips."
     note: "Needed if you're using XBee wireless."
+    links:
+      bom: PCB/v2.x/xbee-carrier/production/bom/xbee_carrier-bom.csv
     images:
       - src: ./images/xbee-carrier-front.png
         alt: "Render of the front of the XBee Carrier v1.0, with the XBee module and its antenna connector"

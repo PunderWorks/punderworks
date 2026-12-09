@@ -10,6 +10,7 @@ import StatusBadge from '../../components/StatusBadge.astro';
 import TraceDivider from '../../components/TraceDivider.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import {
+  buildLinks,
   docsBoardFor,
   externalDocsUrl,
   githubUrl,
@@ -28,7 +29,7 @@ interface Props {
 }
 
 const { board, all } = Astro.props;
-const { name, tagline, status, revision, orders, addOns, repo, docsRef, links, images, specs } =
+const { name, tagline, status, revision, orders, addOns, repo, docsRef, links, extras, images, specs } =
   board.data;
 const { Content } = await render(board);
 const related = resolveRelated(board.id, board.data.related, all);
@@ -41,13 +42,7 @@ const allOrders = [...orders, ...addOns.flatMap((a) => a.orders)];
 const sellers = providerList(allOrders);
 const hasAssembled = allOrders.some((o) => o.kind === 'assembled');
 
-const buildLinks = repo
-  ? [
-      { label: 'Firmware', path: links.firmware },
-      { label: 'Bill of materials (BOM)', path: links.bom },
-      { label: 'Assembly instructions', path: links.assembly },
-    ].flatMap(({ label, path }) => (path ? [{ label, href: githubUrl(repo, path, docsRef) }] : []))
-  : [];
+const boardLinks = repo ? buildLinks(repo, links, docsRef) : [];
 ---
 
 <BaseLayout title={name} description={tagline}>
@@ -96,6 +91,18 @@ const buildLinks = repo
                   {addOn.note && <p class="addon-note">{addOn.note}</p>}
                   {addOn.images.length > 0 && (
                     <ImageLinks images={addOn.images} label={`${addOn.name} images`} />
+                  )}
+                  {repo && buildLinks(repo, addOn.links, docsRef).length > 0 && (
+                    <ul class="addon-links">
+                      {buildLinks(repo, addOn.links, docsRef).map(({ label, href }) => (
+                        <li>
+                          <a href={href}>
+                            {label}
+                            <span class="visually-hidden"> for the {addOn.name}</span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
                   )}
                   {addOn.orders.length > 0 ? (
                     <OrderOptions orders={addOn.orders} secondary />
@@ -159,7 +166,7 @@ const buildLinks = repo
             <section aria-labelledby="build-heading">
               <h2 id="build-heading">Build files</h2>
               <ul class="links">
-                {buildLinks.map(({ label, href }) => (
+                {boardLinks.map(({ label, href }) => (
                   <li>
                     <a href={href}>{label}</a>
                   </li>
@@ -177,6 +184,21 @@ const buildLinks = repo
                 <li>
                   <a href={githubUrl(repo, undefined, docsRef)}>Source on GitHub</a>
                 </li>
+              </ul>
+            </section>
+          )
+        }
+        {
+          repo && extras.length > 0 && (
+            <section aria-labelledby="extras-heading">
+              <h2 id="extras-heading">Extras</h2>
+              <ul class="links extras">
+                {extras.map((extra) => (
+                  <li>
+                    <a href={githubUrl(repo, extra.path, docsRef)}>{extra.label}</a>
+                    {extra.description && <p>{extra.description}</p>}
+                  </li>
+                ))}
               </ul>
             </section>
           )
@@ -263,6 +285,15 @@ const buildLinks = repo
     font-weight: 700;
   }
 
+  .addon-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    margin: var(--space-3) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
   .note {
     font-size: var(--text-sm);
     color: var(--color-muted);
@@ -319,6 +350,12 @@ const buildLinks = repo
 
   .links li + li {
     margin-top: var(--space-2);
+  }
+
+  .extras p {
+    margin: var(--space-1) 0 0;
+    color: var(--color-muted);
+    font-size: var(--text-sm);
   }
 
   .related {

@@ -1,6 +1,6 @@
 ---
 # TODO(Jess): placeholder entry. Replace the tagline and description, and add
-# revision, links, orders, images, and specs once known. Docs live in the
+# revision, orders, photos, and specs once known. Docs live in the
 # repo's wiki and are linked, not pulled in.
 name: Amidala
 tagline: "Droid control firmware, with shield boards to match."
@@ -10,6 +10,14 @@ status: coming-soon
 featured: true
 sortOrder: 10
 related: [amidala-lite]
+links:
+  bom: PCB/v2.x/production/bom/
+  standoff: PCB/standoffs/
+  firmware: src/
+extras:
+  - label: Solder jigs
+    path: PCB/solder-jigs/
+    description: "3D-printable jigs that hold the through-hole parts in place while you solder."
 # Renders from the board repo until there are photos. Put a photo first when you have one.
 images:
   - src: ./images/amidala-front.png

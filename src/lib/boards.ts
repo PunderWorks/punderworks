@@ -39,6 +39,31 @@ export function imageSchema<I extends z.ZodType>(image: () => I) {
 }
 
 /**
+ * Paths inside a board's repo, rendered as GitHub links. A trailing slash
+ * means a folder; a `#anchor` points at a README section.
+ */
+export const linksSchema = z
+  .object({
+    /** Parts the builder buys and fits themselves (not the fab house's BOM). */
+    parts: z.string().min(1).optional(),
+    assembly: z.string().min(1).optional(),
+    bom: z.string().min(1).optional(),
+    /** A 3D-printable standoff for mounting the board. */
+    standoff: z.string().min(1).optional(),
+    firmware: z.string().min(1).optional(),
+  })
+  .default({});
+
+export type BoardLinks = z.infer<typeof linksSchema>;
+
+/** Something extra in the repo worth pointing builders at, like a printable case. */
+export const extraSchema = z.object({
+  label: z.string().min(1),
+  path: z.string().min(1),
+  description: z.string().min(1).optional(),
+});
+
+/**
  * A separate board sold alongside a main board (e.g. a daughter board split
  * out for assembly reasons). It lives on the main board's page, not its own.
  */
@@ -50,6 +75,8 @@ export function addOnSchema<I extends z.ZodType>(image: () => I) {
     note: z.string().min(1).optional(),
     orders: z.array(orderSchema).default([]),
     images: z.array(imageSchema(image)).default([]),
+    /** Paths in the main board's repo. */
+    links: linksSchema,
   });
 }
 
@@ -80,14 +107,9 @@ export function boardSchema<I extends z.ZodType>(image: () => I) {
       docsUrl: z.url({ protocol: /^https$/ }).optional(),
       /** Board revision shown on the page. */
       revision: z.string().min(1).optional(),
-      /** Paths inside the repo. A trailing slash means a folder. */
-      links: z
-        .object({
-          firmware: z.string().min(1).optional(),
-          bom: z.string().min(1).optional(),
-          assembly: z.string().min(1).optional(),
-        })
-        .default({}),
+      links: linksSchema,
+      /** Printable cases, jigs, and other extras in the repo. */
+      extras: z.array(extraSchema).default([]),
       /** The first image is the card and page image. */
       images: z.array(imageSchema(image)).default([]),
       specs: z.array(z.object({ label: z.string().min(1), value: z.string().min(1) })).default([]),
@@ -116,9 +138,12 @@ export function boardSchema<I extends z.ZodType>(image: () => I) {
           message: 'Use docsUrl, docsRef, or docsFrom, not more than one',
         });
       }
-      const hasLinks = Object.values(board.links).some(Boolean);
+      const hasLinks =
+        Object.values(board.links).some(Boolean) ||
+        board.extras.length > 0 ||
+        board.addOns.some((a) => Object.values(a.links).some(Boolean));
       if (hasLinks && !board.repo) {
-        ctx.addIssue({ code: 'custom', path: ['repo'], message: 'links need a repo' });
+        ctx.addIssue({ code: 'custom', path: ['repo'], message: 'links and extras need a repo' });
       }
     });
 }
@@ -173,6 +198,26 @@ export function githubUrl(repo: string, path?: string, ref?: string): string {
   const clean = path.replace(/^\/+/, '');
   const kind = clean.endsWith('/') ? 'tree' : 'blob';
   return `${base}/${kind}/${ref ?? 'HEAD'}/${clean.replace(/\/+$/, '')}`;
+}
+
+const LINK_LABELS: [keyof BoardLinks, string][] = [
+  ['parts', 'Parts to buy'],
+  ['assembly', 'Assembly instructions'],
+  ['bom', 'Bill of materials (BOM)'],
+  ['standoff', 'Printable standoff'],
+  ['firmware', 'Firmware'],
+];
+
+/** A board's build links as GitHub URLs, in page order, skipping any it doesn't have. */
+export function buildLinks(
+  repo: string,
+  links: BoardLinks,
+  ref?: string,
+): { label: string; href: string }[] {
+  return LINK_LABELS.flatMap(([key, label]) => {
+    const path = links[key];
+    return path ? [{ label, href: githubUrl(repo, path, ref) }] : [];
+  });
 }
 
 const STATUS_RANK: Record<BoardStatus, number> = { available: 0, 'coming-soon': 1, retired: 2 };

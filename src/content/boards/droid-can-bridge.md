@@ -1,6 +1,6 @@
 ---
 # TODO(Jess): add docsRef (once the repo has the shared docs/ layout), revision,
-# links, orders, photos, and specs once known.
+# orders, photos, and specs once known.
 name: Droid CAN Bridge
 tagline: "Use CAN bus with any board that has a UART."
 repo: PunderWorks/DroidCANBridge
@@ -8,6 +8,9 @@ status: coming-soon
 featured: false
 sortOrder: 70
 related: []
+links:
+  bom: PCB/production/bom/DroidCANBridge-bom.csv
+  standoff: standoff/
 # Renders from the board repo until there are photos. Put a photo first when you have one.
 images:
   - src: ./images/droid-can-bridge-front.png
