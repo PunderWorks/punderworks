@@ -40,13 +40,21 @@ Amidala and Amidala Lite link to the Amidala wiki. The other boards with firmwar
   - set `docsUrl` if its docs already live somewhere else, like a wiki
 - [ ] Update the old links in the Amidala wiki that point to `thePunderWoman/Amidala` and `thepunderwoman.github.io`
 
-## 6. Decisions
+## 6. Dome standoffs
+
+Standoffs shaped to the inside of the dome, as another option beside each board's flat standoff. They go in the board repos, by hand. Once one is in, link it on the board's page under `extras`.
+
+- [ ] Power Distribution and Power Regulator (PowerBoards repo)
+- [ ] Wireless CAN
+- [ ] Droid CAN Bridge
+
+## 7. Decisions
 
 - [ ] Whether to redirect punder.works to the site
 - [ ] Analytics: none, or a privacy-friendly option
 - [ ] A coverage threshold for CI
 
-## 7. Make boards buyable
+## 8. Make boards buyable
 
 A board's page shows **Coming soon** until it has at least one order link. Set `status: available` once it does.
 
