@@ -1,8 +1,10 @@
 ---
 # TODO(Jess): placeholder entry. Replace the tagline and description, and add
-# repo, docsRef, revision, links, orders, images and specs once known.
+# docsRef (once the repo has the shared docs/ layout), revision, links, orders,
+# images and specs once known.
 name: Amidala
 tagline: "Droid control firmware, with shield boards to match."
+repo: PunderWorks/Amidala
 status: coming-soon
 featured: true
 sortOrder: 10

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   boardSchema,
   compareBoards,
+  docsBoardFor,
   formatAsOf,
   formatCost,
   githubUrl,
@@ -86,6 +87,13 @@ describe('boardSchema', () => {
     const linksOnly = schema.safeParse({ ...base, links: { bom: 'hardware/bom.csv' } });
     expect(linksOnly.success).toBe(false);
     expect(linksOnly.error?.issues[0]?.path).toEqual(['repo']);
+  });
+
+  it('rejects docsFrom together with docsRef', () => {
+    expect(schema.safeParse({ ...base, docsFrom: 'amidala' }).success).toBe(true);
+    const both = schema.safeParse({ ...base, repo: 'o/r', docsRef: 'v1', docsFrom: 'amidala' });
+    expect(both.success).toBe(false);
+    expect(both.error?.issues[0]?.path).toEqual(['docsFrom']);
   });
 
   it('requires alt text on every image', () => {
@@ -243,5 +251,34 @@ describe('landingBoards', () => {
     const copy = [...boards];
     landingBoards(boards);
     expect(boards).toEqual(copy);
+  });
+});
+
+describe('docsBoardFor', () => {
+  const amidala = { id: 'amidala', data: { docsRef: 'v1.4.1' } };
+  const lite = { id: 'amidala-lite', data: { docsFrom: 'amidala' } };
+  const power = { id: 'power', data: {} };
+  const all = [amidala, lite, power];
+
+  it('uses the board itself when it has a docsRef', () => {
+    expect(docsBoardFor(amidala, all)).toBe('amidala');
+  });
+
+  it('follows docsFrom to the board that owns the docs', () => {
+    expect(docsBoardFor(lite, all)).toBe('amidala');
+  });
+
+  it('returns undefined for a board without docs', () => {
+    expect(docsBoardFor(power, all)).toBeUndefined();
+  });
+
+  it('returns undefined while the docsFrom board has no docs yet', () => {
+    expect(docsBoardFor({ id: 'x', data: { docsFrom: 'power' } }, all)).toBeUndefined();
+  });
+
+  it('throws when docsFrom names an unknown board', () => {
+    expect(() => docsBoardFor({ id: 'x', data: { docsFrom: 'nope' } }, all)).toThrow(
+      'Board "x" has docsFrom "nope", which is not a board',
+    );
   });
 });
