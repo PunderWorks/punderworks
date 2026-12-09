@@ -87,11 +87,15 @@ Amidala is open-source firmware for driving and running your droid, on a single 
 
 ### Sound and the rest of the droid
 
-**Native vocalizer support.** Amidala speaks HCR (Human Cyborg Relations) natively, including emotes and Muse mode, whether the vocalizer is wired to the board or runs on a WCB. VMusic2 sound boards work too.
+**Sound built in.** The board plays MP3 and WAV files itself, out of its own line-out jack, so a simple droid needs no separate sound board.
+
+**Native vocalizer support.** Or use an HCR (Human Cyborg Relations) vocalizer: Amidala speaks it natively, including emotes and Muse mode, whether the vocalizer is wired to the board or runs on a WCB. VMusic2 sound boards work too.
 
 **Joins the WCB network directly.** Amidala connects straight to a [WCB](https://github.com/greghulette/WCBClient) ESP-NOW mesh, so it can send commands to the other boards in your droid with no extra wiring.
 
-**Servos, gadgets, and serial strings.** Four servo outputs, general-purpose I/O, and as many serial strings and named gadgets as your droid needs. Pins can be reassigned to other roles from the web page, with no reflashing.
+**Servos, gadgets, and serial strings.** Four servo outputs, and as many serial strings and named gadgets as your droid needs.
+
+**Room for more.** Three general-purpose pins, plus I2C and SPI headers, for any other peripherals or sensors you want to add. Pins can be reassigned to other roles from the web page, with no reflashing.
 
 ### Safety
 
