@@ -248,7 +248,7 @@ CI (`.github/workflows/ci.yml`) runs `pnpm coverage` (posting a summary to the r
 
 - [ ] Fully vector color logo exports (needed for large hero art)
 - [ ] A dome PNG (180×180) for the apple-touch-icon. Astro won't rasterize SVGs without enabling `image.dangerouslyProcessSVG` site-wide.
-- [ ] FAQ wording, including the charity details
+- [x] FAQ wording (Jess approved all entries; the commission entry doesn't name a charity)
 - [ ] Docs tags: no board repo has the shared `docs/` layout yet, so no board has a `docsRef` (Amidala links to its wiki instead)
 - [ ] Discord invite link for the support page
 - [ ] Whether to add punder.works later as a redirect

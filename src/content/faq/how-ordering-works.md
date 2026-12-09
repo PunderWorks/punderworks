@@ -1,7 +1,7 @@
 ---
 question: How does ordering work?
 order: 10
-draft: true
+draft: false
 ---
 
 PunderWorks doesn't sell anything directly. Each board's page has order buttons that take you to the fab house that makes it:
