@@ -57,7 +57,7 @@ images:
     kind: render
 ---
 
-Amidala is open-source firmware for driving and running your droid, on a single board built to carry it. Pair it with Snips Controllers, set everything up from your phone, and wire the rest of the droid with locking JST-XH connectors.
+Control your droid with the Queen. Amidala is open-source firmware for driving and running your droid, on a single board built to carry it. Pair it with Snips Controllers, set everything up from your phone, and wire the rest of the droid with locking JST-XH connectors.
 
 ### Controllers
 
