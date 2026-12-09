@@ -1,6 +1,6 @@
 ---
 # TODO(Jess): add docsRef (once the repo has the shared docs/ layout), revision,
-# links, orders, photos, and specs once known.
+# orders, photos, and specs once known.
 name: Vocalizer
 tagline: "An HCR-compatible sound board for droid vocals."
 repo: PunderWorks/VocalizerCAN
@@ -8,6 +8,9 @@ status: coming-soon
 featured: false
 sortOrder: 80
 related: []
+links:
+  bom: PCB/production/bom/
+  standoff: standoff/
 # Renders from the board repo until there are photos. Put a photo first when you have one.
 images:
   - src: ./images/vocalizer-front.png

@@ -1,6 +1,6 @@
 ---
 # TODO(Jess): placeholder entry. Replace the tagline and description, and add
-# revision, links, orders, images, and specs once known. Docs come from Amidala.
+# revision, orders, photos, and specs once known. Docs come from Amidala.
 name: Amidala Lite
 tagline: "A smaller version of Amidala."
 repo: PunderWorks/Amidala   # design files in PCB/v2.x-lite
@@ -9,6 +9,14 @@ status: coming-soon
 featured: false
 sortOrder: 20
 related: [amidala]
+links:
+  bom: PCB/v2.x-lite/production/bom/
+  standoff: PCB/standoffs/
+  firmware: src/
+extras:
+  - label: Solder jigs
+    path: PCB/solder-jigs/
+    description: "3D-printable jigs that hold the through-hole parts in place while you solder."
 # Renders from the board repo until there are photos. Put a photo first when you have one.
 images:
   - src: ./images/amidala-lite-front.png

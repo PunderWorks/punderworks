@@ -7,15 +7,17 @@ repo: PunderWorks/PowerBoards
 status: coming-soon
 featured: false
 sortOrder: 90
-links:
-  bom: PCB/distribution/production/bom/
-  assembly: PCB/distribution/README.md
 specs:
   - label: Current
     value: 17.5 A total
   - label: Terminals
     value: WAGO 2601 lever terminals
 related: [power-regulator, switchboard]
+links:
+  parts: PCB/distribution/README.md#what-to-buy
+  assembly: PCB/distribution/README.md#assembly
+  bom: PCB/distribution/production/bom/
+  standoff: standoffs/
 # Renders from the board repo until there are photos. Put a photo first when you have one.
 images:
   - src: ./images/power-distribution-angle.png

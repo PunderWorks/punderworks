@@ -7,9 +7,6 @@ repo: PunderWorks/PowerBoards
 status: coming-soon
 featured: false
 sortOrder: 100
-links:
-  bom: PCB/regulator/production/bom/
-  assembly: PCB/regulator/README.md
 specs:
   - label: Input voltage
     value: 9–32 V
@@ -20,6 +17,11 @@ specs:
   - label: Outputs
     value: 4 × WAGO 2601
 related: [power-distribution, switchboard]
+links:
+  parts: PCB/regulator/README.md#what-to-buy
+  assembly: PCB/regulator/README.md#assembly
+  bom: PCB/regulator/production/bom/
+  standoff: standoffs/
 # Renders from the board repo until there are photos. Put a photo first when you have one.
 images:
   - src: ./images/power-regulator-angle.png

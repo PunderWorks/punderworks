@@ -2,6 +2,7 @@ import { z } from 'astro/zod';
 import { describe, expect, it } from 'vitest';
 import {
   boardSchema,
+  buildLinks,
   compareBoards,
   docsBoardFor,
   externalDocsUrl,
@@ -36,6 +37,7 @@ describe('boardSchema', () => {
       orders: [],
       addOns: [],
       links: {},
+      extras: [],
       images: [],
       specs: [],
       related: [],
@@ -353,5 +355,59 @@ describe('boardSchema docsUrl', () => {
   it('rejects docsUrl alongside docsRef or docsFrom', () => {
     expect(schema.safeParse({ ...base, repo: 'PunderWorks/Amidala', docsUrl: wiki, docsRef: 'v1' }).success).toBe(false);
     expect(schema.safeParse({ ...base, docsUrl: wiki, docsFrom: 'amidala' }).success).toBe(false);
+  });
+});
+
+describe('boardSchema links and extras', () => {
+  const repo = 'PunderWorks/SnipsControllers';
+
+  it('accepts parts, standoff, and extras alongside a repo', () => {
+    const board = schema.parse({
+      ...base,
+      repo,
+      links: { parts: 'shell/v2.x/ASSEMBLY.md#parts-to-buy', standoff: 'standoff/' },
+      extras: [{ label: 'Printable carrying case', path: 'case/' }],
+    });
+    expect(board.links).toEqual({ parts: 'shell/v2.x/ASSEMBLY.md#parts-to-buy', standoff: 'standoff/' });
+    expect(board.extras[0]).toEqual({ label: 'Printable carrying case', path: 'case/' });
+  });
+
+  it('needs a repo for extras and add-on links, not just board links', () => {
+    expect(schema.safeParse({ ...base, extras: [{ label: 'Case', path: 'case/' }] }).success).toBe(false);
+    const addOn = { name: 'XBee Carrier', description: 'Carries the XBee.', links: { bom: 'bom.csv' } };
+    expect(schema.safeParse({ ...base, addOns: [addOn] }).success).toBe(false);
+    expect(schema.parse({ ...base, repo, addOns: [addOn] }).addOns[0]?.links).toEqual({ bom: 'bom.csv' });
+  });
+
+  it('requires a label and path on every extra', () => {
+    expect(schema.safeParse({ ...base, repo, extras: [{ path: 'case/' }] }).success).toBe(false);
+    expect(schema.safeParse({ ...base, repo, extras: [{ label: 'Case' }] }).success).toBe(false);
+  });
+});
+
+describe('buildLinks', () => {
+  const repo = 'PunderWorks/PowerBoards';
+  const gh = 'https://github.com/PunderWorks/PowerBoards';
+
+  it('lists the links a board has, in page order', () => {
+    const links = buildLinks(repo, {
+      firmware: 'src/',
+      bom: 'PCB/regulator/production/bom/',
+      parts: 'PCB/regulator/README.md#what-to-buy',
+      standoff: 'standoffs/',
+    });
+    expect(links).toEqual([
+      { label: 'Parts to buy', href: `${gh}/blob/HEAD/PCB/regulator/README.md#what-to-buy` },
+      { label: 'Bill of materials (BOM)', href: `${gh}/tree/HEAD/PCB/regulator/production/bom` },
+      { label: 'Printable standoff', href: `${gh}/tree/HEAD/standoffs` },
+      { label: 'Firmware', href: `${gh}/tree/HEAD/src` },
+    ]);
+  });
+
+  it('pins links to a ref, and is empty without links', () => {
+    expect(buildLinks(repo, { assembly: 'ASSEMBLY.md' }, 'v1.0.0')).toEqual([
+      { label: 'Assembly instructions', href: `${gh}/blob/v1.0.0/ASSEMBLY.md` },
+    ]);
+    expect(buildLinks(repo, {})).toEqual([]);
   });
 });

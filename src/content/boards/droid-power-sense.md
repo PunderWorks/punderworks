@@ -1,6 +1,6 @@
 ---
 # TODO(Jess): add docsRef (once the repo has the shared docs/ layout), revision,
-# links, orders, and photos once known.
+# orders, and photos once known.
 name: Droid Power Sense
 tagline: "Power sensing for droid builds."
 repo: PunderWorks/DroidPowerSense
@@ -8,6 +8,9 @@ status: coming-soon
 featured: false
 sortOrder: 50
 related: []
+links:
+  bom: PCB/production/bom/DroidPowerSense-bom.csv
+  standoff: standoff/
 specs:
   - label: Battery voltage
     value: 9–32 V

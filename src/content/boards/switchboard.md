@@ -1,6 +1,6 @@
 ---
 # TODO(Jess): add docsRef (once the repo has the shared docs/ layout), revision,
-# links, orders, photos, and specs once known.
+# orders, photos, and specs once known.
 name: SwitchBoard
 tagline: "Passes power through so you can switch it with low-power switches."
 repo: PunderWorks/SwitchBoard
@@ -8,6 +8,10 @@ status: coming-soon
 featured: false
 sortOrder: 95
 related: [power-distribution, power-regulator]
+links:
+  parts: README.md#bill-of-materials
+  bom: PCB/v1.x/production/switchboard-v1.1_bom.csv
+  standoff: standoff/
 # Renders from the board repo until there are photos. Put a photo first when you have one.
 images:
   - src: ./images/switchboard-front.png

@@ -110,9 +110,15 @@ docsFrom: amidala                # instead of docsRef: share another board's doc
 docsUrl: https://github.com/PunderWorks/Amidala/wiki   # instead: link to docs hosted elsewhere
 revision: v1.2                   # board revision shown on the page
 links:                           # paths inside the repo; rendered as GitHub links
-  firmware: firmware/
-  bom: hardware/bom.csv
-  assembly: docs/assembly.md
+  parts: README.md#what-to-buy   # parts the builder buys themselves; #anchor = README section
+  assembly: ASSEMBLY.md
+  bom: PCB/production/bom/       # trailing slash = folder
+  standoff: standoff/            # 3D-printable standoff
+  firmware: src/
+extras:                          # printable cases, jigs, etc.; shown under "Extras"
+  - label: Printable carrying case
+    path: case/
+    description: "One line on what it is."   # optional
 images:                         # the first one is the card and page image
   - src: ./images/canbridge-top.jpg
     alt: Top of the Droid CAN Bridge, showing the two CAN connectors
@@ -127,6 +133,7 @@ addOns:                          # separate boards sold with this one, shown on 
     note: "Needed if you're using XBee wireless."   # optional
     orders: []                   # same shape as the board's orders
     images: []                   # same shape as the board's images
+    links: {}                    # same shape as the board's links, in the main board's repo
 ---
 Freeform product description (Markdown).
 ```
@@ -137,6 +144,7 @@ Rules:
 - A daughter board that only makes sense with one main board is an `addOns` entry on that board, not a board of its own. It gets no grid card or page; its order buttons sit under the main board's.
 - Every image needs `alt` text; the schema rejects one without it. Boards with no image show a drawn placeholder chip.
 - **Images** live in `src/content/boards/images/` and are optimized at build time (`astro:assets`). Until a board has a photo, it uses the renders from its repo, marked `kind: render`: renders are shown whole and carry a "Render" tag, so buyers can tell them from the real board. Put a photo first in the list once there is one. A board page shows every image as a thumbnail that links to a full-size copy.
+- **Build links** (`links`, `extras`, and add-on `links`) need a `repo`. Every board with a printable standoff links it. Check that a path exists in the repo before adding it; the build doesn't.
 - Provider names, labels, and logos live in one provider map (`src/lib/providers.ts`), not in components or copy, so adding a provider means changing data, not code.
 - Show the estimated cost as an estimate, with its `asOf` date. Fab-house prices change and depend on quantity and shipping.
 - Docs are pinned to `docsRef`, so a build is reproducible and docs always match the board revision being sold. Don't build from `main`.
