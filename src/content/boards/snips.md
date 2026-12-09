@@ -1,9 +1,8 @@
 ---
-# TODO(Jess): placeholder entry. Replace the tagline and description, and add
-# docsRef (once the repo has the shared docs/ layout), revision, links, orders,
-# images, and specs once known.
-name: Snips
-tagline: "Split wireless droid controllers: left and right halves share one PCB."
+# TODO(Jess): replace the description, and add docsRef (once the repo has the
+# shared docs/ layout), revision, links, orders, photos, and specs once known.
+name: Snips Controllers
+tagline: "Dual wireless controllers with powerful options."
 repo: PunderWorks/SnipsControllers
 status: coming-soon
 featured: true

@@ -1,7 +1,6 @@
 ---
-# TODO(Jess): check the tagline, specs, and description, and add revision,
-# orders, and images. No docs pages: the BOM and the README's assembly steps
-# are linked instead.
+# TODO(Jess): add revision, orders, and photos. No docs pages: the BOM and the
+# README's assembly steps are linked instead.
 name: Power Regulator
 tagline: "A plug-in Pololu regulator feeding four lever-terminal outputs."
 repo: PunderWorks/PowerBoards
