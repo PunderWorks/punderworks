@@ -4,6 +4,7 @@ import { getCollection, render, type CollectionEntry } from 'astro:content';
 import { docUrl } from '../../lib/docs/pages';
 import BoardArt from '../../components/BoardArt.astro';
 import BoardCard from '../../components/BoardCard.astro';
+import BoardLogo from '../../components/BoardLogo.astro';
 import ImageLinks from '../../components/ImageLinks.astro';
 import OrderOptions from '../../components/OrderOptions.astro';
 import StatusBadge from '../../components/StatusBadge.astro';
@@ -29,8 +30,21 @@ interface Props {
 }
 
 const { board, all } = Astro.props;
-const { name, tagline, status, revision, orders, addOns, repo, docsRef, links, extras, images, specs } =
-  board.data;
+const {
+  name,
+  tagline,
+  status,
+  revision,
+  orders,
+  addOns,
+  repo,
+  docsRef,
+  links,
+  extras,
+  images,
+  specs,
+  logo,
+} = board.data;
 const { Content } = await render(board);
 const related = resolveRelated(board.id, board.data.related, all);
 const docsBoard = docsBoardFor(board, all);
@@ -61,7 +75,10 @@ const boardLinks = repo ? buildLinks(repo, links, docsRef) : [];
 
       <div class="summary">
         <StatusBadge status={status} />
-        <h1>{name}</h1>
+        <div class="title">
+          {logo && <BoardLogo logo={logo} size={48} />}
+          <h1>{name}</h1>
+        </div>
         <p class="tagline">{tagline}</p>
         {revision && <p class="rev">Revision <code>{revision}</code></p>}
 
@@ -237,8 +254,16 @@ const boardLinks = repo ? buildLinks(repo, links, docsRef) : [];
     align-items: start;
   }
 
-  .summary h1 {
+  .title {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
     margin-top: var(--space-3);
+  }
+
+  .title h1 {
+    margin: 0;
   }
 
   .tagline {

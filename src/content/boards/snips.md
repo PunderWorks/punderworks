@@ -4,6 +4,8 @@
 name: Snips Controllers
 tagline: "Dual wireless controllers with powerful options."
 repo: PunderWorks/SnipsControllers
+logo:
+  src: ./logos/snips.svg
 status: coming-soon
 featured: true
 sortOrder: 30

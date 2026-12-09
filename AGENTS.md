@@ -119,6 +119,9 @@ extras:                          # printable cases, jigs, etc.; shown under "Ext
   - label: Printable carrying case
     path: case/
     description: "One line on what it is."   # optional
+logo:                           # optional: the board's own logo, shown above its name
+  src: ./logos/amidala.png       # files live in src/content/boards/logos/
+  monochrome: true               # a black, one-colour logo: inverted in dark mode
 images:                         # the first one is the card and page image
   - src: ./images/canbridge-top.jpg
     alt: Top of the Droid CAN Bridge, showing the two CAN connectors

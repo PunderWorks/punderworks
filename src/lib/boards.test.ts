@@ -411,3 +411,18 @@ describe('buildLinks', () => {
     expect(buildLinks(repo, {})).toEqual([]);
   });
 });
+
+describe('boardSchema logo', () => {
+  it('is optional, and not monochrome unless marked', () => {
+    expect(schema.parse(base).logo).toBeUndefined();
+    expect(schema.parse({ ...base, logo: { src: './logos/snips.svg' } }).logo).toEqual({
+      src: './logos/snips.svg',
+      monochrome: false,
+    });
+    expect(schema.parse({ ...base, logo: { src: './logos/amidala.png', monochrome: true } }).logo?.monochrome).toBe(true);
+  });
+
+  it('needs a src', () => {
+    expect(schema.safeParse({ ...base, logo: { monochrome: true } }).success).toBe(false);
+  });
+});

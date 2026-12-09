@@ -2,6 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import { formatCost, lowestCost } from '../lib/boards';
 import BoardArt from './BoardArt.astro';
+import BoardLogo from './BoardLogo.astro';
 import StatusBadge from './StatusBadge.astro';
 
 interface Props {
@@ -11,7 +12,7 @@ interface Props {
 }
 
 const { board, headingLevel = 2 } = Astro.props;
-const { name, tagline, status, orders, images } = board.data;
+const { name, tagline, status, orders, images, logo } = board.data;
 const cost = lowestCost(orders);
 const Heading = `h${headingLevel}` as 'h2' | 'h3';
 const href = `/boards/${board.id}/`;
@@ -20,7 +21,10 @@ const href = `/boards/${board.id}/`;
 <article class="card">
   <BoardArt image={images[0]} width={400} />
   <div class="body">
-    <Heading class="name">{name}</Heading>
+    <div class="title">
+      {logo && <BoardLogo logo={logo} size={28} />}
+      <Heading class="name">{name}</Heading>
+    </div>
     <p class="tagline">{tagline}</p>
     <div class="meta">
       {
@@ -57,9 +61,17 @@ const href = `/boards/${board.id}/`;
     padding: 0 var(--space-1) var(--space-1);
   }
 
+  .title {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+    margin-bottom: var(--space-1);
+  }
+
   .name {
     font-size: var(--text-lg);
-    margin-bottom: var(--space-1);
+    margin: 0;
   }
 
   .tagline {
