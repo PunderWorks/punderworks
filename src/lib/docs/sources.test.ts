@@ -4,14 +4,14 @@ import { readDocsSource, readScalar } from './sources';
 const file = (fm: string) => `---\n${fm}\n---\n\nBody with repo: not-this/one\n`;
 
 describe('readScalar', () => {
-  it('reads plain, quoted and commented values from frontmatter only', () => {
+  it('reads plain, quoted, and commented values from frontmatter only', () => {
     const text = file('repo: PunderWorks/Snips   # the repo\ndocsRef: "v1.2.0"\nname: \'Snips\'');
     expect(readScalar(text, 'repo')).toBe('PunderWorks/Snips');
     expect(readScalar(text, 'docsRef')).toBe('v1.2.0');
     expect(readScalar(text, 'name')).toBe('Snips');
   });
 
-  it('ignores nested keys, missing keys and empty values', () => {
+  it('ignores nested keys, missing keys, and empty values', () => {
     const text = file('links:\n  repo: nested/value\ndocsRef:');
     expect(readScalar(text, 'repo')).toBeUndefined();
     expect(readScalar(text, 'docsRef')).toBeUndefined();

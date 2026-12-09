@@ -75,7 +75,7 @@ describe('boardSchema', () => {
     expect(result.error?.issues[0]?.path.slice(0, 3)).toEqual(['addOns', 0, 'orders']);
   });
 
-  it('rejects unknown providers, order kinds and non-https URLs', () => {
+  it('rejects unknown providers, order kinds, and non-https URLs', () => {
     const bad = (o: object) => schema.safeParse({ ...base, orders: [{ ...order, ...o }] }).success;
     expect(bad({ provider: 'oshpark' })).toBe(false);
     expect(bad({ kind: 'kit' })).toBe(false);

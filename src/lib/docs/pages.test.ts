@@ -8,7 +8,7 @@ describe('checkDocPages', () => {
     expect(() => checkDocPages('snips', 'o/r', 'v1', [...required, 'firmware.md'])).not.toThrow();
   });
 
-  it('names the board, repo, ref and every missing file', () => {
+  it('names the board, repo, ref, and every missing file', () => {
     expect(() => checkDocPages('snips', 'PunderWorks/Snips', 'v1.0.0', ['index.md', 'wiring.md'])).toThrow(
       'Docs for board "snips" (PunderWorks/Snips@v1.0.0) are missing required pages: docs/pinout.md, docs/troubleshooting.md',
     );

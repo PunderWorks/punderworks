@@ -1,6 +1,6 @@
 import { z } from 'astro/zod';
 
-/** A doc page. `title`, `order` and `description` come from its frontmatter. */
+/** A doc page. `title`, `order`, and `description` come from its frontmatter. */
 export const docSchema = z.object({
   board: z.string(),
   /** "" for docs/index.md, otherwise the file name without .md. */
