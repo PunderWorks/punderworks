@@ -1,4 +1,6 @@
 ---
+import { Image } from 'astro:assets';
+import jessica from '../../assets/jessica.jpg';
 import DraftLabel from '../components/DraftLabel.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
@@ -10,36 +12,49 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <p>A one-person shop sharing droid electronics with other builders.</p>
     </header>
 
-    <div class="prose">
-      <section aria-labelledby="who">
-        <h2 id="who">Who is Jessica?</h2>
-        <DraftLabel />
-        <p>
-          Jessica is a droid builder and the designer behind every PunderWorks board.
-          <!-- TODO(Jess): a few sentences about you. -->
-        </p>
-      </section>
+    <div class="about">
+      <figure class="portrait">
+        <Image
+          src={jessica}
+          alt="Jessica, smiling with her arms crossed, standing next to an R2-D2 droid with its blue front light glowing, in front of a painted backdrop at a convention"
+          width={360}
+          widths={[360, 720]}
+          sizes="(max-width: 720px) 100vw, 360px"
+          loading="eager"
+        />
+      </figure>
 
-      <section aria-labelledby="how-long">
-        <h2 id="how-long">How long has she been building droids?</h2>
-        <DraftLabel />
-        <p>Coming soon.</p>
-        <!-- TODO(Jess): when you started, which droids, and how that led to designing boards. -->
-      </section>
+      <div class="prose">
+        <section aria-labelledby="who">
+          <h2 id="who">Who is Jessica?</h2>
+          <DraftLabel />
+          <p>
+            Jessica is a droid builder and the designer behind every PunderWorks board.
+            <!-- TODO(Jess): a few sentences about you. -->
+          </p>
+        </section>
 
-      <section aria-labelledby="why">
-        <h2 id="why">Why does PunderWorks exist?</h2>
-        <DraftLabel />
-        <p>
-          PunderWorks exists to make Jessica's droid boards available to other builders at cost.
-          Every design is open source, and you order boards straight from the fab house, so nobody
-          has to wait for a restock or pay a markup.
-        </p>
-        <p>
-          The PunderWorks dome doubles as Jessica's maker's mark on the silkscreen of her boards.
-        </p>
-        <!-- TODO(Jess): the story behind PunderWorks, and the name. -->
-      </section>
+        <section aria-labelledby="how-long">
+          <h2 id="how-long">How long has she been building droids?</h2>
+          <DraftLabel />
+          <p>Coming soon.</p>
+          <!-- TODO(Jess): when you started, which droids, and how that led to designing boards. -->
+        </section>
+
+        <section aria-labelledby="why">
+          <h2 id="why">Why does PunderWorks exist?</h2>
+          <DraftLabel />
+          <p>
+            PunderWorks exists to make Jessica's droid boards available to other builders at cost.
+            Every design is open source, and you order boards straight from the fab house, so nobody
+            has to wait for a restock or pay a markup.
+          </p>
+          <p>
+            The PunderWorks dome doubles as Jessica's maker's mark on the silkscreen of her boards.
+          </p>
+          <!-- TODO(Jess): the story behind PunderWorks, and the name. -->
+        </section>
+      </div>
     </div>
 
     <p class="more">
@@ -49,6 +64,42 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 </BaseLayout>
 
 <style>
+  .about {
+    display: grid;
+    gap: var(--space-8);
+    align-items: start;
+  }
+
+  /* Photo beside the text on wide screens, above it on narrow ones. */
+  @media (min-width: 60rem) {
+    .about {
+      grid-template-columns: minmax(0, 68ch) 22rem;
+    }
+
+    .portrait {
+      order: 2;
+      position: sticky;
+      top: var(--space-8);
+    }
+  }
+
+  /* Line the first heading up with the top of the photo. */
+  .prose > section:first-child h2 {
+    margin-top: 0;
+  }
+
+  .portrait {
+    margin: 0;
+    max-width: 22rem;
+  }
+
+  .portrait :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-md);
+  }
+
   .more {
     margin-top: var(--space-8);
   }
