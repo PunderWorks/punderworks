@@ -1,9 +1,10 @@
 ---
-# TODO(Jess): review the draft tagline and description, and add revision,
-# orders, and photos. Docs live in the repo's wiki and are linked, not pulled in.
+# TODO(Jess): add orders and photos. Docs live in the repo's wiki and are
+# linked, not pulled in.
 name: Amidala
 tagline: "Droid control firmware, and the board built to run it."
 repo: PunderWorks/Amidala
+revision: v2
 logo:
   src: ./logos/amidala.png
   monochrome: true   # black mark; inverted in dark mode
