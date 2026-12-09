@@ -1,9 +1,10 @@
 ---
-# TODO(Jess): add revision, orders, and photos. No docs pages: the BOM and the
-# README's assembly steps are linked instead.
+# TODO(Jess): add orders and photos. No docs pages: the BOM and the README's
+# assembly steps are linked instead.
 name: Power Distribution
 tagline: "Easy power distribution with WAGOs."
 repo: PunderWorks/PowerBoards
+revision: v1
 status: coming-soon
 featured: false
 sortOrder: 90

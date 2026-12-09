@@ -1,9 +1,10 @@
 ---
-# TODO(Jess): add docsRef (once the repo has the shared docs/ layout), revision,
-# orders, photos, and specs once known.
+# TODO(Jess): add docsRef (once the repo has the shared docs/ layout), orders,
+# and photos.
 name: Vocalizer
 tagline: "An HCR-compatible sound board for droid vocals."
 repo: PunderWorks/VocalizerCAN
+revision: v1
 status: coming-soon
 featured: false
 sortOrder: 80

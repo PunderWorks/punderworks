@@ -1,9 +1,10 @@
 ---
-# TODO(Jess): review the draft description, and add docsRef (once the repo has
-# the shared docs/ layout), revision, orders, and photos.
+# TODO(Jess): add docsRef (once the repo has the shared docs/ layout), orders,
+# and photos.
 name: Snips Controllers
 tagline: "Dual wireless controllers with powerful options."
 repo: PunderWorks/SnipsControllers
+revision: v2
 logo:
   src: ./logos/snips.svg
 status: coming-soon
@@ -44,7 +45,7 @@ extras:
     path: case/
     description: "An R2-D2-themed case that carries both controllers, with a magnetic flip-top dome lid."
 addOns:
-  # TODO(Jess): confirm the description and note, and add orders when the listing is up.
+  # TODO(Jess): add orders when the listing is up.
   - name: XBee Carrier
     description: "A small daughter board that carries the XBee 3 radio, soldered to the back of Snips."
     note: "Needed if you're using XBee wireless."

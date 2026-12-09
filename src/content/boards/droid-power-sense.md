@@ -1,9 +1,10 @@
 ---
-# TODO(Jess): add docsRef (once the repo has the shared docs/ layout), revision,
-# orders, and photos once known.
+# TODO(Jess): add docsRef (once the repo has the shared docs/ layout), orders,
+# and photos.
 name: Droid Power Sense
 tagline: "Power sensing for droid builds."
 repo: PunderWorks/DroidPowerSense
+revision: v1
 status: coming-soon
 featured: false
 sortOrder: 50
