@@ -1,41 +1,69 @@
 ---
 /**
- * Decorative hero drawing: a PCB with traces, vias and parts in the logo's
- * style (rounded violet traces, pink vias, resistor pads). Not the logo.
+ * Decorative hero drawing: a PCB in the logo's style (rounded violet traces,
+ * pink vias). Not the logo. Every trace starts at a chip pin and ends at a
+ * via or a resistor pad, with 45° bends, so it reads as a real layout.
  */
-const vias = [
-  [60, 70], [60, 250], [200, 40], [330, 70], [400, 210], [300, 290], [140, 290],
+
+// The chip spans 170–290 on both axes; its pins end 22 units out.
+const PINS = [125, 160, 195];
+
+const traces = [
+  // top pins
+  'M195 78 V62 L177 44 H50',
+  'M230 78 V44',
+  'M265 78 V62 L283 44 H330',
+  // left pins
+  'M148 125 H105 L80 100',
+  'M148 160 H60',
+  'M148 195 H105 L80 220',
+  // right pins
+  'M312 125 H355 L380 100',
+  'M312 160 H380 L400 180 V240',
+  'M312 195 H340 L360 215 V240',
+  // bottom pins
+  'M195 242 V262 L165 292 H100',
+  'M230 242 V300',
+  'M265 242 V262 L295 292 H315',
+  // resistors' shared return
+  'M360 295 V312 H400 V295',
 ];
+
+const vias = [
+  [50, 44], [230, 44], [330, 44],
+  [80, 100], [60, 160], [80, 220],
+  [380, 100],
+  [100, 292], [230, 300], [315, 292],
+];
+
+// Two resistors, each a body between a top and a bottom pad.
+const resistors = [360, 400];
 ---
 
 <svg class="hero-board" viewBox="0 0 460 340" aria-hidden="true" focusable="false">
   <rect x="10" y="10" width="440" height="320" rx="28" class="pcb" />
   <rect x="10" y="10" width="440" height="320" rx="28" class="edge" />
   <g class="trace">
-    <path d="M60 70 H150 L200 40" />
-    <path d="M60 250 V150 L110 110 H170" />
-    <path d="M330 70 V120 L290 150" />
-    <path d="M400 210 H330 L290 190" />
-    <path d="M300 290 V240" />
-    <path d="M140 290 L180 250 H200" />
+    {traces.map((d) => <path d={d} />)}
   </g>
   <g class="chip">
     <rect x="170" y="100" width="120" height="120" rx="14" />
-    {[125, 160, 195].map((y) => <path d={`M170 ${y} h-22 M290 ${y} h22`} />)}
-    {[195, 230, 265].map((x) => <path d={`M${x} 100 v-22 M${x} 220 v22`} />)}
+    {PINS.map((y) => <path d={`M170 ${y} h-22 M290 ${y} h22`} />)}
+    {PINS.map((y) => <path d={`M${y + 70} 100 v-22 M${y + 70} 220 v22`} />)}
     <circle cx="230" cy="160" r="26" class="eye-ring" />
     <circle cx="230" cy="160" r="15" class="eye" />
   </g>
   <g class="parts">
-    {[340, 372].map((x) => (
+    {resistors.map((x) => (
       <g>
-        <rect x={x} y="240" width="22" height="50" rx="4" class="part" />
-        <rect x={x + 7} y="250" width="8" height="30" rx="2" class="part-core" />
+        <rect x={x - 13} y="248" width="26" height="39" rx="5" class="part" />
+        <rect x={x - 5} y="257" width="10" height="21" rx="2" class="part-core" />
       </g>
     ))}
   </g>
   <g class="vias">
     {vias.map(([cx, cy]) => <circle cx={cx} cy={cy} r="11" />)}
+    {resistors.flatMap((x) => [240, 295].map((y) => <circle cx={x} cy={y} r="9" />))}
   </g>
 </svg>
 
@@ -59,7 +87,7 @@ const vias = [
   .trace path {
     fill: none;
     stroke: var(--color-accent);
-    stroke-width: 9;
+    stroke-width: 8;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
@@ -70,7 +98,7 @@ const vias = [
 
   .chip path {
     stroke: var(--color-accent);
-    stroke-width: 7;
+    stroke-width: 8;
     stroke-linecap: round;
   }
 
