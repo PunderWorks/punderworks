@@ -37,7 +37,7 @@ The product and page plan lives in [PunderWorks-plan.md](PunderWorks-plan.md).
 - **Vitest** for unit tests (schemas, the docs loader, link rewriting and other helpers).
 - **Markdown / MDX** for content.
 - **Astro content collections** with Zod schemas for boards, FAQ entries and docs.
-- **Hosting**: Cloudflare Pages. Jess owns punderworks.com; DNS is managed separately. Deploy steps are in README.md; response headers are in `public/_headers`.
+- **Hosting**: a Cloudflare Worker serving static assets (not Pages), built by Cloudflare from this repo on every push. Its config is `wrangler.jsonc` (including `not_found_handling: "404-page"`, so missing pages get `404.html`). Live at https://punderworks.jessica-janiuk.workers.dev; punderworks.com is attached later, once its DNS moves to Cloudflare. Deploy steps are in README.md; response headers are in `public/_headers`.
 - **SEO**: `@astrojs/sitemap` writes `sitemap-index.xml` for every built page; `public/robots.txt` points to it. `BaseLayout.astro` sets Open Graph tags, using the full color logo PNG as the share image.
 
 ## Repo layout (target)
@@ -164,7 +164,7 @@ docs/
 - Docs frontmatter: `title` (required), `order` (sidebar position), optional `description`. `index.md` is always first, as the board's docs home (`/docs/<board>/`).
 - If a board with a `docsRef` is missing a required page (`index`, `pinout`, `wiring`, `troubleshooting`; `firmware` is optional), **the build fails** naming the board, repo, ref and missing files.
 - Links are rewritten (`src/lib/docs/links.ts`): links to other doc pages become `/docs/<board>/<page>/`, other relative links go to GitHub at the ref, and images load from `raw.githubusercontent.com` at the ref. Copying images into the build (to optimize them) is a possible follow-up.
-- Set a `GITHUB_TOKEN` environment variable (in Cloudflare Pages too) to avoid GitHub API rate limits; the build warns without one. A token with read-only access to public repos is enough. Never commit it.
+- Set a `GITHUB_TOKEN` environment variable (in the Worker's build settings too) to avoid GitHub API rate limits; the build warns without one. A token with read-only access to public repos is enough. Never commit it.
 
 ## Ordering & money: what the site must say
 

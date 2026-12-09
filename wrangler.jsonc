@@ -1,0 +1,11 @@
+// Cloudflare Worker config. Cloudflare's Git build runs `pnpm build`, then
+// `wrangler deploy`, which reads this file. The site is static assets only.
+{
+  "name": "punderworks", // must match the Worker's name in the Cloudflare dashboard
+  "compatibility_date": "2026-12-08",
+  "assets": {
+    "directory": "./dist",
+    // Serve dist/404.html, with a 404 status, for any path that doesn't exist.
+    "not_found_handling": "404-page"
+  }
+}
