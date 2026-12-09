@@ -12,8 +12,10 @@ You need Node 24 (see `.node-version`). pnpm's version is pinned in `package.jso
 pnpm install
 pnpm dev        # http://localhost:4321
 pnpm test       # unit tests (Vitest)
+pnpm coverage   # unit tests with a coverage report
 pnpm build      # type-check and build to dist/
 pnpm preview    # serve dist/
+pnpm check:links  # after a build: find broken internal links
 ```
 
 ## Edit content
