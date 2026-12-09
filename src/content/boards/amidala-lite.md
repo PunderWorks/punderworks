@@ -79,6 +79,12 @@ Amidala Lite runs the same open-source firmware as [Amidala](/boards/amidala/), 
 
 **Firmware updates over Wi-Fi.** After the first flash, new firmware installs from the browser. The Firmware Installer flashes a board over USB with no toolchain, and the Config Converter brings over Stealth RC and original Amidala configs.
 
+### Serial and CAN bus
+
+**Three serial ports.** Locking JST-XH connectors for the dome drive, the drive system, and the main serial link to a WCB or body controller. They send at 3.3 V and accept 3.3 V or 5 V, and the dome and drive ports can be swapped from the web page if your wiring differs.
+
+**CAN bus.** Classic CAN on two locking JST-XH connectors, so Amidala Lite joins your droid's CAN bus alongside [Droid Power Sense](/boards/droid-power-sense/), the [Vocalizer](/boards/vocalizer/), and the [Droid CAN Bridge](/boards/droid-can-bridge/). A jumper fits the termination resistor when it's at the end of the bus.
+
 ### Sound and the rest of the droid
 
 **Native vocalizer support.** Amidala Lite speaks HCR (Human Cyborg Relations) natively, including emotes and Muse mode, whether the vocalizer is wired to the board or runs on a WCB.

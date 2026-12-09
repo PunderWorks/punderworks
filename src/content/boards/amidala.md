@@ -86,6 +86,14 @@ Control your droid with the Queen. Amidala is open-source firmware for driving a
 
 **Firmware updates over Wi-Fi.** After the first flash, new firmware installs from the browser. The Firmware Installer flashes a board over USB with no toolchain, and the Config Converter brings over Stealth RC and original Amidala configs.
 
+### Serial, I2C, and CAN bus
+
+**Three serial ports.** Locking JST-XH connectors for the dome drive, the drive system, and the main serial link to a WCB or body controller. They send at 3.3 V and accept 3.3 V or 5 V, and the dome and drive ports can be swapped from the web page if your wiring differs.
+
+**I2C.** A 3.3 V I2C header for sensors, displays, and other add-ons.
+
+**CAN bus.** Classic CAN on two locking JST-XH connectors, so Amidala joins your droid's CAN bus alongside [Droid Power Sense](/boards/droid-power-sense/), the [Vocalizer](/boards/vocalizer/), and the [Droid CAN Bridge](/boards/droid-can-bridge/). A jumper fits the termination resistor when it's at the end of the bus.
+
 ### Sound and the rest of the droid
 
 **Sound built in.** The board plays MP3 and WAV files itself, out of its own line-out jack, so a simple droid needs no separate sound board.
@@ -96,7 +104,7 @@ Control your droid with the Queen. Amidala is open-source firmware for driving a
 
 **Servos, gadgets, and serial strings.** Four servo outputs, and as many serial strings and named gadgets as your droid needs.
 
-**Room for more.** Three general-purpose pins, plus I2C and SPI headers, for any other peripherals or sensors you want to add. Pins can be reassigned to other roles from the web page, with no reflashing.
+**Room for more.** Three general-purpose pins and an SPI header for any other peripherals or sensors you want to add. Pins can be reassigned to other roles from the web page, with no reflashing.
 
 ### Safety
 
