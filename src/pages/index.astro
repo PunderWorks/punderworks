@@ -1,23 +1,219 @@
 ---
+import { getCollection } from 'astro:content';
+import BoardCard from '../components/BoardCard.astro';
+import FeaturedBoard from '../components/FeaturedBoard.astro';
+import HeroBoard from '../components/HeroBoard.astro';
+import TraceDivider from '../components/TraceDivider.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { landingBoards } from '../lib/boards';
+
+const { featured, more } = landingBoards(await getCollection('boards'));
+
+const points = [
+  {
+    title: 'Open source',
+    text: 'Every schematic, board layout, firmware and BOM is on GitHub. Build it, change it, learn from it.',
+  },
+  {
+    title: 'Order from the fab house',
+    text: 'Order a board assembled or as a bare PCB, straight from the fab house. PunderWorks never takes payment.',
+  },
+  {
+    title: 'Made for droids',
+    text: 'Control, wireless, CAN bus and power boards, designed by a droid builder to work together.',
+  },
+];
 ---
 
 <BaseLayout>
-  <section class="container hero">
-    <h1>Droid electronics, built in the open</h1>
-    <p>
-      Open-source PCBs for droid builders, available at cost. The full storefront is on its way.
-    </p>
+  <section class="container hero" aria-labelledby="hero-heading">
+    <div class="hero-text">
+      <h1 id="hero-heading">Droid electronics, built in the open</h1>
+      <p class="lede">
+        Jessica's PunderWorks makes PCBs for droid builders and shares all of it. Pick a board, order
+        it at cost, and build it yourself with the firmware, BOM and build guide from GitHub.
+      </p>
+      <div class="cta">
+        <a class="button" href="/boards/">Browse boards</a>
+        <a class="button secondary" href="/faq/">How ordering works</a>
+      </div>
+    </div>
+    <div class="hero-art">
+      <HeroBoard />
+    </div>
+  </section>
+
+  <section class="container" aria-label="Why PunderWorks">
+    <ul class="points" role="list">
+      {
+        points.map(({ title, text }) => (
+          <li>
+            <h2>{title}</h2>
+            <p>{text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  {
+    featured.length > 0 && (
+      <section class="container section" aria-labelledby="featured-heading">
+        <TraceDivider />
+        <h2 id="featured-heading">Start here</h2>
+        <div class="featured">
+          {featured.map((board) => (
+            <FeaturedBoard board={board} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    more.length > 0 && (
+      <section class="container section" aria-labelledby="more-heading">
+        <div class="section-head">
+          <h2 id="more-heading">More boards</h2>
+          <a href="/boards/">See all boards</a>
+        </div>
+        <ul class="grid" role="list">
+          {more.map((board) => (
+            <li>
+              <BoardCard board={board} headingLevel={3} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  <section class="container section" aria-labelledby="questions-heading">
+    <div class="questions">
+      <h2 id="questions-heading">Questions?</h2>
+      <p>
+        Wondering how ordering works, why everything is open source, or which board you need? Start
+        with the <a href="/faq/">FAQ</a>, or find help on the <a href="/support/">support page</a>.
+      </p>
+    </div>
   </section>
 </BaseLayout>
 
 <style>
   .hero {
-    padding-block: var(--space-12) 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: var(--space-8);
+    align-items: center;
+    padding-block: var(--space-12) var(--space-8);
   }
 
-  .hero p {
-    max-width: 60ch;
+  .lede {
+    font-size: var(--text-lg);
+    line-height: 1.5;
     color: var(--color-muted);
+    max-width: 52ch;
+  }
+
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+  }
+
+  .hero-art {
+    max-width: 30rem;
+    justify-self: end;
+    width: 100%;
+  }
+
+  .points {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .points li {
+    padding-top: var(--space-4);
+    border-top: var(--trace-width) solid var(--color-accent);
+  }
+
+  .points h2 {
+    font-size: var(--text-lg);
+    margin-bottom: var(--space-2);
+  }
+
+  .points p {
+    margin: 0;
+    color: var(--color-muted);
+  }
+
+  .section {
+    margin-top: var(--space-12);
+  }
+
+  .featured {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-6);
+  }
+
+  .section-head a {
+    font-weight: 700;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    gap: var(--space-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .grid li {
+    display: flex;
+  }
+
+  .grid li > :global(*) {
+    flex: 1;
+  }
+
+  .questions {
+    padding: var(--space-8);
+    border-radius: var(--radius-lg);
+    background: var(--color-tint);
+  }
+
+  .questions p {
+    max-width: 62ch;
+    margin: 0;
+  }
+
+  @media (max-width: 48rem) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr);
+      padding-top: var(--space-8);
+    }
+
+    .hero-art {
+      justify-self: start;
+      max-width: 22rem;
+    }
+
+    .points {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 </style>
