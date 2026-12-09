@@ -1,9 +1,8 @@
 ---
-# TODO(Jess): placeholder entry. Replace the tagline and description, and add
-# revision, orders, photos, and specs once known. Docs live in the
-# repo's wiki and are linked, not pulled in.
+# TODO(Jess): review the draft tagline and description, and add revision,
+# orders, and photos. Docs live in the repo's wiki and are linked, not pulled in.
 name: Amidala
-tagline: "Droid control firmware, with shield boards to match."
+tagline: "Droid control firmware, and the board built to run it."
 repo: PunderWorks/Amidala
 logo:
   src: ./logos/amidala.png
@@ -58,4 +57,42 @@ images:
     kind: render
 ---
 
-Full details for Amidala are coming soon.
+Amidala is open-source firmware for driving and running your droid, on a single board built to carry it. Pair it with Snips Controllers, set everything up from your phone, and wire the rest of the droid with locking JST-XH connectors.
+
+### Controllers
+
+**Your choice of controller.** Amidala is built for [Snips Controllers](/boards/snips/), and also works with classic Stealth controllers, Bluetooth gamepads, and RC receivers (PPM).
+
+**Long-range, encrypted wireless.** Snips and Stealth controllers talk to the droid over XBee 3 modules, with AES-encrypted links and the range for a convention floor.
+
+**Every button does four things.** Each button can have a single-press, double-press, long-press, and alt-press action, so a pair of controllers covers a lot of droid.
+
+**Stick gestures.** Define up to 10 dome-stick gestures, like up-up-down, and trigger any action with them.
+
+### Drive and dome
+
+**Works with the motor controllers you have.** Drive with PWM, Sabertooth serial, or RoboteQ (PWM, serial, or hybrid). Drive the dome with a RoboClaw and encoder motor, a basic PWM controller like the Syren 10, or a classic Roam-a-dome.
+
+**Smart dome drive.** With an encoder dome motor and the built-in Hall sensor input, the dome homes itself, turns to a set heading, faces front on command, or wanders at random.
+
+### Set up and control from your phone
+
+**Full configuration over Wi-Fi.** Amidala hosts its own Wi-Fi network and web page. Set up controllers, button actions, serial commands, sound, dome positions, safety timeouts, and pin roles from a browser, with no SD card or laptop cable needed.
+
+**Drive it from the browser.** The Droid Control page plays sounds, triggers emotes, moves the dome, and sends serial commands live.
+
+**Live monitor.** Watch serial, CAN bus, and WCB traffic as it happens, and send commands, all from the web page.
+
+**Firmware updates over Wi-Fi.** After the first flash, new firmware installs from the browser. The Firmware Installer flashes a board over USB with no toolchain, and the Config Converter brings over Stealth RC and original Amidala configs.
+
+### Sound and the rest of the droid
+
+**Native vocalizer support.** Amidala speaks HCR (Human Cyborg Relations) natively, including emotes and Muse mode, whether the vocalizer is wired to the board or runs on a WCB. VMusic2 sound boards work too.
+
+**Joins the WCB network directly.** Amidala connects straight to a [WCB](https://github.com/greghulette/WCBClient) ESP-NOW mesh, so it can send commands to the other boards in your droid with no extra wiring.
+
+**Servos, gadgets, and serial strings.** Four servo outputs, general-purpose I/O, and as many serial strings and named gadgets as your droid needs. Pins can be reassigned to other roles from the web page, with no reflashing.
+
+### Safety
+
+**Built-in safety.** The motors stop immediately when a controller disconnects, and an e-stop is a button combination or a tap on the web page away. The dome motor cuts out if it's blocked, idle drive motors are disabled, and an e-stop can tell the other boards on the WCB mesh to stop too.
