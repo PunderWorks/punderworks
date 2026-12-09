@@ -1,21 +1,10 @@
 # PunderWorks to-do list
 
-Jess's checklist, most important first: first what the site needs before anyone can buy a board, then launch setup, then polish. Tick items off as they're done, and delete a section once it's all ticked.
+Jess's checklist, in priority order: first fill out the site (board details, FAQ, About, launch setup, docs, and photos), then the remaining loose ends, and last the order links that make boards buyable. Tick items off as they're done, and delete a section once it's all ticked.
 
 Search the repo for `TODO(Jess)`, `draft: true`, and `DraftLabel` to find the placeholder text.
 
-## 1. Make boards buyable
-
-A board's page shows **Coming soon** until it has at least one order link. Set `status: available` once it does.
-
-- [ ] Set up the PCBWay shared project for each board you'll sell assembled
-- [ ] Get a one-click bare-PCB order link (JLCPCB or PCBWay) for each board
-- [ ] Add the links and estimated prices to each board's `orders`, with the date you checked the price (`asOf`)
-- [ ] Add the XBee Carrier's order links under the Snips add-on
-
-Start with the two featured boards, Amidala and Snips, since they're on the home page.
-
-## 2. Board details
+## 1. Board details
 
 Each file in `src/content/boards/` is a placeholder. For every board:
 
@@ -40,11 +29,11 @@ Tick a board once all of that is in its file:
 
 - [ ] Snips: explain the "assembly reasons" for the separate XBee Carrier in a sentence or two
 
-## 3. FAQ
+## 2. FAQ
 
 All nine entries in `src/content/faq/` are drafts. Rewrite each one in your words and remove `draft: true`.
 
-- [ ] **Commission:** which charity or charities, and how often you donate. The site must explain this before PCBWay orders go live.
+- [ ] **Commission:** which charity or charities, and how often you donate. The site must explain this before PCBWay orders go live (the last section).
 - [ ] **How ordering works**
 - [ ] **Why no assembled products**
 - [ ] **Why open source**
@@ -54,7 +43,7 @@ All nine entries in `src/content/faq/` are drafts. Rewrite each one in your word
 - [ ] **Who is Jessica**
 - [ ] **Where to get help**
 
-## 4. About page
+## 3. About page
 
 In `src/pages/about.astro`. Remove each `<DraftLabel />` once you've rewritten its section.
 
@@ -62,14 +51,14 @@ In `src/pages/about.astro`. Remove each `<DraftLabel />` once you've rewritten i
 - [ ] Your droid-building history: when you started, which droids, and how that led to designing boards
 - [ ] The story behind PunderWorks, and the name
 
-## 5. Launch setup
+## 4. Launch setup
 
 - [ ] Discord: set `DISCORD_INVITE` in `src/pages/support.astro`
 - [ ] Move punderworks.com's DNS to Cloudflare
 - [ ] Attach punderworks.com (and `www`, if wanted) to the Worker under **Settings → Domains & Routes**
 - [ ] Check the live site on the domain: pages, a missing page showing the 404 page, and order links
 
-## 6. Docs
+## 5. Docs
 
 Amidala and Amidala Lite link to the Amidala wiki. The other boards with firmware or wiring have no docs yet.
 
@@ -79,18 +68,29 @@ Amidala and Amidala Lite link to the Amidala wiki. The other boards with firmwar
   - set `docsUrl` if its docs already live somewhere else, like a wiki
 - [ ] Update the old links in the Amidala wiki that point to `thePunderWoman/Amidala` and `thepunderwoman.github.io`
 
-## 7. Photos
+## 6. Photos
 
 - [ ] Photograph each board you have. Put each photo first in that board's `images`, and keep or remove the renders.
 - [ ] Photograph the rest as they come back from production
 
-## 8. Logo files
+## 7. Logo files
 
 - [ ] A fully vector export of the color logo, needed for any large hero art
 - [ ] A 180×180 dome PNG for the apple-touch-icon (the icon iPhones use when the site is saved to the home screen)
 
-## 9. Decisions
+## 8. Decisions
 
 - [ ] Whether to redirect punder.works to the site
 - [ ] Analytics: none, or a privacy-friendly option
 - [ ] A coverage threshold for CI
+
+## 9. Make boards buyable
+
+A board's page shows **Coming soon** until it has at least one order link. Set `status: available` once it does.
+
+- [ ] Set up the PCBWay shared project for each board you'll sell assembled
+- [ ] Get a one-click bare-PCB order link (JLCPCB or PCBWay) for each board
+- [ ] Add the links and estimated prices to each board's `orders`, with the date you checked the price (`asOf`)
+- [ ] Add the XBee Carrier's order links under the Snips add-on
+
+Start with the two featured boards, Amidala and Snips, since they're on the home page.
