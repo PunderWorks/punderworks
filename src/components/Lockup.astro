@@ -5,10 +5,9 @@
  * itself is untouched; the overlay is HTML text sized relative to the logo's
  * width, so it scales and stays in place at any size.
  *
- * The colour SVG embeds PNGs about 520px wide: keep `width` under ~250px
- * until a fully vector export exists.
+ * The logo is fully vector, so it stays sharp at any width.
  */
-import logo from '../../assets/PunderWorks-color.svg';
+import logo from '../../assets/PunderWorks.svg';
 
 interface Props {
   /** Rendered width in px. */
@@ -31,17 +30,19 @@ const { width = 150, label = "Jessica's PunderWorks" } = Astro.props;
     display: block;
     flex: none;
     width: var(--lockup-width);
-    /* The source art is square with empty space above and below; crop it. */
+    /* Room above the dome for "Jessica's". */
     aspect-ratio: 625 / 505;
-    overflow: hidden;
     container-type: inline-size;
   }
 
+  /* The logo file is cropped tight to the art; this places it where the art
+     sat in the earlier 625-unit square export (x 41.5, y 110.5, 542 wide), so
+     the overlay below still lines up. */
   img {
     position: absolute;
-    left: 0;
-    top: -4%;
-    width: 100%;
+    left: 6.64%;
+    top: 17.88%;
+    width: 86.72%;
     height: auto;
   }
 
