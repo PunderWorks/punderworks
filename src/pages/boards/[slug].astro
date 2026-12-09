@@ -1,0 +1,318 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BoardArt from '../../components/BoardArt.astro';
+import BoardCard from '../../components/BoardCard.astro';
+import StatusBadge from '../../components/StatusBadge.astro';
+import TraceDivider from '../../components/TraceDivider.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  formatAsOf,
+  formatCost,
+  githubUrl,
+  orderLabel,
+  providerList,
+  resolveRelated,
+} from '../../lib/boards';
+
+export const getStaticPaths = (async () => {
+  const boards = await getCollection('boards');
+  return boards.map((board) => ({ params: { slug: board.id }, props: { board, all: boards } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  board: CollectionEntry<'boards'>;
+  all: CollectionEntry<'boards'>[];
+}
+
+const { board, all } = Astro.props;
+const { name, tagline, status, revision, orders, repo, docsRef, links, images, specs } = board.data;
+const { Content } = await render(board);
+const related = resolveRelated(board.id, board.data.related, all);
+const sellers = providerList(orders);
+const hasAssembled = orders.some((o) => o.kind === 'assembled');
+
+const buildLinks = repo
+  ? [
+      { label: 'Firmware', path: links.firmware },
+      { label: 'Bill of materials (BOM)', path: links.bom },
+      { label: 'Assembly instructions', path: links.assembly },
+    ].flatMap(({ label, path }) => (path ? [{ label, href: githubUrl(repo, path, docsRef) }] : []))
+  : [];
+---
+
+<BaseLayout title={name} description={tagline}>
+  <div class="container">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="/boards/">Boards</a>{' '}<span aria-hidden="true">/</span>{' '}<span aria-current="page"
+        >{name}</span
+      >
+    </nav>
+
+    <div class="top">
+      <div class="gallery">
+        <BoardArt image={images[0]} width={640} eager />
+      </div>
+
+      <div class="summary">
+        <StatusBadge status={status} />
+        <h1>{name}</h1>
+        <p class="tagline">{tagline}</p>
+        {revision && <p class="rev">Revision <code>{revision}</code></p>}
+
+        <section class="order" aria-labelledby="order-heading">
+          <h2 id="order-heading" class="visually-hidden">Order</h2>
+          {
+            orders.length > 0 ? (
+              <>
+                <ul class="options" role="list">
+                  {orders.map((order) => (
+                    <li>
+                      <a class="button" href={order.url}>
+                        {orderLabel(order)}
+                      </a>
+                      {order.estimatedCost && (
+                        <p class="estimate">
+                          <b>{formatCost(order.estimatedCost)}</b> estimated, checked{' '}
+                          {formatAsOf(order.estimatedCost.asOf)}. The final price depends on
+                          quantity and shipping.
+                        </p>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+                <p class="note">
+                  Payment, shipping and returns are handled by {sellers}. PunderWorks never takes
+                  payment on this site.
+                </p>
+                {hasAssembled && links.bom && repo && (
+                  <p class="note">
+                    Assembled boards are built from the{' '}
+                    <a href={githubUrl(repo, links.bom, docsRef)}>BOM</a>. Check it for any parts
+                    you need to source or solder yourself.
+                  </p>
+                )}
+              </>
+            ) : (
+              <p class="note">
+                {status === 'retired'
+                  ? 'This board is retired and no longer available to order.'
+                  : 'Not available to order yet.'}
+              </p>
+            )
+          }
+        </section>
+      </div>
+    </div>
+
+    <TraceDivider />
+
+    <div class="details">
+      <section class="description" aria-labelledby="about-heading">
+        <h2 id="about-heading">About {name}</h2>
+        <Content />
+      </section>
+
+      <aside class="side">
+        {
+          specs.length > 0 && (
+            <section aria-labelledby="specs-heading">
+              <h2 id="specs-heading">Specs</h2>
+              <table class="specs">
+                <tbody>
+                  {specs.map(({ label, value }) => (
+                    <tr>
+                      <th scope="row">{label}</th>
+                      <td>{value}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+          )
+        }
+        {
+          repo && (
+            <section aria-labelledby="build-heading">
+              <h2 id="build-heading">Build files</h2>
+              <ul class="links">
+                {buildLinks.map(({ label, href }) => (
+                  <li>
+                    <a href={href}>{label}</a>
+                  </li>
+                ))}
+                <li>
+                  <a href={githubUrl(repo, undefined, docsRef)}>Source on GitHub</a>
+                </li>
+              </ul>
+            </section>
+          )
+        }
+      </aside>
+    </div>
+
+    {
+      related.length > 0 && (
+        <section class="related" aria-labelledby="related-heading">
+          <h2 id="related-heading">Related boards</h2>
+          <ul class="grid" role="list">
+            {related.map((r) => (
+              <li>
+                <BoardCard board={r} headingLevel={3} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .crumbs {
+    padding-block: var(--space-6) var(--space-4);
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+
+  .top {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: var(--space-8);
+    align-items: start;
+  }
+
+  .summary h1 {
+    margin-top: var(--space-3);
+  }
+
+  .tagline {
+    font-size: var(--text-lg);
+    color: var(--color-muted);
+  }
+
+  .rev code {
+    color: var(--color-ink);
+  }
+
+  .options {
+    display: grid;
+    gap: var(--space-4);
+    margin: var(--space-6) 0 var(--space-4);
+    padding: 0;
+    list-style: none;
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-sm);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .button:hover {
+    background: color-mix(in srgb, var(--color-accent) 85%, black);
+  }
+
+  .estimate {
+    margin: var(--space-2) 0 0;
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+
+  .estimate b {
+    font: 600 var(--text-base) var(--font-mono);
+    color: var(--color-ink);
+  }
+
+  .note {
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+    max-width: 52ch;
+  }
+
+  .details {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+
+  .description {
+    max-width: 68ch;
+  }
+
+  .side h2 {
+    font-size: var(--text-lg);
+  }
+
+  .side section + section {
+    margin-top: var(--space-8);
+  }
+
+  .specs {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+  }
+
+  .specs th,
+  .specs td {
+    padding: var(--space-2) 0;
+    border-top: 1px solid var(--color-line);
+    vertical-align: top;
+  }
+
+  .specs th {
+    text-align: left;
+    font-weight: 400;
+    padding-right: var(--space-4);
+  }
+
+  .specs td {
+    text-align: right;
+    font-family: var(--font-mono);
+    white-space: nowrap;
+  }
+
+  .links {
+    margin: 0;
+    padding-left: 1.2em;
+  }
+
+  .links li + li {
+    margin-top: var(--space-2);
+  }
+
+  .related {
+    margin-top: var(--space-12);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    gap: var(--space-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .grid li {
+    display: flex;
+  }
+
+  .grid li > :global(*) {
+    flex: 1;
+  }
+
+  @media (max-width: 48rem) {
+    .top,
+    .details {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

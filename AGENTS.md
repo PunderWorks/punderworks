@@ -85,37 +85,38 @@ The product and page plan lives in [PunderWorks-plan.md](PunderWorks-plan.md).
 
 ### Boards (`src/content/boards/<slug>.md`)
 
-These are the storefront entries. The board index page and the product pages are generated from this collection. Never hand-maintain a list of boards anywhere else.
+These are the storefront entries. The board index page and the product pages are generated from this collection. Never hand-maintain a list of boards anywhere else. The schema is `boardSchema` in `src/lib/boards.ts` (tested in `boards.test.ts`); the filename is the slug and the URL (`/boards/<slug>/`).
 
 ```yaml
 ---
 name: Droid CAN Bridge
-slug: canbridge
-tagline: One-line description of what it does
+tagline: "One-line description of what it does"   # quote it if it contains ": "
 status: available        # available | coming-soon | retired
 featured: false          # spotlight on the landing page
+sortOrder: 70            # position in the grid, lower first (default 100)
 orders:                  # one entry per way to buy
   - kind: assembled      # assembled | bare-pcb
     provider: pcbway     # pcbway | jlcpcb; more may be added
     url: https://www.pcbway.com/project/shareproject/...
-    estimatedCost: { amount: 45, currency: USD, asOf: 2026-12-01 }
+    estimatedCost: { amount: 45, asOf: 2026-12-01 }   # currency defaults to USD
   - kind: bare-pcb
     provider: jlcpcb
     url: https://...
-    estimatedCost: { amount: 8, currency: USD, asOf: 2026-12-01 }
-repo: PunderWorks/CANBridge      # source of docs + design files
-docsRef: v1.2.0                  # git tag/commit to pull docs from
+    estimatedCost: { amount: 8, asOf: 2026-12-01 }
+repo: PunderWorks/CANBridge      # source of docs + design files (optional until the docs loader lands)
+docsRef: v1.2.0                  # git tag/commit to pull docs from and pin repo links to
 revision: v1.2                   # board revision shown on the page
 links:                           # paths inside the repo; rendered as GitHub links
   firmware: firmware/
   bom: hardware/bom.csv
   assembly: docs/assembly.md
-images:
-  - ./images/canbridge-top.jpg
+images:                         # the first one is the card and page photo
+  - src: ./images/canbridge-top.jpg
+    alt: Top of the Droid CAN Bridge, showing the two CAN connectors
 specs:
   - label: Input voltage
     value: 7–24 V
-related: [amidala]
+related: [amidala]               # slugs; an unknown slug fails the build
 ---
 Freeform product description (Markdown).
 ```
@@ -123,7 +124,8 @@ Freeform product description (Markdown).
 Rules:
 
 - At least one `orders` entry is required when `status: available`. Order buttons link to those URLs and nowhere else. Button labels come from the data (e.g. "Assembled · Order on PCBWay").
-- Provider names, labels and logos live in one provider map, not in components or copy, so adding a provider means changing data, not code.
+- Every image needs `alt` text; the schema rejects one without it. Boards with no photo show a drawn placeholder chip.
+- Provider names, labels and logos live in one provider map (`src/lib/providers.ts`), not in components or copy, so adding a provider means changing data, not code.
 - Show the estimated cost as an estimate, with its `asOf` date. Fab-house prices change and depend on quantity and shipping.
 - Docs are pinned to `docsRef`, so a build is reproducible and docs always match the board revision being sold. Don't build from `main`.
 
