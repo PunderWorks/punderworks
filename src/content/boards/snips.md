@@ -15,7 +15,7 @@ specs:
   - label: Wireless
     value: Bluetooth LE and ESP-NOW; XBee 3 (Zigbee) with the XBee Carrier
   - label: Buttons
-    value: 13 assignable buttons per controller, counting the trigger and the stick click
+    value: 12 assignable buttons per controller, 13 if you include the trigger
   - label: Trigger
     value: Hall-effect analog trigger
   - label: Thumbstick
@@ -73,7 +73,7 @@ Each controller's board is 70 × 30 mm. The printed shell around it is 80.7 × 3
 
 ### Controls
 
-**13 assignable buttons.** Counting the trigger and the stick click. With Amidala, each button can have its own single-press, double-press, long-press, and alt-press actions: 52 unique button combinations per controller.
+**12 assignable buttons, 13 if you include the trigger.** With Amidala, each button can have its own single-press, double-press, long-press, and alt-press actions: 52 unique button combinations per controller.
 
 **Analog trigger.** A hall-effect trigger for smooth, proportional control.
 
