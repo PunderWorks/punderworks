@@ -189,3 +189,20 @@ export function resolveRelated<T extends { id: string }>(
   }
   return related.filter((slug) => slug !== boardId).map((slug) => byId.get(slug)!);
 }
+
+/**
+ * Landing-page selection: every featured board for the spotlight, then the
+ * next `moreCount` boards in storefront order. Retired boards are left out.
+ */
+export function landingBoards<T extends { data: Sortable & { featured: boolean } }>(
+  boards: readonly T[],
+  moreCount = 3,
+): { featured: T[]; more: T[] } {
+  const live = boards
+    .filter((b) => b.data.status !== 'retired')
+    .sort((a, b) => compareBoards(a.data, b.data));
+  return {
+    featured: live.filter((b) => b.data.featured),
+    more: live.filter((b) => !b.data.featured).slice(0, moreCount),
+  };
+}

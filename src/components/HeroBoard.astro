@@ -1,0 +1,98 @@
+---
+/**
+ * Decorative hero drawing: a PCB with traces, vias and parts in the logo's
+ * style (rounded violet traces, pink vias, resistor pads). Not the logo.
+ */
+const vias = [
+  [60, 70], [60, 250], [200, 40], [330, 70], [400, 210], [300, 290], [140, 290],
+];
+---
+
+<svg class="hero-board" viewBox="0 0 460 340" aria-hidden="true" focusable="false">
+  <rect x="10" y="10" width="440" height="320" rx="28" class="pcb" />
+  <rect x="10" y="10" width="440" height="320" rx="28" class="edge" />
+  <g class="trace">
+    <path d="M60 70 H150 L200 40" />
+    <path d="M60 250 V150 L110 110 H170" />
+    <path d="M330 70 V120 L290 150" />
+    <path d="M400 210 H330 L290 190" />
+    <path d="M300 290 V240" />
+    <path d="M140 290 L180 250 H200" />
+  </g>
+  <g class="chip">
+    <rect x="170" y="100" width="120" height="120" rx="14" />
+    {[125, 160, 195].map((y) => <path d={`M170 ${y} h-22 M290 ${y} h22`} />)}
+    {[195, 230, 265].map((x) => <path d={`M${x} 100 v-22 M${x} 220 v22`} />)}
+    <circle cx="230" cy="160" r="26" class="eye-ring" />
+    <circle cx="230" cy="160" r="15" class="eye" />
+  </g>
+  <g class="parts">
+    {[340, 372].map((x) => (
+      <g>
+        <rect x={x} y="240" width="22" height="50" rx="4" class="part" />
+        <rect x={x + 7} y="250" width="8" height="30" rx="2" class="part-core" />
+      </g>
+    ))}
+  </g>
+  <g class="vias">
+    {vias.map(([cx, cy]) => <circle cx={cx} cy={cy} r="11" />)}
+  </g>
+</svg>
+
+<style>
+  .hero-board {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .pcb {
+    fill: var(--color-tint);
+  }
+
+  .edge {
+    fill: none;
+    stroke: var(--color-line);
+    stroke-width: 2;
+  }
+
+  .trace path {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .chip rect {
+    fill: var(--color-accent);
+  }
+
+  .chip path {
+    stroke: var(--color-accent);
+    stroke-width: 7;
+    stroke-linecap: round;
+  }
+
+  .eye-ring {
+    fill: var(--logo-magenta);
+  }
+
+  .eye {
+    fill: var(--color-decor);
+  }
+
+  .part {
+    fill: var(--color-accent);
+  }
+
+  .part-core {
+    fill: var(--color-decor);
+  }
+
+  .vias circle {
+    fill: var(--color-bg);
+    stroke: var(--color-decor);
+    stroke-width: 7;
+  }
+</style>

@@ -1,0 +1,87 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatCost, lowestCost } from '../lib/boards';
+import BoardArt from './BoardArt.astro';
+import StatusBadge from './StatusBadge.astro';
+
+interface Props {
+  board: CollectionEntry<'boards'>;
+}
+
+const { board } = Astro.props;
+const { name, tagline, status, orders, addOns, images } = board.data;
+const cost = lowestCost(orders);
+---
+
+<article class="feature">
+  <BoardArt image={images[0]} width={480} />
+  <div class="body">
+    <StatusBadge status={status} />
+    <h3>{name}</h3>
+    <p class="tagline">{tagline}</p>
+    {
+      addOns.length > 0 && (
+        <p class="addons">Add-ons: {addOns.map((a) => a.name).join(', ')}</p>
+      )
+    }
+    <div class="actions">
+      <a class="button" href={`/boards/${board.id}/`}>
+        Details<span class="visually-hidden"> about {name}</span>
+      </a>
+      {
+        cost && (
+          <span class="cost">
+            from <b>{formatCost(cost)}</b> <small>est.</small>
+          </span>
+        )
+      }
+    </div>
+  </div>
+</article>
+
+<style>
+  .feature {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: var(--space-6);
+    align-items: center;
+    padding: var(--space-4);
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+  }
+
+  h3 {
+    font-size: var(--text-xl);
+    margin-top: var(--space-3);
+  }
+
+  .tagline {
+    color: var(--color-muted);
+  }
+
+  .addons {
+    font-size: var(--text-sm);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .cost b {
+    font: 600 var(--text-base) var(--font-mono);
+  }
+
+  .cost small {
+    color: var(--color-muted);
+  }
+
+  @media (max-width: 40rem) {
+    .feature {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

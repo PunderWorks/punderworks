@@ -31,6 +31,7 @@ const pairs: Array<[fg: string, bg: string, min: number]> = [
   ['--color-muted', '--color-surface', TEXT],
   ['--color-link', '--color-bg', TEXT],
   ['--color-link', '--color-surface', TEXT],
+  ['--color-link', '--color-tint', TEXT],
   ['--color-on-accent', '--color-accent', TEXT],
   ['--color-signature', '--color-bg', UI],
   ['--color-focus', '--color-bg', UI],

@@ -6,6 +6,7 @@ import {
   formatAsOf,
   formatCost,
   githubUrl,
+  landingBoards,
   lowestCost,
   orderLabel,
   providerList,
@@ -210,5 +211,37 @@ describe('resolveRelated', () => {
     expect(() => resolveRelated('amidala', ['snipz', 'nope'], all)).toThrow(
       'Board "amidala" lists unknown related boards: snipz, nope',
     );
+  });
+});
+
+describe('landingBoards', () => {
+  type S = 'available' | 'coming-soon' | 'retired';
+  const b = (name: string, status: S, sortOrder: number, featured = false) => ({
+    id: name.toLowerCase(),
+    data: { name, status, sortOrder, featured },
+  });
+  const boards = [
+    b('Snips', 'coming-soon', 30, true),
+    b('Amidala', 'coming-soon', 10, true),
+    b('Old', 'retired', 1, true),
+    b('Vocalizer', 'coming-soon', 80),
+    b('Bridge', 'available', 70),
+    b('Regulator', 'coming-soon', 100),
+    b('Sense', 'coming-soon', 50),
+  ];
+
+  it('spotlights featured boards in storefront order, skipping retired ones', () => {
+    expect(landingBoards(boards).featured.map((x) => x.id)).toEqual(['amidala', 'snips']);
+  });
+
+  it('fills "more" with the next non-featured boards, available first', () => {
+    expect(landingBoards(boards).more.map((x) => x.id)).toEqual(['bridge', 'sense', 'vocalizer']);
+    expect(landingBoards(boards, 1).more.map((x) => x.id)).toEqual(['bridge']);
+  });
+
+  it('does not reorder the input', () => {
+    const copy = [...boards];
+    landingBoards(boards);
+    expect(boards).toEqual(copy);
   });
 });
