@@ -1,7 +1,7 @@
 ---
 question: Why CAN bus instead of serial or I2C?
 order: 70
-draft: true
+draft: false
 ---
 
 A droid has motors, power electronics, and long cable runs, which is a noisy place for data. CAN bus was designed for exactly that: cars.
@@ -11,4 +11,4 @@ A droid has motors, power electronics, and long cable runs, which is a noisy pla
 - **It reaches further.** I2C was designed for chips on the same board and struggles over the lengths of wire inside a droid.
 - **Errors are caught in hardware.** Every CAN message is checked, and bad ones are re-sent automatically.
 
-<!-- TODO(Jess): add your own reasons and anything specific to the PunderWorks boards. -->
+Many of us have seen I2C bus crashes at events or messages corrupting over a shared serial bus. Serial is designed for one-to-one communication, not a bus. I2C is designed for very short runs. We abuse these protocols as droid builders, and we shouldn't. CAN bus is designed for this exact purpose.
