@@ -1,6 +1,6 @@
 ---
-# TODO(Jess): add docsRef (once the repo has the shared docs/ layout), orders,
-# and photos.
+# TODO(Jess): add docsRef (once the repo has the shared docs/ layout) and
+# orders.
 name: Snips Controllers
 tagline: "Dual wireless controllers with powerful options."
 repo: PunderWorks/SnipsControllers
@@ -52,14 +52,27 @@ addOns:
     links:
       bom: PCB/v2.x/xbee-carrier/production/bom/xbee_carrier-bom.csv
     images:
+      - src: ./images/xbee-carrier-front.jpg
+        alt: "The XBee Carrier with an XBee 3 module soldered on"
+      - src: ./images/xbee-carrier-back.jpg
+        alt: 'The back of a bare XBee Carrier v1.0, marked "This side faces V2"'
       - src: ./images/xbee-carrier-front.png
         alt: "Render of the front of the XBee Carrier v1.0, with the XBee module and its antenna connector"
         kind: render
       - src: ./images/xbee-carrier-back.png
         alt: 'Render of the back of the XBee Carrier v1.0, marked "This side faces V2 Snips"'
         kind: render
-# Renders from the board repo until there are photos. Put a photo first when you have one.
 images:
+  - src: ./images/snips-assembled.jpg
+    alt: "A pair of Snips controllers in grey printed shells, each with a thumbstick, a pad of numbered buttons, and a small screen, with wrist straps"
+  - src: ./images/snips-case.jpg
+    alt: "The R2-D2-themed carrying case, open and holding four spare 14500 cells, with a pair of Snips controllers in front of it"
+  - src: ./images/snips-battery.jpg
+    alt: "The underside of a Snips controller with its cover off, showing a 14500 Li-ion cell in the battery bay"
+  - src: ./images/snips-board-front.jpg
+    alt: "The front of a bare Snips v2.0 board, with the ESP32-S3 module, USB-C, the buttons, and empty pads for the thumbstick"
+  - src: ./images/snips-board-back.jpg
+    alt: "The back of a bare Snips board, with the battery connector, the pads for the XBee Carrier, and a QR code"
   - src: ./images/snips-front.png
     alt: "Render of the front of a Snips controller board: a long, narrow PCB with a thumbstick, buttons, a radio module, and USB-C"
     kind: render

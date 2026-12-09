@@ -1,5 +1,5 @@
 ---
-# TODO(Jess): add orders and photos. No docs pages: the BOM and the README's
+# TODO(Jess): add orders. No docs pages: the BOM and the README's
 # assembly steps are linked instead.
 name: Power Regulator
 tagline: "A plug-in Pololu regulator feeding four lever-terminal outputs."
@@ -29,8 +29,11 @@ links:
   assembly: PCB/regulator/README.md#assembly
   bom: PCB/regulator/production/bom/
   standoff: standoffs/
-# Renders from the board repo until there are photos. Put a photo first when you have one.
 images:
+  - src: ./images/power-regulator-top.jpg
+    alt: "The top of a bare Power Regulator v1.0 board, marked 9–32 V DC in and 6 A max total out, with the socket for the Pololu D42V55Fx regulator"
+  - src: ./images/power-regulator-bottom.jpg
+    alt: "The back of a bare Power Regulator v1.0 board, with the PunderWorks logo and a QR code"
   - src: ./images/power-regulator-angle.png
     alt: "Render of Power Regulator v1.0 at an angle, with an input terminal, a socket for a Pololu D42V55Fx regulator, and four output terminals"
     kind: render

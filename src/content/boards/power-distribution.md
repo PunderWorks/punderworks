@@ -1,5 +1,5 @@
 ---
-# TODO(Jess): add orders and photos. No docs pages: the BOM and the README's
+# TODO(Jess): add orders. No docs pages: the BOM and the README's
 # assembly steps are linked instead.
 name: Power Distribution
 tagline: "Easy power distribution with WAGOs."
@@ -23,8 +23,19 @@ links:
   assembly: PCB/distribution/README.md#assembly
   bom: PCB/distribution/production/bom/
   standoff: standoffs/
-# Renders from the board repo until there are photos. Put a photo first when you have one.
 images:
+  - src: ./images/power-distribution-assembled.jpg
+    alt: "Power Distribution v1.0 with all six orange WAGO lever terminals fitted"
+  - src: ./images/power-distribution-top.jpg
+    alt: "The top of a bare Power Distribution board, marked 17.5 A max total, 16 AWG, for 26–16 AWG wire stripped 8–9 mm"
+  - src: ./images/power-distribution-bottom.jpg
+    alt: "The back of a bare Power Distribution v1.0 board, with the PunderWorks logo, rated 17.5 A (IEC) and 10 A (UL)"
+  - src: ./images/power-distribution-inline-assembled.jpg
+    alt: "The inline Power Distribution board with five orange WAGO lever terminals in a row"
+  - src: ./images/power-distribution-inline-top.jpg
+    alt: "The top of a bare inline Power Distribution board, with five terminal footprints in a row"
+  - src: ./images/power-distribution-inline-bottom.jpg
+    alt: "The back of a bare inline Power Distribution v1.0 board, with the PunderWorks logo"
   - src: ./images/power-distribution-angle.png
     alt: "Render of Power Distribution v1.0 at an angle, with six pairs of orange lever terminals"
     kind: render
