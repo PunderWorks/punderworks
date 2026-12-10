@@ -1,6 +1,5 @@
 ---
-# TODO(Jess): add docsRef (once the repo has the shared docs/ layout), orders,
-# and photos.
+# TODO(Jess): add docsRef (once the repo has the shared docs/ layout) and orders.
 name: Droid Power Sense
 tagline: "Power sensing for droid builds."
 repo: PunderWorks/DroidPowerSense
@@ -35,8 +34,11 @@ specs:
     value: JST-XH, plain or lit switches
   - label: Size
     value: 76 × 58 mm, 4 M3 holes
-# Renders from the board repo until there are photos. Put a photo first when you have one.
 images:
+  - src: ./images/droid-power-sense-assembled.jpg
+    alt: "Assembled Droid Power Sense board, with XT60 battery and load connectors, the ESP32-C5-Zero module plugged in, and JST connectors for the remote switch, CAN in, CAN out, and UART"
+  - src: ./images/droid-power-sense-bare.jpg
+    alt: "Droid Power Sense board with only its surface-mount parts fitted, before the XT60 connectors, JST connectors, headers, and ESP32-C5 module go on"
   - src: ./images/droid-power-sense-front.png
     alt: "Render of the front of Droid Power Sense v1.1, with XT60 battery and load connectors, a USB-C microcontroller module, and CAN headers"
     kind: render
