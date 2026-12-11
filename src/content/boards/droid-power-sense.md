@@ -9,6 +9,7 @@ featured: false
 sortOrder: 50
 related: []
 links:
+  parts: docs/parts-to-buy.md
   bom: PCB/production/bom/DroidPowerSense-bom.csv
   standoff: standoff/
 specs:
