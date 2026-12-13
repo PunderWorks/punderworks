@@ -152,7 +152,7 @@ Rules:
 - **Build links** (`links`, `extras`, and add-on `links`) need a `repo`. Every board with a printable standoff links it. Check that a path exists in the repo before adding it; the build doesn't.
 - Provider names, labels, and logos live in one provider map (`src/lib/providers.ts`), not in components or copy, so adding a provider means changing data, not code.
 - Show the estimated cost as an estimate, with its `asOf` date. Fab-house prices change and depend on quantity and shipping.
-- Docs are pinned to `docsRef`, so a build is reproducible and docs always match the board revision being sold. Don't build from `main`.
+- Docs are pinned to `docsRef`, so a build is reproducible and docs always match the board revision being sold. Don't build from `main`. Pin to a tag, or to a commit on the repo's `main`: a PR's branch commit disappears from `main` when the PR lands by rebase. The docs sidebar shows a full commit hash shortened to 7 characters.
 
 ### FAQ (`src/content/faq/<slug>.md`)
 
@@ -178,6 +178,7 @@ docs/
 - **Boards without docs pages.** Simple passive boards (the power boards) don't get docs pages. Link their BOM and assembly instructions with `links` instead; no `docsRef`.
 - **Docs hosted elsewhere.** A board whose docs don't fit this layout sets `docsUrl` (https only) instead of `docsRef`, and its Documentation link goes there. Amidala does this: its firmware docs are a 24-page GitHub wiki. A board with `docsFrom` pointing at such a board links to the same URL. Only one of `docsUrl`, `docsRef`, and `docsFrom` may be set.
 - **Shared docs.** A board that shares another board's docs (Amidala Lite: same firmware as Amidala, fewer parts) sets `docsFrom: <slug>` instead of `docsRef`. Its Documentation link goes to that board's docs once they exist. An unknown slug fails the build.
+- **Custom layout.** A repo whose `docs/` doesn't follow the layout above sets `docsLayout: custom`: every `.md` in `docs/` becomes a page, and only `index.md` is required. Snips does this.
 - **`repo` alone** turns on GitHub links (source, issues) but pulls no docs. **Add `docsRef` only once the repo follows the layout above**, pinned to a tag or commit.
 - Docs frontmatter: `title` (required), `order` (sidebar position), optional `description`. `index.md` is always first, as the board's docs home (`/docs/<board>/`).
 - If a board with a `docsRef` is missing a required page (`index`, `pinout`, `wiring`, `troubleshooting`; `firmware` is optional), **the build fails** naming the board, repo, ref, and missing files.
@@ -263,6 +264,6 @@ CI (`.github/workflows/ci.yml`) runs `pnpm coverage` (posting a summary to the r
 
 - [ ] Fully vector dome-only and wordmark color exports (the full lockup, `PunderWorks.svg`, is done)
 - [x] FAQ wording (Jess approved all entries; the commission entry doesn't name a charity)
-- [ ] Docs tags: no board repo has the shared `docs/` layout yet, so no board has a `docsRef` (Amidala links to its wiki instead)
+- [ ] Docs for the remaining boards: Snips has a `docsRef` (custom layout, pinned to a commit), Amidala links to its wiki, and the rest have no docs yet
 - [ ] Discord invite link for the support page
 - [ ] Analytics (if any; privacy-friendly only)

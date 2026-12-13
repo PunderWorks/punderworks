@@ -3,7 +3,7 @@ import type { GetStaticPaths } from 'astro';
 import { getCollection, getEntry, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { githubUrl } from '../../../lib/boards';
-import { docUrl } from '../../../lib/docs/pages';
+import { displayRef, docUrl } from '../../../lib/docs/pages';
 import { compareDocs } from '../../../lib/docs/schema';
 
 export const getStaticPaths = (async () => {
@@ -55,7 +55,7 @@ const boardName = board.data.name;
           }
         </ul>
         <p class="source">
-          From <a href={githubUrl(repo, 'docs/', ref)}>{repo}</a> at <code>{ref}</code>
+          From <a href={githubUrl(repo, 'docs/', ref)}>{repo}</a> at <code title={ref}>{displayRef(ref)}</code>
         </p>
       </nav>
     </aside>
@@ -135,6 +135,7 @@ const boardName = board.data.name;
 
   .source {
     margin-top: var(--space-4);
+    overflow-wrap: anywhere;
     font-size: var(--text-sm);
     color: var(--color-muted);
   }
