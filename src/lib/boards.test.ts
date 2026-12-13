@@ -17,6 +17,7 @@ import {
   printableLinks,
   providerList,
   resolveRelated,
+  statusLabel,
   type Order,
 } from './boards';
 
@@ -203,6 +204,14 @@ describe('githubUrl', () => {
     expect(githubUrl(repo, 'docs/assembly.md')).toBe(
       'https://github.com/PunderWorks/CANBridge/blob/HEAD/docs/assembly.md',
     );
+  });
+});
+
+describe('statusLabel', () => {
+  it('names each status for the page', () => {
+    expect(statusLabel('available')).toBe('Available');
+    expect(statusLabel('coming-soon')).toBe('Coming soon');
+    expect(statusLabel('retired')).toBe('Retired');
   });
 });
 
