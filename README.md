@@ -43,7 +43,7 @@ The site is a Worker that serves only static assets. `wrangler.jsonc` holds its 
 4. Deploy. Cloudflare builds every push to `main` and runs `wrangler preview` for other branches, which needs the `previews` block in `wrangler.jsonc`.
 5. Under **Settings → Domains & Routes**, add `punderworks.com` (and `www.punderworks.com`, if wanted). The domain has to be managed in Cloudflare first.
 
-The site is live at https://punderworks.jessica-janiuk.workers.dev until the domain is set up.
+The site is live at https://punderworks.com. The Worker's own address, https://punderworks.jessica-janiuk.workers.dev, serves the same build; every page's canonical URL points to punderworks.com.
 
 Cloudflare reads the Node version from `.node-version`. If its build image installs a pnpm that doesn't match `packageManager` in `package.json`, change the build command to `corepack enable && pnpm install --frozen-lockfile && pnpm build`.
 
