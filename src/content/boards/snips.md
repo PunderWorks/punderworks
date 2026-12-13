@@ -4,6 +4,7 @@
 name: Snips Controllers
 tagline: "Dual wireless controllers with powerful options."
 repo: PunderWorks/SnipsControllers
+firmwareInstaller: https://punderworks.github.io/SnipsControllers/
 revision: v2
 logo:
   src: ./logos/snips.svg
