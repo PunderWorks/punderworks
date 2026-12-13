@@ -9,6 +9,7 @@ logo:
   src: ./logos/amidala.png
   monochrome: true   # black mark; inverted in dark mode
 docsUrl: https://github.com/PunderWorks/Amidala/wiki
+firmwareInstaller: https://punderworks.github.io/Amidala/firmware-installer/
 status: coming-soon
 featured: true
 sortOrder: 10

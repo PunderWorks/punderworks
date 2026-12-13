@@ -3,6 +3,7 @@
 name: Droid Power Sense
 tagline: "Power sensing for droid builds."
 repo: PunderWorks/DroidPowerSense
+firmwareInstaller: https://punderworks.github.io/DroidPowerSense/
 revision: v1
 status: coming-soon
 featured: false

@@ -5,6 +5,7 @@ tagline: "The lite version of Amidala."
 repo: PunderWorks/Amidala   # design files in PCB/v2.x-lite
 revision: v2
 docsFrom: amidala            # same firmware, fewer components
+firmwareInstaller: https://punderworks.github.io/Amidala/firmware-installer/
 status: coming-soon
 featured: false
 sortOrder: 20

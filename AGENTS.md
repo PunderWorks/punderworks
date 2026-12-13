@@ -108,14 +108,15 @@ repo: PunderWorks/CANBridge      # source of docs + design files (optional until
 docsRef: v1.2.0                  # git tag/commit to pull docs from and pin repo links to
 docsFrom: amidala                # instead of docsRef: share another board's docs
 docsUrl: https://github.com/PunderWorks/Amidala/wiki   # instead: link to docs hosted elsewhere
+firmwareInstaller: https://punderworks.github.io/SnipsControllers/   # optional web installer (https); replaces the Firmware link
 revision: v1.2                   # board revision shown on the page
 links:                           # paths inside the repo; rendered as GitHub links
   parts: README.md#what-to-buy   # parts the builder buys themselves; #anchor = README section
   assembly: ASSEMBLY.md
   bom: PCB/production/bom/       # trailing slash = folder
-  standoff: standoff/            # 3D-printable standoff
+  standoff: standoff/            # 3D-printable standoff; listed under "Printable accessories"
   firmware: src/
-extras:                          # printable cases, jigs, etc.; shown under "Extras"
+extras:                          # printable cases, jigs, etc.; shown under "Printable accessories"
   - label: Printable carrying case
     path: case/
     description: "One line on what it is."   # optional
@@ -147,6 +148,7 @@ Rules:
 - A daughter board that only makes sense with one main board is an `addOns` entry on that board, not a board of its own. It gets no grid card or page; its order buttons sit under the main board's.
 - Every image needs `alt` text; the schema rejects one without it. Boards with no image show a drawn placeholder chip.
 - **Images** live in `src/content/boards/images/` and are optimized at build time (`astro:assets`). Until a board has a photo, it uses the renders from its repo, marked `kind: render`: renders are shown whole and carry a "Render" tag, so buyers can tell them from the real board. Put a photo first in the list once there is one. A board page shows its images in a carousel with thumbnails (`Gallery.astro`); clicking the large image opens a full-size viewer with prev/next buttons, arrow keys, and swipe. Add-on images are thumbnails that open the same viewer. Without JavaScript, each image links to its full-size copy.
+- **Link order.** Every board page lists its links in the same order, set by `boardLinks` in `src/lib/boards.ts`: Documentation, Install firmware (or Firmware), Parts to buy, Assembly instructions, BOM, Source on GitHub, and File an issue (the repo's new-issue page). The standoff and `extras` follow under "Printable accessories" (`printableLinks`). Change the order there, never per page.
 - **Build links** (`links`, `extras`, and add-on `links`) need a `repo`. Every board with a printable standoff links it. Check that a path exists in the repo before adding it; the build doesn't.
 - Provider names, labels, and logos live in one provider map (`src/lib/providers.ts`), not in components or copy, so adding a provider means changing data, not code.
 - Show the estimated cost as an estimate, with its `asOf` date. Fab-house prices change and depend on quantity and shipping.

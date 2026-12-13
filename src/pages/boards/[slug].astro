@@ -10,10 +10,12 @@ import StatusBadge from '../../components/StatusBadge.astro';
 import TraceDivider from '../../components/TraceDivider.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import {
+  boardLinks,
   buildLinks,
   docsBoardFor,
   externalDocsUrl,
   githubUrl,
+  printableLinks,
   providerList,
   resolveRelated,
 } from '../../lib/boards';
@@ -38,6 +40,7 @@ const {
   addOns,
   repo,
   docsRef,
+  firmwareInstaller,
   links,
   extras,
   images,
@@ -55,7 +58,9 @@ const allOrders = [...orders, ...addOns.flatMap((a) => a.orders)];
 const sellers = providerList(allOrders);
 const hasAssembled = allOrders.some((o) => o.kind === 'assembled');
 
-const boardLinks = repo ? buildLinks(repo, links, docsRef) : [];
+const docsHref = hasDocs && docsBoard ? docUrl(docsBoard, '') : docsUrl;
+const mainLinks = repo ? boardLinks(repo, links, { ref: docsRef, docsHref, firmwareInstaller }) : [];
+const printables = repo ? printableLinks(repo, links, extras, docsRef) : [];
 ---
 
 <BaseLayout title={name} description={tagline}>
@@ -177,41 +182,28 @@ const boardLinks = repo ? buildLinks(repo, links, docsRef) : [];
           )
         }
         {
-          repo && (
-            <section aria-labelledby="build-heading">
-              <h2 id="build-heading">Build files</h2>
+          mainLinks.length > 0 && (
+            <section aria-labelledby="links-heading">
+              <h2 id="links-heading">Resources</h2>
               <ul class="links">
-                {boardLinks.map(({ label, href }) => (
+                {mainLinks.map(({ label, href }) => (
                   <li>
                     <a href={href}>{label}</a>
                   </li>
                 ))}
-                {hasDocs && docsBoard && (
-                  <li>
-                    <a href={docUrl(docsBoard, '')}>Documentation</a>
-                  </li>
-                )}
-                {docsUrl && (
-                  <li>
-                    <a href={docsUrl}>Documentation</a>
-                  </li>
-                )}
-                <li>
-                  <a href={githubUrl(repo, undefined, docsRef)}>Source on GitHub</a>
-                </li>
               </ul>
             </section>
           )
         }
         {
-          repo && extras.length > 0 && (
-            <section aria-labelledby="extras-heading">
-              <h2 id="extras-heading">Extras</h2>
+          printables.length > 0 && (
+            <section aria-labelledby="printables-heading">
+              <h2 id="printables-heading">Printable accessories</h2>
               <ul class="links extras">
-                {extras.map((extra) => (
+                {printables.map(({ label, href, description }) => (
                   <li>
-                    <a href={githubUrl(repo, extra.path, docsRef)}>{extra.label}</a>
-                    {extra.description && <p>{extra.description}</p>}
+                    <a href={href}>{label}</a>
+                    {description && <p>{description}</p>}
                   </li>
                 ))}
               </ul>

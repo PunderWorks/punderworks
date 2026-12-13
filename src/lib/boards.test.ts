@@ -1,6 +1,7 @@
 import { z } from 'astro/zod';
 import { describe, expect, it } from 'vitest';
 import {
+  boardLinks,
   boardSchema,
   buildLinks,
   compareBoards,
@@ -13,6 +14,7 @@ import {
   landingBoards,
   lowestCost,
   orderLabel,
+  printableLinks,
   providerList,
   resolveRelated,
   type Order,
@@ -397,10 +399,10 @@ describe('buildLinks', () => {
       standoff: 'standoffs/',
     });
     expect(links).toEqual([
+      { label: 'Firmware', href: `${gh}/tree/HEAD/src` },
       { label: 'Parts to buy', href: `${gh}/blob/HEAD/PCB/regulator/README.md#what-to-buy` },
       { label: 'Bill of materials (BOM)', href: `${gh}/tree/HEAD/PCB/regulator/production/bom` },
       { label: 'Printable standoff', href: `${gh}/tree/HEAD/standoffs` },
-      { label: 'Firmware', href: `${gh}/tree/HEAD/src` },
     ]);
   });
 
@@ -409,6 +411,73 @@ describe('buildLinks', () => {
       { label: 'Assembly instructions', href: `${gh}/blob/v1.0.0/ASSEMBLY.md` },
     ]);
     expect(buildLinks(repo, {})).toEqual([]);
+  });
+});
+
+describe('boardLinks', () => {
+  const repo = 'PunderWorks/SnipsControllers';
+  const gh = `https://github.com/${repo}`;
+  const all = {
+    standoff: 'standoff/',
+    bom: 'bom.csv',
+    assembly: 'ASSEMBLY.md',
+    parts: 'ASSEMBLY.md#parts-to-buy',
+    firmware: 'src/',
+  };
+
+  it('lists every link in the same order, leaving the standoff for the printables', () => {
+    expect(boardLinks(repo, all, { docsHref: '/docs/snips/' }).map((l) => l.label)).toEqual([
+      'Documentation',
+      'Firmware',
+      'Parts to buy',
+      'Assembly instructions',
+      'Bill of materials (BOM)',
+      'Source on GitHub',
+      'File an issue',
+    ]);
+  });
+
+  it('links the firmware installer in place of the firmware source', () => {
+    const installer = 'https://punderworks.github.io/SnipsControllers/';
+    const links = boardLinks(repo, all, { firmwareInstaller: installer });
+    expect(links[0]).toEqual({ label: 'Install firmware', href: installer });
+    expect(links.some((l) => l.label === 'Firmware')).toBe(false);
+  });
+
+  it('always links the source and issue tracker, pinning the source to the ref', () => {
+    expect(boardLinks(repo, {}, { ref: 'v2.0.0' })).toEqual([
+      { label: 'Source on GitHub', href: `${gh}/tree/v2.0.0` },
+      { label: 'File an issue', href: `${gh}/issues/new` },
+    ]);
+  });
+});
+
+describe('printableLinks', () => {
+  const repo = 'PunderWorks/SnipsControllers';
+  const gh = `https://github.com/${repo}`;
+
+  it('lists the standoff first, then the extras with their descriptions', () => {
+    const extras = [
+      { label: 'Printable carrying case', path: 'case/', description: 'Carries both controllers.' },
+      { label: 'Solder jigs', path: 'jigs/' },
+    ];
+    expect(printableLinks(repo, { standoff: 'standoff/', bom: 'bom.csv' }, extras, 'v1')).toEqual([
+      { label: 'Printable standoff', href: `${gh}/tree/v1/standoff` },
+      { label: 'Printable carrying case', href: `${gh}/tree/v1/case`, description: 'Carries both controllers.' },
+      { label: 'Solder jigs', href: `${gh}/tree/v1/jigs` },
+    ]);
+  });
+
+  it('is empty with no standoff or extras', () => {
+    expect(printableLinks(repo, { bom: 'bom.csv' }, [])).toEqual([]);
+  });
+});
+
+describe('boardSchema firmwareInstaller', () => {
+  it('accepts an https URL only', () => {
+    const url = 'https://punderworks.github.io/SnipsControllers/';
+    expect(schema.parse({ ...base, firmwareInstaller: url }).firmwareInstaller).toBe(url);
+    expect(schema.safeParse({ ...base, firmwareInstaller: 'http://example.com/' }).success).toBe(false);
   });
 });
 

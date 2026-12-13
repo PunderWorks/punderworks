@@ -63,6 +63,8 @@ export const extraSchema = z.object({
   description: z.string().min(1).optional(),
 });
 
+export type Extra = z.infer<typeof extraSchema>;
+
 /**
  * A separate board sold alongside a main board (e.g. a daughter board split
  * out for assembly reasons). It lives on the main board's page, not its own.
@@ -105,10 +107,12 @@ export function boardSchema<I extends z.ZodType>(image: () => I) {
       docsFrom: z.string().min(1).optional(),
       /** Docs hosted elsewhere, such as a GitHub wiki, linked instead of pulled in. */
       docsUrl: z.url({ protocol: /^https$/ }).optional(),
+      /** A web page that installs the board's firmware; replaces the Firmware source link. */
+      firmwareInstaller: z.url({ protocol: /^https$/ }).optional(),
       /** Board revision shown on the page. */
       revision: z.string().min(1).optional(),
       links: linksSchema,
-      /** Printable cases, jigs, and other extras in the repo. */
+      /** Printable cases, jigs, and other accessories in the repo. */
       extras: z.array(extraSchema).default([]),
       /**
        * The board's own logo, shown above its name. `monochrome` marks a
@@ -208,23 +212,65 @@ export function githubUrl(repo: string, path?: string, ref?: string): string {
 }
 
 const LINK_LABELS: [keyof BoardLinks, string][] = [
+  ['firmware', 'Firmware'],
   ['parts', 'Parts to buy'],
   ['assembly', 'Assembly instructions'],
   ['bom', 'Bill of materials (BOM)'],
   ['standoff', 'Printable standoff'],
-  ['firmware', 'Firmware'],
 ];
 
-/** A board's build links as GitHub URLs, in page order, skipping any it doesn't have. */
-export function buildLinks(
-  repo: string,
-  links: BoardLinks,
-  ref?: string,
-): { label: string; href: string }[] {
+export interface PageLink {
+  label: string;
+  href: string;
+  description?: string;
+}
+
+/** Repo links as GitHub URLs, in page order, skipping any not given. Used as is for add-ons. */
+export function buildLinks(repo: string, links: BoardLinks, ref?: string): PageLink[] {
   return LINK_LABELS.flatMap(([key, label]) => {
     const path = links[key];
     return path ? [{ label, href: githubUrl(repo, path, ref) }] : [];
   });
+}
+
+/**
+ * A board page's main links, in the same order on every board: documentation,
+ * firmware (the installer when there is one), parts, assembly, BOM, source,
+ * and the issue tracker. The standoff is listed with the printables instead.
+ */
+export function boardLinks(
+  repo: string,
+  links: BoardLinks,
+  options: { ref?: string | undefined; docsHref?: string | undefined; firmwareInstaller?: string | undefined } = {},
+): PageLink[] {
+  const { ref, docsHref, firmwareInstaller } = options;
+  const { standoff: _standoff, firmware, ...files } = links;
+  return [
+    ...(docsHref ? [{ label: 'Documentation', href: docsHref }] : []),
+    ...(firmwareInstaller
+      ? [{ label: 'Install firmware', href: firmwareInstaller }]
+      : buildLinks(repo, firmware ? { firmware } : {}, ref)),
+    ...buildLinks(repo, files, ref),
+    { label: 'Source on GitHub', href: githubUrl(repo, undefined, ref) },
+    { label: 'File an issue', href: `https://github.com/${repo}/issues/new` },
+  ];
+}
+
+/** A board's 3D-printable parts: its standoff first, then its extras (cases, jigs, ...). */
+export function printableLinks(
+  repo: string,
+  links: BoardLinks,
+  extras: readonly Extra[],
+  ref?: string,
+): PageLink[] {
+  return [
+    ...(links.standoff ? [{ label: 'Printable standoff', href: githubUrl(repo, links.standoff, ref) }] : []),
+    ...extras.map(({ label, path, description }) => ({
+      label,
+      href: githubUrl(repo, path, ref),
+      ...(description ? { description } : {}),
+    })),
+  ];
 }
 
 const STATUS_RANK: Record<BoardStatus, number> = { available: 0, 'coming-soon': 1, retired: 2 };
