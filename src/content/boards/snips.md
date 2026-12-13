@@ -1,9 +1,10 @@
 ---
-# TODO(Jess): add docsRef (once the repo has the shared docs/ layout) and
-# orders.
+# TODO(Jess): add orders when the listing is up.
 name: Snips Controllers
 tagline: "Dual wireless controllers with powerful options."
 repo: PunderWorks/SnipsControllers
+docsRef: 66a2efd44bf842ee89b7d6e17cea52fec8bc2399
+docsLayout: custom
 firmwareInstaller: https://punderworks.github.io/SnipsControllers/
 revision: v2
 logo:
@@ -82,7 +83,7 @@ images:
     kind: render
 ---
 
-Snips are tiny wireless controllers that keep the magic in the droid experience. They're small enough to hide in your hands, so you can drive your droid through a crowd and no one realizes it's you. Pair Snips with [Amidala](/boards/amidala/) for native support.
+Snips are tiny wireless controllers that keep the magic in the droid experience. They're small enough to hide in your hands, so you can drive your droid through a crowd and no one realizes it's you. **Designed to work natively with [Amidala](/boards/amidala/), Snips also uses an open wireless protocol so it can be integrated with any custom droid firmware or control system.**
 
 Each controller's board is 70 × 30 mm. The printed shell around it is 80.7 × 35 × 33.7 mm, or 30.3 mm tall with a pouch cell.
 
@@ -94,17 +95,27 @@ Each controller's board is 70 × 30 mm. The printed shell around it is 80.7 × 3
 
 **No stick drift.** Snips takes TMR or hall-effect thumbstick modules, which don't wear out the way potentiometer sticks do.
 
-**Motion controls.** An onboard accelerometer and gyroscope.
+**Motion controls.** An onboard 6-axis accelerometer and gyroscope report pitch, roll, and angular rates.
 
-### Wireless
+### Wireless & open protocol
 
-**XBee, ESP-NOW, or Bluetooth.** With the XBee Carrier fitted, Snips joins your droid's XBee network over an encrypted connection. Without it, connect over ESP-NOW or Bluetooth.
+**XBee, ESP-NOW, or Bluetooth.** With the XBee Carrier fitted, Snips joins your droid's XBee network over an encrypted connection. Without it, connect over ESP-NOW or Bluetooth LE right out of the box.
 
-**Quick switching between droids.** Control more than one droid, and switch between them right from the controller.
+**Quick switching between droids.** Save up to 8 droids with independent radio settings and switch between them right from the controller.
 
-### Screen
+**Use it with any control system.** Snips streams a compact 17-byte uplink (buttons, trigger, squared stick, battery, and IMU) and accepts a 23-byte status downlink — see the [Wireless Protocol](/docs/snips/wireless-protocol/) to integrate your own receiver.
 
-**Live info on an OLED screen.** A monochrome screen above the stick shows the battery level, the droid's signal strength, and other live info.
+### Safety built in
+
+**Menu control lockout.** While the on-device menu is open, Snips keeps the wireless link alive but neutralizes all button, stick, trigger, and IMU commands. After closing the menu, controls stay locked until every button is released and the stick and trigger return to rest.
+
+**Low-battery protection & clean shutdowns.** A blinking warning starts at 10%, and a 30-second safe-shutdown countdown begins at 5%. Powering off sends a shutdown flag so your droid reacts immediately, while a hardware watchdog guards against firmware hangs.
+
+### Screen, menu & diagnostics
+
+**Customizable OLED & on-device setup.** Pick from four status layouts (*Status bars*, *Throttle first*, *Side gauges*, and *Snips logo*), adjust OLED and Status LED brightness, run stick/trigger calibration and live hardware self-tests, and read battery runtime estimates right on the controller.
+
+**Cable-free diagnostics.** View session uptime, link drops, longest outage, live XBee association (`AI`) status, previous shutdown causes, and lifetime totals on the screen with no laptop required. See the [full Snips documentation](/docs/snips/).
 
 ### Power
 

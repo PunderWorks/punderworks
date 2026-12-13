@@ -95,6 +95,30 @@ describe('githubDocsLoader', () => {
     expect(logger.warn).not.toHaveBeenCalled();
   });
 
+  it('supports custom docsLayout boards with arbitrary markdown pages', async () => {
+    await board('snips', 'name: Snips\nrepo: PunderWorks/Snips\ndocsRef: v1.0.0\ndocsLayout: custom');
+    const customPages: Record<string, string> = {
+      'index.md': '---\ntitle: Overview\n---\nSee [User Guide](user-guide.md).\n',
+      'user-guide.md': '---\ntitle: User Guide\norder: 20\n---\nHello.\n',
+    };
+    const customFetch: Fetch = async (url) => {
+      if (url.startsWith('https://api.github.com/')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => Object.keys(customPages).map((name) => ({ name, type: 'file' })),
+          text: async () => '',
+        };
+      }
+      const name = url.split('/').at(-1)!;
+      return { ok: true, status: 200, json: async () => ({}), text: async () => customPages[name]! };
+    };
+    const { entries, context } = fakeContext();
+    await githubDocsLoader({ boardsDir: dir, fetch: customFetch }).load(context as never);
+    expect([...entries.keys()].sort()).toEqual(['snips/index', 'snips/user-guide']);
+    expect(entries.get('snips/index')!.rendered.html).toContain('[User Guide](/docs/snips/user-guide/)');
+  });
+
   it('warns when GITHUB_TOKEN is missing and there are docs to fetch', async () => {
     await board('snips', 'repo: PunderWorks/Snips\ndocsRef: v1.0.0');
     const saved = process.env.GITHUB_TOKEN;

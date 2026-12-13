@@ -4,10 +4,13 @@
  * another collection having loaded first.
  */
 
+export type DocsLayout = 'standard' | 'custom';
+
 export interface DocsSource {
   board: string;
   repo: string;
   ref: string;
+  layout?: DocsLayout;
 }
 
 function frontmatter(text: string): string {
@@ -37,5 +40,9 @@ export function readDocsSource(board: string, text: string): DocsSource | null {
   const ref = readScalar(text, 'docsRef');
   if (!ref) return null;
   if (!repo) throw new Error(`Board "${board}" has docsRef "${ref}" but no repo.`);
-  return { board, repo, ref };
+  const rawLayout = readScalar(text, 'docsLayout');
+  if (rawLayout !== undefined && rawLayout !== 'standard' && rawLayout !== 'custom') {
+    throw new Error(`Board "${board}" has invalid docsLayout "${rawLayout}" (expected "standard" or "custom").`);
+  }
+  return rawLayout === 'custom' ? { board, repo, ref, layout: 'custom' } : { board, repo, ref };
 }

@@ -7,6 +7,9 @@ export type BoardStatus = (typeof BOARD_STATUSES)[number];
 export const ORDER_KINDS = ['assembled', 'bare-pcb'] as const;
 export type OrderKind = (typeof ORDER_KINDS)[number];
 
+export const DOCS_LAYOUTS = ['standard', 'custom'] as const;
+export type DocsLayout = (typeof DOCS_LAYOUTS)[number];
+
 const REPO_PATTERN = /^[\w.-]+\/[\w.-]+$/;
 
 export const costSchema = z.object({
@@ -103,6 +106,8 @@ export function boardSchema<I extends z.ZodType>(image: () => I) {
       repo: z.string().regex(REPO_PATTERN, 'Expected a GitHub "owner/name"').optional(),
       /** Git tag or commit the docs and repo links are pinned to. */
       docsRef: z.string().min(1).optional(),
+      /** Docs layout in `docs/`: 'standard' (PCB layout) or 'custom' (all *.md). */
+      docsLayout: z.enum(DOCS_LAYOUTS).default('standard'),
       /** Slug of another board whose docs this one shares (e.g. a lite variant). */
       docsFrom: z.string().min(1).optional(),
       /** Docs hosted elsewhere, such as a GitHub wiki, linked instead of pulled in. */

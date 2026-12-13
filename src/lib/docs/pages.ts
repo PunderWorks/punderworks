@@ -1,3 +1,5 @@
+import type { DocsLayout } from './sources';
+
 /** The shared docs layout every board repo follows (see AGENTS.md). */
 
 export const REQUIRED_DOC_PAGES = ['index.md', 'pinout.md', 'wiring.md', 'troubleshooting.md'] as const;
@@ -5,9 +7,16 @@ export const REQUIRED_DOC_PAGES = ['index.md', 'pinout.md', 'wiring.md', 'troubl
 export const OPTIONAL_DOC_PAGES = ['firmware.md'] as const;
 
 /** Throws, naming the board and every missing file, if a required page is absent. */
-export function checkDocPages(board: string, repo: string, ref: string, files: readonly string[]): void {
+export function checkDocPages(
+  board: string,
+  repo: string,
+  ref: string,
+  files: readonly string[],
+  layout: DocsLayout = 'standard',
+): void {
   const present = new Set(files);
-  const missing = REQUIRED_DOC_PAGES.filter((p) => !present.has(p));
+  const required = layout === 'custom' ? (['index.md'] as const) : REQUIRED_DOC_PAGES;
+  const missing = required.filter((p) => !present.has(p));
   if (missing.length > 0) {
     throw new Error(
       `Docs for board "${board}" (${repo}@${ref}) are missing required pages: ${missing

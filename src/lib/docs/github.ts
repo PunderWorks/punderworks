@@ -38,11 +38,12 @@ export async function fetchBoardDocs(
   if (list.status === 404) throw new Error(`No docs/ folder found for ${where}`);
   if (!list.ok) throw new Error(`GitHub returned ${list.status} listing docs for ${where}`);
 
+  const layout = source.layout ?? 'standard';
   const entries = (await list.json()) as Array<{ name: string; type: string }>;
   const names = entries.filter((e) => e.type === 'file').map((e) => e.name);
-  checkDocPages(board, repo, ref, names);
+  checkDocPages(board, repo, ref, names, layout);
 
-  const pages = names.filter((n) => KNOWN.has(n));
+  const pages = layout === 'custom' ? names.filter((n) => n.endsWith('.md')) : names.filter((n) => KNOWN.has(n));
   return Promise.all(
     pages.map(async (name) => {
       const url = `https://raw.githubusercontent.com/${repo}/${encodeURIComponent(ref)}/docs/${name}`;
