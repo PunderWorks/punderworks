@@ -15,9 +15,9 @@ Search the repo for `TODO(Jess)` to find the placeholder text that's left.
 - [x] Move punderworks.com's DNS to Cloudflare
 - [x] Attach punderworks.com to the Worker under **Settings → Domains & Routes**
 - [x] Check the live site on the domain: pages, and a missing page showing the 404 page
-- [ ] Add `www.punderworks.com` as a custom domain too, and a Redirect Rule sending it to `https://punderworks.com` (301, keep the path). It doesn't resolve yet.
-- [ ] Turn on **SSL/TLS → Edge Certificates → Always Use HTTPS**: `http://punderworks.com/` is served without redirecting
-- [ ] Turn DNSSEC back on in Cloudflare (**DNS → Settings**) and add its DS record at the registrar, if it was on before the move
+- [x] Add `www.punderworks.com` as a custom domain too, and a Redirect Rule sending it to `https://punderworks.com` (301, keep the path)
+- [x] Turn on **SSL/TLS → Edge Certificates → Always Use HTTPS**
+- [x] Turn DNSSEC back on in Cloudflare (**DNS → Settings**) and add its DS record at the registrar
 - [ ] Check the order links on the domain once boards have them (section 7)
 
 ## 3. Logo files
