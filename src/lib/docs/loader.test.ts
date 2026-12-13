@@ -131,4 +131,45 @@ describe('githubDocsLoader', () => {
       if (saved !== undefined) process.env.GITHUB_TOKEN = saved;
     }
   });
+
+  it('stays quiet about the token when GITHUB_TOKEN is set', async () => {
+    await board('snips', 'repo: PunderWorks/Snips\ndocsRef: v1.0.0');
+    vi.stubEnv('GITHUB_TOKEN', 'test-token');
+    try {
+      const { logger, context } = fakeContext();
+      await run(context);
+      expect(logger.warn).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it('uses the global fetch when none is passed in', async () => {
+    await board('snips', 'repo: PunderWorks/Snips\ndocsRef: v1.0.0');
+    vi.stubGlobal('fetch', fakeFetch);
+    try {
+      const { entries, context } = fakeContext();
+      await githubDocsLoader({ boardsDir: dir }).load(context as never);
+      expect(entries.size).toBe(4);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('handles a page with no frontmatter and a render with no metadata', async () => {
+    await board('snips', 'repo: PunderWorks/Snips\ndocsRef: v1.0.0');
+    const plain: Fetch = async (url) => {
+      const res = await fakeFetch(url);
+      return url.endsWith('/wiring.md') ? { ...res, text: async () => 'See [pinout](pinout.md).\n' } : res;
+    };
+    const { entries, context } = fakeContext();
+    const render = context.renderMarkdown;
+    context.renderMarkdown = async (text: string) =>
+      text.startsWith('---') ? render(text) : ({ html: text } as Awaited<ReturnType<typeof render>>);
+    await githubDocsLoader({ boardsDir: dir, fetch: plain }).load(context as never);
+
+    const wiring = entries.get('snips/wiring')!;
+    expect(wiring.rendered.html).toBe('See [pinout](/docs/snips/pinout/).\n');
+    expect(wiring.data).toEqual({ board: 'snips', page: 'wiring', repo: 'PunderWorks/Snips', ref: 'v1.0.0' });
+  });
 });

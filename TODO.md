@@ -46,7 +46,7 @@ Standoffs shaped to the inside of the dome, as another option beside each board'
 ## 6. Decisions
 
 - [ ] Analytics: none, or a privacy-friendly option
-- [ ] A coverage threshold for CI
+- [x] A coverage threshold for CI
 
 ## 7. Make boards buyable
 

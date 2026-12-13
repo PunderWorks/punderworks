@@ -257,7 +257,7 @@ Node 24 (see `.node-version`). pnpm's version is pinned in `package.json` (`pack
 
 **Content cache gotcha:** Astro caches parsed content and only invalidates it when `src/content.config.ts` changes, not when the schema it imports (`src/lib/boards.ts`) does. After changing a schema, restart the dev server with `pnpm dev --force`. `pnpm build` always uses `--force`.
 
-CI (`.github/workflows/ci.yml`) runs `pnpm coverage` (posting a summary to the run), `pnpm build` with the workflow's `GITHUB_TOKEN`, and `pnpm check:links` on every PR and push to `main`. Coverage covers `src/lib/` and `scripts/`; `.astro` files are checked by the build. There's no coverage threshold yet: setting one is Jess's call. Linting and formatting aren't set up yet.
+CI (`.github/workflows/ci.yml`) runs `pnpm coverage` (posting a summary to the run), `pnpm build` with the workflow's `GITHUB_TOKEN`, and `pnpm check:links` on every PR and push to `main`. Coverage covers `src/lib/` and `scripts/`; `.astro` files are checked by the build. `pnpm coverage` fails if any single file drops below 95% of statements, lines, or functions, or 85% of branches (`thresholds` in `vitest.config.ts`). Don't lower them or add exclusions to get a PR through; add tests instead. Linting and formatting aren't set up yet.
 
 ## Open decisions
 
