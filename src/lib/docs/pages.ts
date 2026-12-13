@@ -36,3 +36,8 @@ export function pageSlug(file: string): string {
 export function docUrl(board: string, slug: string): string {
   return slug ? `/docs/${board}/${slug}/` : `/docs/${board}/`;
 }
+
+/** How a docs ref is shown: a full commit hash shortened to 7 characters, a tag as is. */
+export function displayRef(ref: string): string {
+  return /^[0-9a-f]{40}$/i.test(ref) ? ref.slice(0, 7) : ref;
+}
