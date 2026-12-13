@@ -265,5 +265,4 @@ CI (`.github/workflows/ci.yml`) runs `pnpm coverage` (posting a summary to the r
 - [x] FAQ wording (Jess approved all entries; the commission entry doesn't name a charity)
 - [ ] Docs tags: no board repo has the shared `docs/` layout yet, so no board has a `docsRef` (Amidala links to its wiki instead)
 - [ ] Discord invite link for the support page
-- [ ] Whether to add punder.works later as a redirect
 - [ ] Analytics (if any; privacy-friendly only)

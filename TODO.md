@@ -29,7 +29,7 @@ Amidala and Amidala Lite link to the Amidala wiki. The other boards with firmwar
 - [ ] For each of Snips, Droid Power Sense, Wireless CAN, Droid CAN Bridge, Vocalizer, and SwitchBoard, either:
   - add a `docs/` folder in its repo with `index`, `pinout`, `wiring`, `troubleshooting`, and optionally `firmware`, tag a release, and set `docsRef`, or
   - set `docsUrl` if its docs already live somewhere else, like a wiki
-- [ ] Update the old links in the Amidala wiki that point to `thePunderWoman/Amidala` and `thepunderwoman.github.io`
+- [x] Update the old links in the Amidala wiki that point to `thePunderWoman/Amidala` and `thepunderwoman.github.io`
 
 ## 5. Dome standoffs
 
@@ -41,7 +41,6 @@ Standoffs shaped to the inside of the dome, as another option beside each board'
 
 ## 6. Decisions
 
-- [ ] Whether to redirect punder.works to the site
 - [ ] Analytics: none, or a privacy-friendly option
 - [ ] A coverage threshold for CI
 
