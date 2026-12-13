@@ -8,7 +8,7 @@ import { githubDocsLoader } from './loader';
 const PAGES: Record<string, string> = {
   'index.md': '---\ntitle: Overview\nlink: pinout.md\n---\nSee [pinout](pinout.md).\n',
   'pinout.md': '---\ntitle: Pinout\norder: 1\n---\n![Top](images/top.jpg)\n',
-  'wiring.md': '---\ntitle: Wiring\n---\nWiring.\n',
+  'wiring.md': '---\ntitle: Wiring\n---\n# Wiring the board\n\nWiring.\n',
   'troubleshooting.md': '---\ntitle: Troubleshooting\n---\nHelp.\n',
 };
 
@@ -82,6 +82,11 @@ describe('githubDocsLoader', () => {
     // Frontmatter is left alone; the body link is rewritten.
     expect(index.data.link).toBe('pinout.md');
     expect(index.rendered.html).toContain('[pinout](/docs/snips/pinout/)');
+    // A leading # Heading becomes the page heading, not a second one in the body.
+    const wiring = entries.get('snips/wiring')!;
+    expect(wiring.data).toMatchObject({ title: 'Wiring', heading: 'Wiring the board' });
+    expect(wiring.rendered.html).toBe('Wiring.\n');
+    expect(index.data.heading).toBeUndefined();
     expect(entries.get('snips/pinout')!.rendered.html).toContain(
       'https://raw.githubusercontent.com/PunderWorks/Snips/v1.0.0/docs/images/top.jpg',
     );

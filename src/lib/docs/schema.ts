@@ -8,6 +8,8 @@ export const docSchema = z.object({
   repo: z.string(),
   ref: z.string(),
   title: z.string().min(1),
+  /** The doc's own leading `# Heading`, shown as the page heading; title is used without one. */
+  heading: z.string().min(1).optional(),
   /** Sidebar position; lower comes first. */
   order: z.number().int().default(100),
   description: z.string().optional(),
