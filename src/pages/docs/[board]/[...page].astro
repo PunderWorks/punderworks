@@ -23,7 +23,7 @@ interface Props {
 }
 
 const { doc, siblings } = Astro.props;
-const { board: boardId, page, title, description, repo, ref } = doc.data;
+const { board: boardId, page, title, heading, description, repo, ref } = doc.data;
 const board = await getEntry('boards', boardId);
 if (!board) throw new Error(`Docs reference unknown board "${boardId}"`);
 const { Content } = await render(doc);
@@ -61,7 +61,7 @@ const boardName = board.data.name;
     </aside>
 
     <article class="doc">
-      <h1>{title}</h1>
+      <h1>{heading ?? title}</h1>
       <div class="doc-body">
         <Content />
       </div>

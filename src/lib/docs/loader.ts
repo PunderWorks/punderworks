@@ -2,16 +2,22 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Loader } from 'astro/loaders';
 import { fetchBoardDocs, type Fetch } from './github';
+import { splitLeadingHeading } from './heading';
 import { rewriteDocLinks } from './links';
 import { pageSlug } from './pages';
 import { readDocsSource, type DocsSource } from './sources';
 
 const FRONTMATTER = /^---\r?\n[\s\S]*?\r?\n---\r?\n?/;
 
-/** Rewrite links in the body only, leaving frontmatter as written. */
-function rewriteBody(text: string, source: DocsSource): string {
+/**
+ * Rewrite links in the body only, leaving frontmatter as written, and take
+ * off a leading `# Heading`, which the page shows itself.
+ */
+function prepareDoc(text: string, source: DocsSource): { markdown: string; heading?: string } {
   const fm = FRONTMATTER.exec(text)?.[0] ?? '';
-  return fm + rewriteDocLinks(text.slice(fm.length), source);
+  const { heading, body } = splitLeadingHeading(text.slice(fm.length));
+  const markdown = fm + rewriteDocLinks(body, source);
+  return heading ? { markdown, heading } : { markdown };
 }
 
 async function readSources(boardsDir: string): Promise<DocsSource[]> {
@@ -49,11 +55,12 @@ export function githubDocsLoader(options: {
         for (const file of files) {
           const page = pageSlug(file.name);
           const id = `${source.board}/${page || 'index'}`;
-          const rendered = await renderMarkdown(rewriteBody(file.text, source));
+          const { markdown, heading } = prepareDoc(file.text, source);
+          const rendered = await renderMarkdown(markdown);
           const fm = rendered.metadata?.frontmatter ?? {};
           const data = await parseData({
             id,
-            data: { ...fm, board: source.board, page, repo: source.repo, ref: source.ref },
+            data: { ...fm, ...(heading ? { heading } : {}), board: source.board, page, repo: source.repo, ref: source.ref },
           });
           store.set({ id, data, rendered });
         }
