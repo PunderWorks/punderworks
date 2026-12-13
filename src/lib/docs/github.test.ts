@@ -60,4 +60,11 @@ describe('fetchBoardDocs', () => {
       'GitHub returned 500 for docs/wiring.md of board "snips"',
     );
   });
+
+  it('downloads all markdown pages when layout is custom', async () => {
+    const customPages = ['index.md', 'getting-started.md', 'user-guide.md', 'notes.txt'];
+    const { fetch } = fakeFetch(customPages);
+    const files = await fetchBoardDocs({ ...source, layout: 'custom' }, { fetch });
+    expect(files.map((f) => f.name).sort()).toEqual(['getting-started.md', 'index.md', 'user-guide.md']);
+  });
 });

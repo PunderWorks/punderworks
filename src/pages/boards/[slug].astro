@@ -6,6 +6,7 @@ import Gallery from '../../components/Gallery.astro';
 import BoardCard from '../../components/BoardCard.astro';
 import BoardLogo from '../../components/BoardLogo.astro';
 import OrderOptions from '../../components/OrderOptions.astro';
+import SnipsSimulator from '../../components/SnipsSimulator.astro';
 import StatusBadge from '../../components/StatusBadge.astro';
 import TraceDivider from '../../components/TraceDivider.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -214,6 +215,18 @@ const printables = repo ? printableLinks(repo, links, extras, docsRef) : [];
     </div>
 
     {
+      board.id === 'snips' && (
+        <section class="simulator" aria-labelledby="sim-heading">
+          <h2 id="sim-heading">Try the OLED screen</h2>
+          <p class="sim-intro">
+            Play the power-on and shutdown animations, switch status layouts, trigger safety alerts, and explore the on-device menu — rendered straight from the real firmware screens.
+          </p>
+          <SnipsSimulator />
+        </section>
+      )
+    }
+
+    {
       related.length > 0 && (
         <section class="related" aria-labelledby="related-heading">
           <h2 id="related-heading">Related boards</h2>
@@ -396,6 +409,16 @@ const printables = repo ? printableLinks(repo, links, extras, docsRef) : [];
 
   .related {
     margin-top: var(--space-12);
+  }
+
+  .simulator {
+    margin-top: var(--space-12);
+  }
+
+  .sim-intro {
+    max-width: 68ch;
+    color: var(--color-muted);
+    margin-bottom: var(--space-4);
   }
 
   .grid {

@@ -1,0 +1,556 @@
+---
+import { LIVE_STATUS_OPTIONS, STATUS_LAYOUT_OPTIONS } from '../lib/snips-simulator';
+---
+
+<div class="snips-sim" data-snips-sim tabindex="0" aria-label="Interactive Snips OLED screen simulator">
+  <div class="sim-stage">
+    <div class="oled-bezel">
+      <div class="oled-screen-wrap">
+        <canvas
+          class="oled-canvas"
+          width="128"
+          height="64"
+          aria-label="Simulated 128 by 64 Snips OLED display"
+        ></canvas>
+      </div>
+      <div class="hardware-bar">
+        <div class="led-indicator" data-led-wrap>
+          <span class="led-dot" data-led-dot aria-hidden="true"></span>
+          <span class="led-text" data-led-text>Steady green — battery ≥50%, droid connected</span>
+        </div>
+        <span class="safety-pill" data-safety-pill>Controls active</span>
+      </div>
+    </div>
+    <p class="screen-caption" data-screen-caption aria-live="polite">
+      Rendered directly from the Snips firmware framebuffer.
+    </p>
+  </div>
+
+  <div class="sim-controls">
+    <fieldset class="control-group">
+      <legend>Power &amp; menu</legend>
+      <div class="btn-row">
+        <button type="button" class="sim-btn sim-btn-primary" data-action="power-on">
+          Power on
+        </button>
+        <button type="button" class="sim-btn" data-action="power-off">
+          Power off
+        </button>
+        <button type="button" class="sim-btn" data-action="toggle-menu" aria-pressed="false">
+          Menu (2× Power)
+        </button>
+      </div>
+    </fieldset>
+
+    <fieldset class="control-group" data-menu-nav-group>
+      <legend>Menu navigation</legend>
+      <div class="btn-row">
+        <button type="button" class="sim-btn" data-action="menu-up" disabled>↑ Up</button>
+        <button type="button" class="sim-btn" data-action="menu-down" disabled>↓ Down</button>
+        <button type="button" class="sim-btn" data-action="menu-select" disabled>Select (Click)</button>
+        <button type="button" class="sim-btn" data-action="menu-back" disabled>Back (Bumper)</button>
+      </div>
+      <p class="group-hint" data-menu-hint>
+        Open the menu to scroll options — notice how droid controls lock automatically.
+      </p>
+    </fieldset>
+
+    <fieldset class="control-group" data-layout-group>
+      <legend>Status layout</legend>
+      <div class="pill-grid">
+        {
+          STATUS_LAYOUT_OPTIONS.map((opt, idx) => (
+            <button
+              type="button"
+              class="sim-pill"
+              data-layout={opt.key}
+              aria-pressed={idx === 0 ? 'true' : 'false'}
+            >
+              {opt.label}
+            </button>
+          ))
+        }
+      </div>
+    </fieldset>
+
+    <fieldset class="control-group" data-state-group>
+      <legend>Live state &amp; safety alerts</legend>
+      <div class="pill-grid">
+        {
+          LIVE_STATUS_OPTIONS.map((opt, idx) => (
+            <button
+              type="button"
+              class="sim-pill"
+              data-live-state={opt.key}
+              aria-pressed={idx === 0 ? 'true' : 'false'}
+            >
+              {opt.label}
+            </button>
+          ))
+        }
+      </div>
+    </fieldset>
+  </div>
+</div>
+
+<script>
+  import framesJson from '../data/snips-oled-frames.json';
+  import {
+    advanceAnimation,
+    controlsLocked,
+    createInitialState,
+    decodeFrameBits,
+    menuBack,
+    menuDown,
+    menuSelect,
+    menuUp,
+    powerOff,
+    powerOn,
+    resolveFrame,
+    resolveStatusLed,
+    setLayout,
+    setLiveState,
+    tickPhase,
+    toggleMenu,
+    type LiveStatusKey,
+    type SimulatorState,
+    type SnipsFrameBundle,
+    type StatusLayoutKey,
+  } from '../lib/snips-simulator';
+
+  const bundle = framesJson as unknown as SnipsFrameBundle;
+
+  function initSimulator(root: HTMLElement) {
+    const canvas = root.querySelector<HTMLCanvasElement>('.oled-canvas');
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !ctx) return;
+
+    const ledDot = root.querySelector<HTMLElement>('[data-led-dot]');
+    const ledText = root.querySelector<HTMLElement>('[data-led-text]');
+    const safetyPill = root.querySelector<HTMLElement>('[data-safety-pill]');
+    const caption = root.querySelector<HTMLElement>('[data-screen-caption]');
+    const menuHint = root.querySelector<HTMLElement>('[data-menu-hint]');
+
+    const btnPowerOn = root.querySelector<HTMLButtonElement>('[data-action="power-on"]');
+    const btnPowerOff = root.querySelector<HTMLButtonElement>('[data-action="power-off"]');
+    const btnToggleMenu = root.querySelector<HTMLButtonElement>('[data-action="toggle-menu"]');
+    const navButtons = Array.from(
+      root.querySelectorAll<HTMLButtonElement>('[data-menu-nav-group] button'),
+    );
+    const layoutButtons = Array.from(
+      root.querySelectorAll<HTMLButtonElement>('[data-layout]'),
+    );
+    const liveButtons = Array.from(
+      root.querySelectorAll<HTMLButtonElement>('[data-live-state]'),
+    );
+
+    const imgData = ctx.createImageData(bundle.width, bundle.height);
+    let state: SimulatorState = createInitialState();
+    let animTimer: number | undefined;
+    let tickCount = 0;
+
+    function clearAnimTimer() {
+      if (animTimer !== undefined) {
+        window.clearTimeout(animTimer);
+        animTimer = undefined;
+      }
+    }
+
+    function paintFrame(frameB64: string | undefined, lit: boolean) {
+      const data = imgData.data;
+      if (!lit || !frameB64) {
+        for (let i = 0; i < data.length; i += 4) {
+          data[i] = 11;
+          data[i + 1] = 14;
+          data[i + 2] = 20;
+          data[i + 3] = 255;
+        }
+        ctx!.putImageData(imgData, 0, 0);
+        return;
+      }
+      const bits = decodeFrameBits(frameB64, bundle.width, bundle.height);
+      for (let i = 0; i < bits.length; i++) {
+        const px = i * 4;
+        if (bits[i]) {
+          data[px] = 230;
+          data[px + 1] = 244;
+          data[px + 2] = 255;
+        } else {
+          data[px] = 11;
+          data[px + 1] = 14;
+          data[px + 2] = 20;
+        }
+        data[px + 3] = 255;
+      }
+      ctx!.putImageData(imgData, 0, 0);
+    }
+
+    function scheduleAnimIfNeeded() {
+      clearAnimTimer();
+      if (state.power === 'booting') {
+        const entry = bundle.boot[state.animIndex];
+        const delay = entry?.durationMs ?? 0;
+        if (delay > 0) {
+          animTimer = window.setTimeout(() => {
+            state = advanceAnimation(state, bundle.boot.length, bundle.shutdown.length);
+            render();
+            scheduleAnimIfNeeded();
+          }, delay);
+        } else {
+          animTimer = window.setTimeout(() => {
+            state = advanceAnimation(state, bundle.boot.length, bundle.shutdown.length);
+            render();
+          }, 200);
+        }
+      } else if (state.power === 'shutting_down') {
+        const entry = bundle.shutdown[state.animIndex];
+        const delay = Math.max(35, entry?.durationMs ?? 35);
+        animTimer = window.setTimeout(() => {
+          state = advanceAnimation(state, bundle.boot.length, bundle.shutdown.length);
+          render();
+          scheduleAnimIfNeeded();
+        }, delay);
+      }
+    }
+
+    function render() {
+      const resolved = resolveFrame(state, bundle);
+      paintFrame(resolved.frame, resolved.lit);
+
+      const led = resolveStatusLed(state);
+      if (ledDot) {
+        const blinkHidden = led.blinking && state.phase === 1;
+        ledDot.dataset.color = blinkHidden ? 'off' : led.color;
+      }
+      if (ledText) ledText.textContent = led.label;
+
+      const locked = controlsLocked(state);
+      if (safetyPill) {
+        if (state.power === 'off') {
+          safetyPill.textContent = 'Powered off';
+          safetyPill.dataset.mode = 'off';
+        } else if (state.menuOpen) {
+          safetyPill.textContent = 'Menu open — droid controls locked';
+          safetyPill.dataset.mode = 'locked';
+        } else if (locked) {
+          safetyPill.textContent = 'Boot/shutdown — controls neutral';
+          safetyPill.dataset.mode = 'locked';
+        } else {
+          safetyPill.textContent = 'Controls active';
+          safetyPill.dataset.mode = 'active';
+        }
+      }
+
+      if (caption) {
+        caption.textContent = `Firmware v${bundle.firmwareVersion} · ${resolved.description}`;
+      }
+
+      const isOn = state.power === 'on';
+      if (btnPowerOn) btnPowerOn.textContent = state.power === 'off' ? 'Power on' : 'Replay boot';
+      if (btnPowerOff) btnPowerOff.disabled = !isOn;
+      if (btnToggleMenu) {
+        btnToggleMenu.disabled = !isOn;
+        btnToggleMenu.setAttribute('aria-pressed', state.menuOpen ? 'true' : 'false');
+        btnToggleMenu.textContent = state.menuOpen ? 'Close menu (2× Power)' : 'Menu (2× Power)';
+      }
+
+      for (const b of navButtons) {
+        b.disabled = !isOn || !state.menuOpen;
+      }
+      if (menuHint) {
+        menuHint.textContent = state.menuOpen
+          ? 'Navigating menu — uplinks stay alive while buttons, stick, trigger, and IMU are held at neutral.'
+          : 'Open the menu to explore screens — droid controls lock out automatically until inputs return to rest.';
+      }
+
+      for (const b of layoutButtons) {
+        b.setAttribute('aria-pressed', b.dataset.layout === state.layout ? 'true' : 'false');
+        b.disabled = !isOn || state.menuOpen;
+      }
+      for (const b of liveButtons) {
+        b.setAttribute('aria-pressed', b.dataset.liveState === state.liveState ? 'true' : 'false');
+        b.disabled = !isOn || state.menuOpen;
+      }
+    }
+
+    function update(next: SimulatorState) {
+      const wasBootOrShut = state.power === 'booting' || state.power === 'shutting_down';
+      state = next;
+      render();
+      if (
+        state.power === 'booting' ||
+        state.power === 'shutting_down' ||
+        wasBootOrShut
+      ) {
+        scheduleAnimIfNeeded();
+      }
+    }
+
+    btnPowerOn?.addEventListener('click', () => update(powerOn(state)));
+    btnPowerOff?.addEventListener('click', () => update(powerOff(state)));
+    btnToggleMenu?.addEventListener('click', () => update(toggleMenu(state)));
+
+    root.querySelector('[data-action="menu-up"]')?.addEventListener('click', () =>
+      update(menuUp(state)),
+    );
+    root.querySelector('[data-action="menu-down"]')?.addEventListener('click', () =>
+      update(menuDown(state)),
+    );
+    root.querySelector('[data-action="menu-select"]')?.addEventListener('click', () =>
+      update(menuSelect(state)),
+    );
+    root.querySelector('[data-action="menu-back"]')?.addEventListener('click', () =>
+      update(menuBack(state)),
+    );
+
+    for (const b of layoutButtons) {
+      b.addEventListener('click', () => {
+        const key = b.dataset.layout as StatusLayoutKey | undefined;
+        if (key) update(setLayout(state, key));
+      });
+    }
+
+    for (const b of liveButtons) {
+      b.addEventListener('click', () => {
+        const key = b.dataset.liveState as LiveStatusKey | undefined;
+        if (key) update(setLiveState(state, key));
+      });
+    }
+
+    root.addEventListener('keydown', (e) => {
+      if (state.power !== 'on') return;
+      if (e.key === 'm' || e.key === 'M') {
+        e.preventDefault();
+        update(toggleMenu(state));
+        return;
+      }
+      if (!state.menuOpen) return;
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        update(menuUp(state));
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        update(menuDown(state));
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        update(menuSelect(state));
+      } else if (e.key === 'Escape' || e.key === 'Backspace') {
+        e.preventDefault();
+        update(menuBack(state));
+      }
+    });
+
+    window.setInterval(() => {
+      tickCount += 1;
+      const stepCountdown = tickCount % 2 === 0;
+      const prevPower = state.power;
+      state = tickPhase(state, stepCountdown);
+      render();
+      if (prevPower !== state.power && state.power === 'shutting_down') {
+        scheduleAnimIfNeeded();
+      }
+    }, 500);
+
+    render();
+  }
+
+  for (const el of document.querySelectorAll<HTMLElement>('[data-snips-sim]')) {
+    initSimulator(el);
+  }
+</script>
+
+<style>
+  .snips-sim {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: var(--space-6);
+    padding: var(--space-6);
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+    align-items: start;
+  }
+
+  .snips-sim:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  .oled-bezel {
+    background: #141821;
+    border: 2px solid #2a3142;
+    border-radius: var(--radius-md);
+    padding: var(--space-4);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  }
+
+  .oled-screen-wrap {
+    background: #0b0e14;
+    border-radius: 6px;
+    padding: var(--space-3);
+    border: 1px solid #222938;
+  }
+
+  .oled-canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 1;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+
+  .hardware-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-top: var(--space-3);
+    color: #cbd5e1;
+    font-size: var(--text-sm);
+  }
+
+  .led-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .led-dot {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: #272d3d;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transition: background-color 120ms ease, box-shadow 120ms ease;
+  }
+
+  .led-dot[data-color='green'] {
+    background: #22c55e;
+    box-shadow: 0 0 10px rgba(34, 197, 94, 0.85);
+  }
+
+  .led-dot[data-color='yellow'] {
+    background: #eab308;
+    box-shadow: 0 0 10px rgba(234, 179, 8, 0.85);
+  }
+
+  .led-dot[data-color='orange'] {
+    background: #f97316;
+    box-shadow: 0 0 10px rgba(249, 115, 22, 0.85);
+  }
+
+  .led-dot[data-color='red'] {
+    background: #ef4444;
+    box-shadow: 0 0 10px rgba(239, 68, 68, 0.9);
+  }
+
+  .safety-pill {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+  }
+
+  .safety-pill[data-mode='active'] {
+    color: #4ade80;
+    background: rgba(34, 197, 94, 0.12);
+  }
+
+  .safety-pill[data-mode='locked'] {
+    color: #fbbf24;
+    background: rgba(245, 158, 11, 0.15);
+  }
+
+  .safety-pill[data-mode='off'] {
+    color: #94a3b8;
+    background: rgba(148, 163, 184, 0.12);
+  }
+
+  .screen-caption {
+    margin: var(--space-2) 0 0;
+    font-size: var(--text-sm);
+    font-family: var(--font-mono);
+    color: var(--color-muted);
+  }
+
+  .sim-controls {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .control-group {
+    margin: 0;
+    padding: var(--space-3);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+  }
+
+  .control-group legend {
+    padding: 0 var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--color-ink);
+  }
+
+  .btn-row,
+  .pill-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .sim-btn,
+  .sim-pill {
+    font: inherit;
+    font-size: var(--text-sm);
+    padding: 0.4rem 0.75rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-line);
+    background: var(--color-bg);
+    color: var(--color-ink);
+    cursor: pointer;
+  }
+
+  .sim-btn:hover:not(:disabled),
+  .sim-pill:hover:not(:disabled) {
+    border-color: var(--color-accent);
+  }
+
+  .sim-btn:focus-visible,
+  .sim-pill:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  .sim-btn:disabled,
+  .sim-pill:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .sim-btn-primary,
+  .sim-btn[aria-pressed='true'],
+  .sim-pill[aria-pressed='true'] {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-on-accent);
+    font-weight: 600;
+  }
+
+  .group-hint {
+    margin: var(--space-2) 0 0;
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+
+  @media (max-width: 56rem) {
+    .snips-sim {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

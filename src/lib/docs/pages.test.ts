@@ -13,6 +13,13 @@ describe('checkDocPages', () => {
       'Docs for board "snips" (PunderWorks/Snips@v1.0.0) are missing required pages: docs/pinout.md, docs/troubleshooting.md',
     );
   });
+
+  it('only requires index.md when layout is custom', () => {
+    expect(() => checkDocPages('snips', 'o/r', 'v1', ['index.md', 'user-guide.md'], 'custom')).not.toThrow();
+    expect(() => checkDocPages('snips', 'PunderWorks/Snips', 'v1.0.0', ['user-guide.md'], 'custom')).toThrow(
+      'Docs for board "snips" (PunderWorks/Snips@v1.0.0) are missing required pages: docs/index.md',
+    );
+  });
 });
 
 describe('pageSlug and docUrl', () => {
