@@ -37,7 +37,7 @@ The product and page plan lives in [PunderWorks-plan.md](PunderWorks-plan.md).
 - **Vitest** for unit tests (schemas, the docs loader, link rewriting, and other helpers).
 - **Markdown / MDX** for content.
 - **Astro content collections** with Zod schemas for boards, FAQ entries, and docs.
-- **Hosting**: a Cloudflare Worker serving static assets (not Pages), built by Cloudflare from this repo on every push. Its config is `wrangler.jsonc` (including `not_found_handling: "404-page"`, so missing pages get `404.html`). Live at https://punderworks.jessica-janiuk.workers.dev; punderworks.com is attached later, once its DNS moves to Cloudflare. Deploy steps are in README.md; response headers are in `public/_headers`.
+- **Hosting**: a Cloudflare Worker serving static assets (not Pages), built by Cloudflare from this repo on every push. Its config is `wrangler.jsonc` (including `not_found_handling: "404-page"`, so missing pages get `404.html`). Live at https://punderworks.com (DNS on Cloudflare, attached to the Worker as a custom domain); the Worker's workers.dev address serves the same build. Deploy steps are in README.md; response headers are in `public/_headers`.
 - **SEO**: `@astrojs/sitemap` writes `sitemap-index.xml` for every built page; `public/robots.txt` points to it. `BaseLayout.astro` sets Open Graph tags, using the full color logo PNG as the share image.
 
 ## Repo layout (target)
