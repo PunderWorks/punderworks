@@ -1,0 +1,135 @@
+---
+/**
+ * An add-on's full section on its main board's page, below the board's own
+ * description: photos, description, note, repo links, and its order box. Its
+ * id is the add-on's anchor, which fab-house project pages link to (so don't
+ * rename an add-on without updating those links).
+ */
+import type { ImageMetadata } from 'astro';
+import Gallery from './Gallery.astro';
+import OrderOptions from './OrderOptions.astro';
+import { buildLinks, type BoardLinks, type Order } from '../lib/boards';
+
+interface Props {
+  addOn: {
+    name: string;
+    description: string;
+    note?: string | undefined;
+    recommended: boolean;
+    orders: Order[];
+    images: { src: ImageMetadata; alt: string; kind: 'photo' | 'render' }[];
+    links: BoardLinks;
+  };
+  anchor: string;
+  /** The main board's name, e.g. "Snips Controllers". */
+  boardName: string;
+  repo?: string | undefined;
+  docsRef?: string | undefined;
+}
+
+const { addOn, anchor, boardName, repo, docsRef } = Astro.props;
+const links = repo ? buildLinks(repo, addOn.links, docsRef) : [];
+const headingId = `${anchor}-heading`;
+---
+
+<section class="addon" id={anchor} aria-labelledby={headingId}>
+  <p class="kicker">
+    {addOn.recommended ? 'Recommended add-on' : 'Add-on'} for {boardName}
+  </p>
+  <h2 id={headingId}>{addOn.name}</h2>
+  <div class="layout">
+    {
+      addOn.images.length > 0 && (
+        <div class="gallery">
+          <Gallery images={addOn.images} label={`${addOn.name} images`} width={520} />
+        </div>
+      )
+    }
+    <div class="info">
+      <p>{addOn.description}</p>
+      {addOn.note && <p class="note">{addOn.note}</p>}
+      {
+        addOn.orders.length > 0 ? (
+          <OrderOptions id={`${anchor}-order`} orders={addOn.orders} repo={repo} />
+        ) : (
+          <p class="muted">Not available to order yet.</p>
+        )
+      }
+      {
+        links.length > 0 && (
+          <ul class="links">
+            {links.map(({ label, href }) => (
+              <li>
+                <a href={href}>
+                  {label}
+                  <span class="visually-hidden"> for the {addOn.name}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .addon {
+    margin-top: var(--space-12);
+    scroll-margin-top: var(--space-6);
+  }
+
+  .kicker {
+    margin: 0;
+    color: var(--color-link);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  h2 {
+    margin-top: var(--space-1);
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-8);
+    align-items: start;
+    margin-top: var(--space-4);
+  }
+
+  .layout:not(:has(.gallery)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .info > p {
+    margin: 0 0 var(--space-3);
+    max-width: 60ch;
+  }
+
+  .note {
+    font-weight: 700;
+  }
+
+  .muted {
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    margin: var(--space-4) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (max-width: 48rem) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

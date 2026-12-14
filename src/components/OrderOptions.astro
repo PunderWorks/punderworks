@@ -21,9 +21,14 @@ interface Props {
   repo?: string | undefined;
   /** Outlined buttons only, for add-ons under the main board's buttons. */
   secondary?: boolean;
+  /**
+   * Small buttons side by side and no help popover: the add-on row in the buy
+   * column, under the main order box and its help.
+   */
+  compact?: boolean;
 }
 
-const { orders, id, repo, secondary = false } = Astro.props;
+const { orders, id, repo, secondary = false, compact = false } = Astro.props;
 
 const groups = orderGroups(orders).map((group) => ({
   ...group,
@@ -48,7 +53,7 @@ const pickCss = many
   : '';
 ---
 
-<div class="order-box" id={id}>
+<div class:list={['order-box', { compact }]} id={id}>
   {
     many && (
       <fieldset class="picker">
@@ -87,10 +92,14 @@ const pickCss = many
 
   <p class="status" role="status" data-fab-status></p>
 
-  <button type="button" class="help-toggle" popovertarget={helpId}>
-    How ordering works <span class="help-icon" aria-hidden="true">?</span>
-  </button>
-  <div class="help" id={helpId} popover>
+  {
+    !compact && (
+      <button type="button" class="help-toggle" popovertarget={helpId}>
+        How ordering works <span class="help-icon" aria-hidden="true">?</span>
+      </button>
+    )
+  }
+  {!compact && (<div class="help" id={helpId} popover>
     <h3>How ordering works</h3>
     <ul>
       {
@@ -106,7 +115,7 @@ const pickCss = many
     <button type="button" class="button secondary" popovertarget={helpId} popovertargetaction="hide">
       Close
     </button>
-  </div>
+  </div>)}
 </div>
 
 {pickCss && <style is:inline set:html={pickCss} />}
@@ -259,6 +268,23 @@ const pickCss = many
   .buttons .button {
     justify-content: center;
     width: 100%;
+  }
+
+  .compact {
+    margin: 0;
+    max-width: none;
+  }
+
+  .compact .buttons {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .compact .buttons .button {
+    width: auto;
+    min-height: 36px;
+    padding: var(--space-1) var(--space-3);
+    font-size: var(--text-sm);
   }
 
   [aria-disabled='true'] {

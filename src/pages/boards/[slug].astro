@@ -5,6 +5,8 @@ import { docUrl } from '../../lib/docs/pages';
 import Gallery from '../../components/Gallery.astro';
 import BoardCard from '../../components/BoardCard.astro';
 import BoardLogo from '../../components/BoardLogo.astro';
+import AddOnDetails from '../../components/AddOnDetails.astro';
+import AddOnRow from '../../components/AddOnRow.astro';
 import OrderOptions from '../../components/OrderOptions.astro';
 import SnipsSimulator from '../../components/SnipsSimulator.astro';
 import StatusBadge from '../../components/StatusBadge.astro';
@@ -13,7 +15,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import {
   addOnAnchor,
   boardLinks,
-  buildLinks,
   docsBoardFor,
   externalDocsUrl,
   githubUrl,
@@ -106,33 +107,11 @@ const printables = repo ? printableLinks(repo, links, extras, docsRef) : [];
           addOns.length > 0 && (
             <section class="addons" aria-labelledby="addons-heading">
               <h2 id="addons-heading">Add-ons</h2>
-              {addOns.map((addOn, i) => (
-                <div class="addon" id={addOnAnchor(addOn.name)}>
-                  <h3>{addOn.name}</h3>
-                  <p>{addOn.description}</p>
-                  {addOn.note && <p class="addon-note">{addOn.note}</p>}
-                  {addOn.images.length > 0 && (
-                    <Gallery images={addOn.images} label={`${addOn.name} images`} carousel={false} />
-                  )}
-                  {repo && buildLinks(repo, addOn.links, docsRef).length > 0 && (
-                    <ul class="addon-links">
-                      {buildLinks(repo, addOn.links, docsRef).map(({ label, href }) => (
-                        <li>
-                          <a href={href}>
-                            {label}
-                            <span class="visually-hidden"> for the {addOn.name}</span>
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  {addOn.orders.length > 0 ? (
-                    <OrderOptions id={`addon-${i}-order`} orders={addOn.orders} repo={repo} secondary />
-                  ) : (
-                    <p class="note">Not available to order yet.</p>
-                  )}
-                </div>
-              ))}
+              <ul class="addon-rows" role="list">
+                {addOns.map((addOn) => (
+                  <AddOnRow addOn={addOn} anchor={addOnAnchor(addOn.name)} repo={repo} />
+                ))}
+              </ul>
             </section>
           )
         }
@@ -216,6 +195,12 @@ const printables = repo ? printableLinks(repo, links, extras, docsRef) : [];
     </div>
 
     {
+      addOns.map((addOn) => (
+        <AddOnDetails addOn={addOn} anchor={addOnAnchor(addOn.name)} boardName={name} repo={repo} docsRef={docsRef} />
+      ))
+    }
+
+    {
       board.id === 'snips' && (
         <section class="simulator" aria-labelledby="sim-heading">
           <h2 id="sim-heading">Try the OLED screen</h2>
@@ -280,7 +265,7 @@ const printables = repo ? printableLinks(repo, links, extras, docsRef) : [];
   }
 
   .addons {
-    margin-top: var(--space-8);
+    margin-top: var(--space-6);
   }
 
   .fine-print {
@@ -291,34 +276,9 @@ const printables = repo ? printableLinks(repo, links, extras, docsRef) : [];
     font-size: var(--text-lg);
   }
 
-  .addon {
-    padding: var(--space-4);
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-md);
-    background: var(--color-surface);
-    scroll-margin-top: var(--space-6);
-  }
-
-  .addon + .addon {
-    margin-top: var(--space-4);
-  }
-
-  .addon h3 {
-    margin-bottom: var(--space-2);
-  }
-
-  .addon p {
-    margin-bottom: var(--space-2);
-  }
-
-  .addon-note {
-    font-weight: 700;
-  }
-
-  .addon-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2) var(--space-4);
+  .addon-rows {
+    display: grid;
+    gap: var(--space-3);
     margin: var(--space-3) 0 0;
     padding: 0;
     list-style: none;

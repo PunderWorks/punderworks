@@ -51,6 +51,7 @@ addOns:
   - name: XBee Carrier
     description: "A small daughter board that carries the XBee 3 radio, soldered to the back of Snips."
     note: "Needed if you're using XBee wireless."
+    recommended: true
     links:
       bom: PCB/v2.x/xbee-carrier/production/bom/xbee_carrier-bom.csv
     images:

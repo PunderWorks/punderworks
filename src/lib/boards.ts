@@ -116,6 +116,8 @@ export function addOnSchema<I extends z.ZodType>(image: () => I) {
     description: z.string().min(1),
     /** Short note on when you need it, e.g. "Needed for XBee wireless." */
     note: z.string().min(1).optional(),
+    /** Strongly recommended, though buyers can skip it: shown with a "Recommended" tag. */
+    recommended: z.boolean().default(false),
     orders: z.array(orderSchema).default([]),
     images: z.array(imageSchema(image)).default([]),
     /** Paths in the main board's repo. */
