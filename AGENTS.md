@@ -95,6 +95,9 @@ tagline: "One-line description of what it does"   # quote it if it contains ": "
 status: available        # available | coming-soon | retired
 featured: false          # spotlight on the landing page
 sortOrder: 70            # position in the grid, lower first (default 100)
+quantity:                # optional: how many boards one build needs, if more than one
+  count: 2               # shown above the order buttons: "Order 2 assembled boards, one for each controller."
+  note: one for each controller
 orders:                  # one entry per way to buy
   - kind: assembled      # assembled | bare-pcb
     provider: pcbway     # pcbway | jlcpcb; more may be added
@@ -145,6 +148,7 @@ addOns:                          # separate boards sold with this one, shown on 
     description: "A daughter board that carries the XBee radio."
     note: "Needed if you're using XBee wireless."   # optional
     recommended: true            # optional: a "Recommended" tag; buyers can still skip it
+    quantity: { count: 2, note: one for each controller }   # optional, as on the board
     orders: []                   # same shape as the board's orders
     images: []                   # same shape as the board's images
     links: {}                    # same shape as the board's links, in the main board's repo

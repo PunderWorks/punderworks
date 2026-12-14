@@ -8,7 +8,7 @@
 import type { ImageMetadata } from 'astro';
 import Gallery from './Gallery.astro';
 import OrderOptions from './OrderOptions.astro';
-import { buildLinks, type BoardLinks, type Order } from '../lib/boards';
+import { buildLinks, type BoardLinks, type Order, type Quantity } from '../lib/boards';
 
 interface Props {
   addOn: {
@@ -16,6 +16,7 @@ interface Props {
     description: string;
     note?: string | undefined;
     recommended: boolean;
+    quantity?: Quantity | undefined;
     orders: Order[];
     images: { src: ImageMetadata; alt: string; kind: 'photo' | 'render' }[];
     links: BoardLinks;
@@ -50,7 +51,7 @@ const headingId = `${anchor}-heading`;
       {addOn.note && <p class="note">{addOn.note}</p>}
       {
         addOn.orders.length > 0 ? (
-          <OrderOptions id={`${anchor}-order`} orders={addOn.orders} repo={repo} />
+          <OrderOptions id={`${anchor}-order`} orders={addOn.orders} repo={repo} quantity={addOn.quantity} />
         ) : (
           <p class="muted">Not available to order yet.</p>
         )

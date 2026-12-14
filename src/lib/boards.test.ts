@@ -563,3 +563,17 @@ describe('addOnSchema recommended', () => {
     expect(schema.parse({ ...base, addOns: [{ ...addOn, recommended: true }] }).addOns[0]?.recommended).toBe(true);
   });
 });
+
+describe('boardSchema quantity', () => {
+  it('accepts a count of two or more, on a board or an add-on', () => {
+    const quantity = { count: 2, note: 'one for each controller' };
+    const board = schema.parse({ ...base, quantity, addOns: [{ name: 'X', description: 'Y', quantity }] });
+    expect(board.quantity).toEqual(quantity);
+    expect(board.addOns[0]?.quantity).toEqual(quantity);
+  });
+
+  it('rejects a count below two, or not whole', () => {
+    expect(schema.safeParse({ ...base, quantity: { count: 1 } }).success).toBe(false);
+    expect(schema.safeParse({ ...base, quantity: { count: 2.5 } }).success).toBe(false);
+  });
+});

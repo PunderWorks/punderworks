@@ -64,6 +64,18 @@ export const orderSchema = z
     }
   });
 
+/**
+ * How many boards one build needs, when it's more than one: Snips needs two
+ * controllers. Shown above the order buttons.
+ */
+export const quantitySchema = z.object({
+  count: z.number().int().min(2),
+  /** Why, e.g. "one for each controller". */
+  note: z.string().min(1).optional(),
+});
+
+export type Quantity = z.infer<typeof quantitySchema>;
+
 export const IMAGE_KINDS = ['photo', 'render'] as const;
 export type ImageKind = (typeof IMAGE_KINDS)[number];
 
@@ -118,6 +130,7 @@ export function addOnSchema<I extends z.ZodType>(image: () => I) {
     note: z.string().min(1).optional(),
     /** Strongly recommended, though buyers can skip it: shown with a "Recommended" tag. */
     recommended: z.boolean().default(false),
+    quantity: quantitySchema.optional(),
     orders: z.array(orderSchema).default([]),
     images: z.array(imageSchema(image)).default([]),
     /** Paths in the main board's repo. */
@@ -154,6 +167,7 @@ export function boardSchema<I extends z.ZodType>(image: () => I) {
       /** Position in the storefront grid; lower comes first. */
       sortOrder: z.number().int().default(100),
       orders: z.array(orderSchema).default([]),
+      quantity: quantitySchema.optional(),
       /** Boards sold alongside this one and shown on its page. */
       addOns: z.array(addOnSchema(image)).default([]),
       /** GitHub `owner/name`. Becomes required once docs are pulled from repos. */

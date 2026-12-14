@@ -9,9 +9,9 @@
  * Orders with `files` send them to the fab house (src/lib/fab-order.ts);
  * without JavaScript those buttons download the zip.
  */
-import { formatAsOf, formatCost, type Order } from '../lib/boards';
+import { formatAsOf, formatCost, type Order, type Quantity } from '../lib/boards';
 import { fabOrder } from '../lib/fab-order';
-import { buttonLabel, helpLines, orderGroups } from '../lib/order-options';
+import { buttonLabel, helpLines, orderGroups, quantityLine } from '../lib/order-options';
 
 interface Props {
   orders: readonly Order[];
@@ -19,6 +19,8 @@ interface Props {
   id: string;
   /** The board's GitHub repo; orders with `files` are fetched from it. */
   repo?: string | undefined;
+  /** How many boards one build needs, when it's more than one. */
+  quantity?: Quantity | undefined;
   /** Outlined buttons only, for add-ons under the main board's buttons. */
   secondary?: boolean;
   /**
@@ -28,7 +30,7 @@ interface Props {
   compact?: boolean;
 }
 
-const { orders, id, repo, secondary = false, compact = false } = Astro.props;
+const { orders, id, repo, quantity, secondary = false, compact = false } = Astro.props;
 
 const groups = orderGroups(orders).map((group) => ({
   ...group,
@@ -71,6 +73,7 @@ const pickCss = many
   {
     groups.map((group, i) => (
       <div class="panel" data-panel={i}>
+        {quantity && <p class="quantity">{quantityLine(quantity, group.orders[0]!.kind)}</p>}
         {group.cost && (
           <p class="estimate">
             <b>{formatCost(group.cost)}</b> estimated, checked {formatAsOf(group.cost.asOf)}
@@ -275,6 +278,10 @@ const pickCss = many
     max-width: none;
   }
 
+  .compact .quantity {
+    font-size: var(--text-sm);
+  }
+
   .compact .buttons {
     display: flex;
     flex-wrap: wrap;
@@ -290,6 +297,11 @@ const pickCss = many
   [aria-disabled='true'] {
     cursor: progress;
     opacity: 0.7;
+  }
+
+  .quantity {
+    margin: 0;
+    font-weight: 700;
   }
 
   .estimate,

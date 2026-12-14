@@ -8,7 +8,7 @@
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import OrderOptions from './OrderOptions.astro';
-import type { Order } from '../lib/boards';
+import type { Order, Quantity } from '../lib/boards';
 import { orderGroups } from '../lib/order-options';
 
 interface Props {
@@ -16,6 +16,7 @@ interface Props {
     name: string;
     note?: string | undefined;
     recommended: boolean;
+    quantity?: Quantity | undefined;
     orders: Order[];
     images: { src: ImageMetadata; alt: string }[];
   };
@@ -40,7 +41,14 @@ const groups = orderGroups(addOn.orders);
     <div class="actions">
       {
         groups.length === 1 ? (
-          <OrderOptions id={`${anchor}-quick-order`} orders={addOn.orders} repo={repo} secondary compact />
+          <OrderOptions
+            id={`${anchor}-quick-order`}
+            orders={addOn.orders}
+            repo={repo}
+            quantity={addOn.quantity}
+            secondary
+            compact
+          />
         ) : groups.length > 1 ? (
           <a class="button secondary small" href={`#${anchor}`}>
             Choose options<span class="visually-hidden"> for the {addOn.name}</span>
@@ -111,7 +119,7 @@ const groups = orderGroups(addOn.orders);
   .actions {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: flex-end;
     gap: var(--space-2) var(--space-4);
     margin-top: var(--space-2);
   }
@@ -123,6 +131,7 @@ const groups = orderGroups(addOn.orders);
   }
 
   .more {
+    padding-block: var(--space-2);
     font-size: var(--text-sm);
   }
 </style>

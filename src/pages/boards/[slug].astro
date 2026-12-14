@@ -92,7 +92,7 @@ const printables = repo ? printableLinks(repo, links, extras, docsRef) : [];
           <h2 id="order-heading" class="visually-hidden">Order</h2>
           {
             orders.length > 0 ? (
-              <OrderOptions id="order" orders={orders} repo={repo} />
+              <OrderOptions id="order" orders={orders} repo={repo} quantity={board.data.quantity} />
             ) : (
               <p class="note">
                 {status === 'retired'

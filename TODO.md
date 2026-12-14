@@ -54,11 +54,12 @@ Standoffs shaped to the inside of the dome, as another option beside each board'
 A board's page shows **Coming soon** until it has at least one order link. Set `status: available` once it does.
 
 - [ ] Set up the PCBWay shared project for each board you'll sell assembled
+  - [x] Snips: shared project linked, and set to `status: available`
 - [x] Bare-PCB order buttons for Power Distribution (both variants), Power Regulator, and SwitchBoard: they send the repo's gerber zip to PCBWay or JLCPCB (`files` in `orders`)
 - [x] Set Power Distribution, Power Regulator, and SwitchBoard to `status: available`
 - [x] Click each of their order buttons once on the live site
 - [x] Bare-PCB order options: only the boards that need no assembly get them, and those are all done
 - [ ] Add the links and estimated prices to each board's `orders`, with the date you checked the price (`asOf`)
-- [ ] Add the XBee Carrier's order links under the Snips add-on
+- [x] Add the XBee Carrier's order links under the Snips add-on
 
 Start with the two featured boards, Amidala and Snips, since they're on the home page.

@@ -4,7 +4,7 @@
  * works" help. No DOM, so it can be tested; the markup lives in
  * src/components/OrderOptions.astro.
  */
-import { kindLabel, lowestCost, type Cost, type Order } from './boards';
+import { kindLabel, lowestCost, type Cost, type Order, type OrderKind, type Quantity } from './boards';
 import { canUpload } from './fab-order';
 import { providerName, type ProviderId } from './providers';
 
@@ -66,4 +66,11 @@ export function helpLines(orders: readonly Order[]): { label: string; text: stri
     seen.add(key);
     return [{ label, text }];
   });
+}
+
+/** "Order 2 assembled boards, one for each controller." Above the buttons when a build needs more than one. */
+export function quantityLine(quantity: Quantity, kind: OrderKind): string {
+  const what = kind === 'assembled' ? 'assembled boards' : 'boards';
+  const why = quantity.note ? `, ${quantity.note}` : '';
+  return `Order ${quantity.count} ${what}${why}.`;
 }

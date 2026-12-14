@@ -1,5 +1,4 @@
 ---
-# TODO(Jess): add orders when the listing is up.
 name: Snips Controllers
 tagline: "Dual wireless controllers with powerful options."
 repo: PunderWorks/SnipsControllers
@@ -9,9 +8,17 @@ firmwareInstaller: https://punderworks.github.io/SnipsControllers/
 revision: v2
 logo:
   src: ./logos/snips.svg
-status: coming-soon
+status: available
 featured: true
 sortOrder: 30
+# Each build is a pair: left and right controllers on the same PCB.
+quantity:
+  count: 2
+  note: one for each controller
+orders:
+  - kind: assembled
+    provider: pcbway
+    url: https://www.pcbway.com/project/shareproject/Snips_Controllers_Tiny_controllers_for_your_controlling_a_droid_80f3f5b7.html
 specs:
   - label: Controller
     value: ESP32-S3 module with an external antenna
@@ -47,11 +54,17 @@ extras:
     path: case/
     description: "An R2-D2-themed case that carries both controllers, with a magnetic flip-top dome lid."
 addOns:
-  # TODO(Jess): add orders when the listing is up.
   - name: XBee Carrier
     description: "A small daughter board that carries the XBee 3 radio, soldered to the back of Snips."
     note: "Needed if you're using XBee wireless."
     recommended: true
+    quantity:
+      count: 2
+      note: one for each controller
+    orders:
+      - kind: assembled
+        provider: pcbway
+        url: https://www.pcbway.com/project/shareproject/XBee_Carrier_Board_for_Snips_Controllers_4acf3fac.html
     links:
       bom: PCB/v2.x/xbee-carrier/production/bom/xbee_carrier-bom.csv
     images:
