@@ -12,6 +12,7 @@ import SnipsSimulator from '../../components/SnipsSimulator.astro';
 import StatusBadge from '../../components/StatusBadge.astro';
 import TraceDivider from '../../components/TraceDivider.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { boardDescription } from '../../lib/share';
 import {
   addOnAnchor,
   boardLinks,
@@ -66,7 +67,11 @@ const mainLinks = repo ? boardLinks(repo, links, { ref: docsRef, docsHref, firmw
 const printables = repo ? printableLinks(repo, links, extras, docsRef) : [];
 ---
 
-<BaseLayout title={name} description={tagline}>
+<BaseLayout
+  title={name}
+  description={boardDescription({ tagline, status, orders })}
+  image={images[0] && { path: `/share/${board.id}.jpg`, alt: images[0].alt }}
+>
   <div class="container">
     <nav class="crumbs" aria-label="Breadcrumb">
       <a href="/boards/">Boards</a>{' '}<span aria-hidden="true">/</span>{' '}<span aria-current="page"

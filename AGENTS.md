@@ -38,7 +38,11 @@ The product and page plan lives in [PunderWorks-plan.md](PunderWorks-plan.md).
 - **Markdown / MDX** for content.
 - **Astro content collections** with Zod schemas for boards, FAQ entries, and docs.
 - **Hosting**: a Cloudflare Worker serving static assets (not Pages), built by Cloudflare from this repo on every push. Its config is `wrangler.jsonc` (including `not_found_handling: "404-page"`, so missing pages get `404.html`). Live at https://punderworks.com (DNS on Cloudflare, attached to the Worker as a custom domain); the Worker's workers.dev address serves the same build. Deploy steps are in README.md; response headers are in `public/_headers`.
-- **SEO**: `@astrojs/sitemap` writes `sitemap-index.xml` for every built page; `public/robots.txt` points to it. `BaseLayout.astro` sets Open Graph tags, using the full color logo PNG as the share image.
+- **SEO and link previews**: `@astrojs/sitemap` writes `sitemap-index.xml` for every built page; `public/robots.txt` points to it. `BaseLayout.astro` sets the title, description, Open Graph tags, and a large preview card (`summary_large_image`, 1200 × 630) on every page; the wording helpers are in `src/lib/share.ts`.
+  - **Titles:** `<page> · Jessica's PunderWorks`; the home page is `Jessica's PunderWorks · Open-source droid PCBs at cost`.
+  - **Board pages:** the description is the tagline plus how to order (`boardDescription`), and the preview image is `/share/<slug>.jpg`, drawn at build time from the board's first image by `src/pages/share/[slug].jpg.ts` with sharp (a direct dependency for this; Astro already uses it). Photos are cropped to fill it; renders and tall photos are shown whole on the light background (`shareFit`).
+  - **Every other page:** the site card, `assets/share-card.png`.
+  - The 404 page is `noindex`. `pnpm check:links` fails if any page is missing its title, description, or preview tags.
 
 ## Repo layout (target)
 
@@ -229,6 +233,7 @@ docs/
   | `PunderWorks-dome-only-color.svg` | Favicon, and anywhere the mark must be tiny |
   | `public/apple-touch-icon.png` | The icon iPhones use when the site is saved to the home screen. Made once from `PunderWorks.svg`: the wordmark group removed, rendered with sharp, trimmed, and fitted into 144 px on a 180×180 `#fcf9ff` square. Regenerate it if the logo changes |
   | `PunderWorks-wordmark-color.svg` | Wordmark on its own, if a layout needs it |
+  | `share-card.png` | The 1200 × 630 link-preview card for pages without their own image: the site lockup (with "Jessica's"), the trace divider, and "Open-source droid PCBs, at cost" in Belleza on `#fcf9ff`. Made once by screenshotting an HTML page in headless Chrome with the built site's fonts. Remake it if the logo or tagline changes |
   | `PunderWorks-black.svg`, `-white.svg` | Single-color lockups; fully vector |
 
 - **Site lockup:** the full logo with "Jessica's" set in Belleza over its empty top-left corner, tilted about 8.6° to match the wordmark. The overlay is HTML text sized in container units (`cqw`), so it scales with the logo; the logo file isn't touched. Use `Lockup.astro` rather than rebuilding it.
@@ -275,7 +280,7 @@ Node 24 (see `.node-version`). pnpm's version is pinned in `package.json` (`pack
 | `pnpm test` | Run unit tests once (Vitest) |
 | `pnpm test:watch` | Run unit tests in watch mode |
 | `pnpm coverage` | Run unit tests with coverage (report in `coverage/`) |
-| `pnpm check:links` | After a build: fail on any broken internal link or `#anchor` in `dist/` |
+| `pnpm check:links` | After a build: fail on any broken internal link or `#anchor` in `dist/`, or a page missing its title, description, or preview tags |
 
 **Content cache gotcha:** Astro caches parsed content and only invalidates it when `src/content.config.ts` changes, not when the schema it imports (`src/lib/boards.ts`) does. After changing a schema, restart the dev server with `pnpm dev --force`. `pnpm build` always uses `--force`.
 
