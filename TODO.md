@@ -11,7 +11,7 @@ Search the repo for `TODO(Jess)` to find the placeholder text that's left.
 
 ## 2. Launch setup
 
-- [ ] Discord: set `DISCORD_INVITE` in `src/pages/support.astro`
+- [x] Discord: set `DISCORD_INVITE` in `src/pages/support.astro`
 - [x] Move punderworks.com's DNS to Cloudflare
 - [x] Attach punderworks.com to the Worker under **Settings → Domains & Routes**
 - [x] Check the live site on the domain: pages, and a missing page showing the 404 page

@@ -7,8 +7,7 @@ const withRepos = (await getCollection('boards'))
   .filter((b) => b.data.repo)
   .sort((a, b) => compareBoards(a.data, b.data));
 
-// TODO(Jess): set the invite link once the Discord server is ready.
-const DISCORD_INVITE: string | undefined = undefined;
+const DISCORD_INVITE: string | undefined = 'https://discord.gg/qGvJXxnxnU';
 ---
 
 <BaseLayout title="Support" description="Where to get help with PunderWorks boards.">
