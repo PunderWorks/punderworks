@@ -50,11 +50,14 @@ extras:
     path: case/
     description: "An R2-D2-themed case that carries both controllers, with a magnetic flip-top dome lid."
 addOns:
-  # TODO(Jess): add orders when the listing is up.
   - name: XBee Carrier
     description: "A small daughter board that carries the XBee 3 radio, soldered to the back of Snips."
     note: "Needed if you're using XBee wireless."
     recommended: true
+    orders:
+      - kind: assembled
+        provider: pcbway
+        url: https://www.pcbway.com/project/shareproject/XBee_Carrier_Board_for_Snips_Controllers_4acf3fac.html
     links:
       bom: PCB/v2.x/xbee-carrier/production/bom/xbee_carrier-bom.csv
     images:
