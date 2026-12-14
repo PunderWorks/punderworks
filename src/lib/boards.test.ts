@@ -555,3 +555,11 @@ describe('addOnAnchor', () => {
     expect(schema.safeParse({ ...base, addOns: [addOn('XBee Carrier'), addOn('Relay')] }).success).toBe(true);
   });
 });
+
+describe('addOnSchema recommended', () => {
+  it('defaults to false and accepts true', () => {
+    const addOn = { name: 'XBee Carrier', description: 'Y' };
+    expect(schema.parse({ ...base, addOns: [addOn] }).addOns[0]?.recommended).toBe(false);
+    expect(schema.parse({ ...base, addOns: [{ ...addOn, recommended: true }] }).addOns[0]?.recommended).toBe(true);
+  });
+});
