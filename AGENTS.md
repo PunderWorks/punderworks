@@ -279,5 +279,5 @@ CI (`.github/workflows/ci.yml`) runs `pnpm coverage` (posting a summary to the r
 - [ ] Fully vector dome-only and wordmark color exports (the full lockup, `PunderWorks.svg`, is done)
 - [x] FAQ wording (Jess approved all entries; the commission entry doesn't name a charity)
 - [ ] Docs for the remaining boards: Snips has a `docsRef` (custom layout, pinned to a commit), Amidala links to its wiki, and the rest have no docs yet
-- [ ] Discord invite link for the support page
+- [x] Discord invite link for the support page (a non-expiring invite, set in `support.astro`)
 - [ ] Analytics (if any; privacy-friendly only)
