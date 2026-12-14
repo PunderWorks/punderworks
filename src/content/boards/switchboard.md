@@ -1,5 +1,5 @@
 ---
-# TODO(Jess): add docsRef (once the repo has the shared docs/ layout) and photos.
+# TODO(Jess): add docsRef (once the repo has the shared docs/ layout).
 name: SwitchBoard
 tagline: "Passes power through so you can switch it with low-power switches."
 repo: PunderWorks/SwitchBoard
@@ -46,8 +46,12 @@ links:
   parts: README.md#bill-of-materials
   bom: PCB/v1.x/production/switchboard-v1.1_bom.csv
   standoff: standoff/
-# Renders from the board repo until there are photos. Put a photo first when you have one.
+# Photos of the bare v1.1 board (what buyers get), from PCB/assets/ in the board repo, then the renders.
 images:
+  - src: ./images/switchboard-front-bare.jpg
+    alt: "The front of a bare SwitchBoard v1.1: blue solder mask, IN and OUT lever-terminal pads, the four-pin switch header marked B, S, G, and L, and the PunderWorks logo above \"24V 10A MAX\""
+  - src: ./images/switchboard-rear-bare.jpg
+    alt: "The back of a bare SwitchBoard v1.1, with the switch header key: B for battery positive, S for switch, G for ground, and L for LED positive"
   - src: ./images/switchboard-front.png
     alt: "Render of the front of SwitchBoard v1.1, marked 24 V 10 A max, with lever terminals for power in and out and a four-pin switch header"
     kind: render
