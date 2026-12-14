@@ -4,7 +4,7 @@ name: Power Distribution
 tagline: "Easy power distribution with WAGOs."
 repo: PunderWorks/PowerBoards
 revision: v1
-status: coming-soon
+status: available
 featured: false
 sortOrder: 90
 # Bare PCBs: the order buttons send each zip of gerbers and drill files to the

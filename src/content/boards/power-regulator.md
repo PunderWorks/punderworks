@@ -4,7 +4,7 @@ name: Power Regulator
 tagline: "A plug-in Pololu regulator feeding four lever-terminal outputs."
 repo: PunderWorks/PowerBoards
 revision: v1
-status: coming-soon
+status: available
 featured: false
 sortOrder: 100
 # Bare PCBs: the order buttons send each zip of gerbers and drill files to the
