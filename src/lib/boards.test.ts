@@ -13,7 +13,6 @@ import {
   githubUrl,
   landingBoards,
   lowestCost,
-  orderLabel,
   printableLinks,
   providerList,
   resolveRelated,
@@ -176,19 +175,6 @@ describe('orderSchema files', () => {
     expect(noRepo.error?.issues[0]?.path).toEqual(['repo']);
     const addOn = schema.safeParse({ ...base, addOns: [{ name: 'X', description: 'Y', orders: [bare] }] });
     expect(addOn.error?.issues[0]?.path).toEqual(['repo']);
-  });
-});
-
-describe('orderLabel', () => {
-  it('names the variant when there is one', () => {
-    expect(orderLabel({ kind: 'bare-pcb', provider: 'pcbway', variant: 'Inline' })).toBe(
-      'Bare PCB (Inline) · Order on PCBWay',
-    );
-  });
-
-  it('names the kind and the provider', () => {
-    expect(orderLabel({ kind: 'assembled', provider: 'pcbway' })).toBe('Assembled · Order on PCBWay');
-    expect(orderLabel({ kind: 'bare-pcb', provider: 'jlcpcb' })).toBe('Bare PCB · Order on JLCPCB');
   });
 });
 

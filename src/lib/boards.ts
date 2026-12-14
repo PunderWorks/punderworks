@@ -218,12 +218,6 @@ export function kindLabel(kind: OrderKind): string {
   return KIND_LABELS[kind];
 }
 
-/** Button text, e.g. "Assembled · Order on PCBWay" or "Bare PCB (Inline) · Order on JLCPCB". */
-export function orderLabel(order: { kind: OrderKind; provider: ProviderId; variant?: string | undefined }): string {
-  const variant = order.variant ? ` (${order.variant})` : '';
-  return `${kindLabel(order.kind)}${variant} · Order on ${providerName(order.provider)}`;
-}
-
 /** "~$45" or "~$7.50": always shown as an estimate. */
 export function formatCost(cost: { amount: number; currency: string }): string {
   const whole = Number.isInteger(cost.amount);
