@@ -46,8 +46,10 @@ links:
   parts: README.md#bill-of-materials
   bom: PCB/v1.x/production/switchboard-v1.1_bom.csv
   standoff: standoff/
-# Photos of the bare v1.1 board (what buyers get), from PCB/assets/ in the board repo, then the renders.
+# Photos from PCB/assets/ in the board repo: assembled, then the bare board buyers get, then the renders.
 images:
+  - src: ./images/switchboard-assembled.jpg
+    alt: "An assembled SwitchBoard v1.1: the white four-pin switch header at the top, the MOSFET and the 5 V regulator in the middle, and orange-lever WAGO terminals for power in on the left and out on the right"
   - src: ./images/switchboard-front-bare.jpg
     alt: "The front of a bare SwitchBoard v1.1: blue solder mask, IN and OUT lever-terminal pads, the four-pin switch header marked B, S, G, and L, and the PunderWorks logo above \"24V 10A MAX\""
   - src: ./images/switchboard-rear-bare.jpg

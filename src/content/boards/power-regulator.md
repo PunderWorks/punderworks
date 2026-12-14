@@ -48,6 +48,8 @@ links:
   bom: PCB/regulator/production/bom/
   standoff: standoffs/
 images:
+  - src: ./images/power-regulator-assembled.jpg
+    alt: "An assembled Power Regulator v1.0: the input lever terminal at the top right, four output lever terminals down the left, a Pololu regulator module plugged into its socket, and 5V written by hand in the VOUT box"
   - src: ./images/power-regulator-top.jpg
     alt: "The top of a bare Power Regulator v1.0 board, marked 9–32 V DC in and 6 A max total out, with the socket for the Pololu D42V55Fx regulator"
   - src: ./images/power-regulator-bottom.jpg
