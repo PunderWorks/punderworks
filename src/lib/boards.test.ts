@@ -1,6 +1,7 @@
 import { z } from 'astro/zod';
 import { describe, expect, it } from 'vitest';
 import {
+  addOnAnchor,
   boardLinks,
   boardSchema,
   buildLinks,
@@ -537,5 +538,20 @@ describe('boardSchema logo', () => {
 
   it('needs a src', () => {
     expect(schema.safeParse({ ...base, logo: { monochrome: true } }).success).toBe(false);
+  });
+});
+
+describe('addOnAnchor', () => {
+  it('makes a URL-safe anchor from the name', () => {
+    expect(addOnAnchor('XBee Carrier')).toBe('xbee-carrier');
+    expect(addOnAnchor('  Café / Relay #2 ')).toBe('cafe-relay-2');
+  });
+
+  it('rejects add-ons whose anchors clash or are empty', () => {
+    const addOn = (name: string) => ({ name, description: 'Y' });
+    const clash = schema.safeParse({ ...base, addOns: [addOn('XBee Carrier'), addOn('xbee carrier')] });
+    expect(clash.error?.issues[0]?.path).toEqual(['addOns', 1, 'name']);
+    expect(schema.safeParse({ ...base, addOns: [addOn('***')] }).success).toBe(false);
+    expect(schema.safeParse({ ...base, addOns: [addOn('XBee Carrier'), addOn('Relay')] }).success).toBe(true);
   });
 });
