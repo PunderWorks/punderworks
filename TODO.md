@@ -54,7 +54,9 @@ Standoffs shaped to the inside of the dome, as another option beside each board'
 A board's page shows **Coming soon** until it has at least one order link. Set `status: available` once it does.
 
 - [ ] Set up the PCBWay shared project for each board you'll sell assembled
-- [ ] Get a one-click bare-PCB order link (JLCPCB or PCBWay) for each board
+- [x] Bare-PCB order buttons for Power Distribution (both variants), Power Regulator, and SwitchBoard: they send the repo's gerber zip to PCBWay or JLCPCB (`files` in `orders`)
+- [ ] Click each of those buttons once on the live site, then set those four boards to `status: available`
+- [ ] Get a bare-PCB order option for each of the other boards
 - [ ] Add the links and estimated prices to each board's `orders`, with the date you checked the price (`asOf`)
 - [ ] Add the XBee Carrier's order links under the Snips add-on
 

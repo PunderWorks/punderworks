@@ -1,22 +1,47 @@
 ---
 import { formatAsOf, formatCost, orderLabel, type Order } from '../lib/boards';
+import { canUpload, fabOrder } from '../lib/fab-order';
+import { providerName } from '../lib/providers';
 
 interface Props {
   orders: readonly Order[];
+  /** The board's GitHub repo; orders with `files` are fetched from it. */
+  repo?: string | undefined;
   /** Secondary (outlined) buttons, for add-ons under the main board's buttons. */
   secondary?: boolean;
 }
 
-const { orders, secondary = false } = Astro.props;
+const { orders, repo, secondary = false } = Astro.props;
+
+/**
+ * An order with `files` is a button that sends them to the fab house (see
+ * src/lib/fab-order.ts). Without JavaScript it downloads the zip instead.
+ */
+const options = orders.map((order) => {
+  if (!order.files) return { order, href: order.url! };
+  if (!repo) throw new Error(`An order with files needs a repo (${orderLabel(order)})`);
+  const fab = fabOrder(order.provider, repo, order.files);
+  const name = providerName(order.provider);
+  return {
+    order,
+    href: fab.zipUrl,
+    fab: JSON.stringify(fab),
+    hint: canUpload(order.provider)
+      ? `Sends the board files to ${name} and opens your quote.`
+      : `Downloads the board files (${fab.fileName}) and opens ${name}'s quote page: drop the zip on it.`,
+  };
+});
 ---
 
 <ul class="options" role="list">
   {
-    orders.map((order) => (
+    options.map(({ order, href, fab, hint }) => (
       <li>
-        <a class:list={['button', { secondary }]} href={order.url}>
+        <a class:list={['button', { secondary }]} href={href} data-fab-order={fab}>
           {orderLabel(order)}
         </a>
+        {hint && <p class="hint">{hint}</p>}
+        {fab && <p class="status" role="status" data-fab-status />}
         {order.estimatedCost && (
           <p class="estimate">
             <b>{formatCost(order.estimatedCost)}</b> estimated, checked{' '}
@@ -28,6 +53,73 @@ const { orders, secondary = false } = Astro.props;
   }
 </ul>
 
+<script>
+  import { canUpload, fetchZip, uploadOrder, type FabOrder } from '../lib/fab-order';
+  import { PROVIDERS } from '../lib/providers';
+
+  for (const button of document.querySelectorAll<HTMLAnchorElement>('[data-fab-order]')) {
+    const order: FabOrder = JSON.parse(button.dataset.fabOrder!);
+    const status = button.parentElement?.querySelector<HTMLElement>('[data-fab-status]');
+    const say = (text: string) => status && (status.textContent = text);
+    let busy = false;
+
+    button.addEventListener('click', async (event) => {
+      event.preventDefault();
+      if (busy) return;
+      busy = true;
+      button.setAttribute('aria-disabled', 'true');
+      const { name, quoteUrl } = PROVIDERS[order.provider];
+      try {
+        if (canUpload(order.provider)) await upload(order, name, quoteUrl, say);
+        else await download(order, name, quoteUrl, say);
+      } finally {
+        busy = false;
+        button.removeAttribute('aria-disabled');
+      }
+    });
+  }
+
+  /**
+   * One click: a tab opens straight away (so pop-up blockers allow it) and is
+   * sent to the order page once the upload is done. If anything fails, it
+   * goes to the quote page and the zip downloads, so the buyer can carry on.
+   */
+  async function upload(order: FabOrder, name: string, quoteUrl: string, say: (t: string) => void) {
+    const tab = window.open('', '_blank');
+    if (tab) {
+      tab.opener = null;
+      tab.document.title = `Sending files to ${name}…`;
+      tab.document.body.textContent = `Sending the board files to ${name}…`;
+    }
+    const go = (url: string) => (tab ? tab.location.replace(url) : window.location.assign(url));
+    say(`Sending the board files to ${name}…`);
+    try {
+      go(await uploadOrder(order));
+      say(`Opened your ${name} quote.`);
+    } catch {
+      say(`${name} didn't take the upload, so the files are downloading instead.`);
+      go(quoteUrl);
+      await download(order, name, null, say);
+    }
+  }
+
+  /** Two clicks: open the quote page (when given) and download the zip for the buyer to drop on it. */
+  async function download(order: FabOrder, name: string, quoteUrl: string | null, say: (t: string) => void) {
+    if (quoteUrl) window.open(quoteUrl, '_blank', 'noopener');
+    try {
+      const url = URL.createObjectURL(await fetchZip(order));
+      const a = Object.assign(document.createElement('a'), { href: url, download: order.fileName });
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      say(`Downloaded ${order.fileName}. Drop it on ${name}'s quote page.`);
+    } catch {
+      // The plain link still works: the browser downloads the zip itself.
+      window.location.assign(order.zipUrl);
+      say(`Downloading ${order.fileName}. Drop it on ${name}'s quote page.`);
+    }
+  }
+</script>
+
 <style>
   .options {
     display: grid;
@@ -35,6 +127,22 @@ const { orders, secondary = false } = Astro.props;
     margin: var(--space-4) 0;
     padding: 0;
     list-style: none;
+  }
+
+  .hint,
+  .status {
+    margin: var(--space-2) 0 0;
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+
+  .status:empty {
+    display: none;
+  }
+
+  [aria-disabled='true'] {
+    cursor: progress;
+    opacity: 0.7;
   }
 
   .estimate {

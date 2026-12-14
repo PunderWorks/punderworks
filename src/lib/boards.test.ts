@@ -136,7 +136,56 @@ describe('boardSchema', () => {
   });
 });
 
+describe('orderSchema files', () => {
+  const files = {
+    path: 'PCB/regulator/production/regulator-v1.zip',
+    ref: 'de3b3dd',
+    width: 55.5,
+    height: 46,
+    layers: 2,
+  };
+  const bare = { kind: 'bare-pcb', provider: 'jlcpcb', files };
+  const board = (o: object, extra: object = {}) =>
+    schema.safeParse({ ...base, repo: 'PunderWorks/PowerBoards', orders: [o], ...extra });
+
+  it('accepts a bare-PCB order with files and a variant', () => {
+    const result = board({ ...bare, variant: 'Inline' });
+    expect(result.success).toBe(true);
+    expect(result.data?.orders[0]).toMatchObject({ files, variant: 'Inline' });
+  });
+
+  it('needs exactly one of url and files', () => {
+    expect(board({ kind: 'bare-pcb', provider: 'jlcpcb' }).success).toBe(false);
+    expect(board({ ...bare, url: 'https://jlcpcb.com/x' }).success).toBe(false);
+  });
+
+  it('only uploads files for a bare PCB', () => {
+    const result = board({ ...bare, kind: 'assembled' });
+    expect(result.error?.issues[0]?.path).toEqual(['orders', 0, 'files']);
+  });
+
+  it('needs a zip path, a size, and a whole layer count', () => {
+    expect(board({ ...bare, files: { ...files, path: 'PCB/gerbers/' } }).success).toBe(false);
+    expect(board({ ...bare, files: { ...files, path: '/abs.zip' } }).success).toBe(false);
+    expect(board({ ...bare, files: { ...files, width: 0 } }).success).toBe(false);
+    expect(board({ ...bare, files: { ...files, layers: 1.5 } }).success).toBe(false);
+  });
+
+  it('needs a repo for files, on the board or an add-on', () => {
+    const noRepo = schema.safeParse({ ...base, orders: [bare] });
+    expect(noRepo.error?.issues[0]?.path).toEqual(['repo']);
+    const addOn = schema.safeParse({ ...base, addOns: [{ name: 'X', description: 'Y', orders: [bare] }] });
+    expect(addOn.error?.issues[0]?.path).toEqual(['repo']);
+  });
+});
+
 describe('orderLabel', () => {
+  it('names the variant when there is one', () => {
+    expect(orderLabel({ kind: 'bare-pcb', provider: 'pcbway', variant: 'Inline' })).toBe(
+      'Bare PCB (Inline) · Order on PCBWay',
+    );
+  });
+
   it('names the kind and the provider', () => {
     expect(orderLabel({ kind: 'assembled', provider: 'pcbway' })).toBe('Assembled · Order on PCBWay');
     expect(orderLabel({ kind: 'bare-pcb', provider: 'jlcpcb' })).toBe('Bare PCB · Order on JLCPCB');
