@@ -124,6 +124,20 @@ export function addOnSchema<I extends z.ZodType>(image: () => I) {
 }
 
 /**
+ * An add-on's anchor on its main board's page: "XBee Carrier" -> "xbee-carrier".
+ * Fab-house project pages link to it, from outside this repo, so renaming an
+ * add-on breaks those links.
+ */
+export function addOnAnchor(name: string): string {
+  return name
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+/**
  * Board frontmatter. `image` comes from Astro's schema context in
  * content.config.ts; tests pass a stand-in.
  */
@@ -199,6 +213,16 @@ export function boardSchema<I extends z.ZodType>(image: () => I) {
       if (hasLinks && !board.repo) {
         ctx.addIssue({ code: 'custom', path: ['repo'], message: 'links and extras need a repo' });
       }
+      const anchors = board.addOns.map((a) => addOnAnchor(a.name));
+      anchors.forEach((anchor, i) => {
+        if (!anchor || anchors.indexOf(anchor) !== i) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['addOns', i, 'name'],
+            message: `Add-on names need distinct anchors; "${board.addOns[i]!.name}" gives "${anchor}"`,
+          });
+        }
+      });
       const hasFiles = [...board.orders, ...board.addOns.flatMap((a) => a.orders)].some((o) => o.files);
       if (hasFiles && !board.repo) {
         ctx.addIssue({ code: 'custom', path: ['repo'], message: 'orders with files need a repo' });
