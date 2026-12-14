@@ -1,5 +1,4 @@
 ---
-# TODO(Jess): add orders when the listing is up.
 name: Snips Controllers
 tagline: "Dual wireless controllers with powerful options."
 repo: PunderWorks/SnipsControllers
@@ -9,9 +8,13 @@ firmwareInstaller: https://punderworks.github.io/SnipsControllers/
 revision: v2
 logo:
   src: ./logos/snips.svg
-status: coming-soon
+status: available
 featured: true
 sortOrder: 30
+orders:
+  - kind: assembled
+    provider: pcbway
+    url: https://www.pcbway.com/project/shareproject/Snips_Controllers_Tiny_controllers_for_your_controlling_a_droid_80f3f5b7.html
 specs:
   - label: Controller
     value: ESP32-S3 module with an external antenna
