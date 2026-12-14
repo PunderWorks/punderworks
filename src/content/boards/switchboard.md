@@ -1,6 +1,5 @@
 ---
-# TODO(Jess): add docsRef (once the repo has the shared docs/ layout), orders,
-# and photos.
+# TODO(Jess): add docsRef (once the repo has the shared docs/ layout) and photos.
 name: SwitchBoard
 tagline: "Passes power through so you can switch it with low-power switches."
 repo: PunderWorks/SwitchBoard
@@ -8,6 +7,25 @@ revision: v1
 status: coming-soon
 featured: false
 sortOrder: 95
+# Bare PCBs: the order buttons send each zip of gerbers and drill files to the
+# fab house (src/lib/fab-order.ts). Width and height are the board size in mm.
+orders:
+  - kind: bare-pcb
+    provider: pcbway
+    files:
+      path: PCB/v1.x/production/switchboard-v1.1.zip
+      ref: switchboard-v1.1
+      width: 39.8
+      height: 39.6
+      layers: 2
+  - kind: bare-pcb
+    provider: jlcpcb
+    files:
+      path: PCB/v1.x/production/jlcpcb/switchboard-jlc-gerbers.zip
+      ref: switchboard-v1.1
+      width: 39.8
+      height: 39.6
+      layers: 2
 specs:
   - label: Input voltage
     value: 12–25.2 V (FLEX 24 V battery)

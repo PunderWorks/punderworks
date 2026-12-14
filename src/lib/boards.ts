@@ -19,12 +19,50 @@ export const costSchema = z.object({
   asOf: z.coerce.date(),
 });
 
-export const orderSchema = z.object({
-  kind: z.enum(ORDER_KINDS),
-  provider: z.enum(PROVIDER_IDS),
-  url: z.url({ protocol: /^https$/ }),
-  estimatedCost: costSchema.optional(),
+/**
+ * A bare board's fab files: a zip of gerbers and drill files in the board's
+ * repo, pinned to a tag or commit, plus what the fab house's quote form needs.
+ */
+export const fabFilesSchema = z.object({
+  /** Path to the zip in the board's repo. */
+  path: z.string().regex(/^[^/].*\.zip$/i, 'Expected a path to a .zip in the repo'),
+  /** Git tag or commit, so buyers always get the files for the revision on sale. */
+  ref: z.string().min(1),
+  /** Board size in mm. */
+  width: z.number().positive(),
+  height: z.number().positive(),
+  /** Copper layers. */
+  layers: z.number().int().positive(),
 });
+
+export type FabFiles = z.infer<typeof fabFilesSchema>;
+
+/**
+ * One way to buy a board: a `url` (such as a PCBWay shared project), or, for
+ * a bare PCB, `files` to send to the fab house's quote page.
+ */
+export const orderSchema = z
+  .object({
+    kind: z.enum(ORDER_KINDS),
+    provider: z.enum(PROVIDER_IDS),
+    /** Which board, when one page sells more than one (e.g. "Inline"). */
+    variant: z.string().min(1).optional(),
+    url: z.url({ protocol: /^https$/ }).optional(),
+    files: fabFilesSchema.optional(),
+    estimatedCost: costSchema.optional(),
+  })
+  .superRefine((order, ctx) => {
+    if (Boolean(order.url) === Boolean(order.files)) {
+      ctx.addIssue({ code: 'custom', path: ['url'], message: 'An order needs a url or files, not both' });
+    }
+    if (order.files && order.kind !== 'bare-pcb') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['files'],
+        message: 'Uploading files only orders a bare PCB; assembled orders need a url',
+      });
+    }
+  });
 
 export const IMAGE_KINDS = ['photo', 'render'] as const;
 export type ImageKind = (typeof IMAGE_KINDS)[number];
@@ -161,6 +199,10 @@ export function boardSchema<I extends z.ZodType>(image: () => I) {
       if (hasLinks && !board.repo) {
         ctx.addIssue({ code: 'custom', path: ['repo'], message: 'links and extras need a repo' });
       }
+      const hasFiles = [...board.orders, ...board.addOns.flatMap((a) => a.orders)].some((o) => o.files);
+      if (hasFiles && !board.repo) {
+        ctx.addIssue({ code: 'custom', path: ['repo'], message: 'orders with files need a repo' });
+      }
     });
 }
 
@@ -174,11 +216,6 @@ const KIND_LABELS: Record<OrderKind, string> = {
 
 export function kindLabel(kind: OrderKind): string {
   return KIND_LABELS[kind];
-}
-
-/** Button text, e.g. "Assembled · Order on PCBWay". */
-export function orderLabel(order: { kind: OrderKind; provider: ProviderId }): string {
-  return `${kindLabel(order.kind)} · Order on ${providerName(order.provider)}`;
 }
 
 /** "~$45" or "~$7.50": always shown as an estimate. */

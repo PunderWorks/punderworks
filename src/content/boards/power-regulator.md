@@ -1,6 +1,5 @@
 ---
-# TODO(Jess): add orders. No docs pages: the BOM and the README's
-# assembly steps are linked instead.
+# No docs pages: the BOM and the README's assembly steps are linked instead.
 name: Power Regulator
 tagline: "A plug-in Pololu regulator feeding four lever-terminal outputs."
 repo: PunderWorks/PowerBoards
@@ -8,6 +7,25 @@ revision: v1
 status: coming-soon
 featured: false
 sortOrder: 100
+# Bare PCBs: the order buttons send each zip of gerbers and drill files to the
+# fab house (src/lib/fab-order.ts). Width and height are the board size in mm.
+orders:
+  - kind: bare-pcb
+    provider: pcbway
+    files:
+      path: PCB/regulator/production/regulator-v1.zip
+      ref: de3b3dd8666f44064451dd29977c777d5a77d279
+      width: 55.5
+      height: 46
+      layers: 2
+  - kind: bare-pcb
+    provider: jlcpcb
+    files:
+      path: PCB/regulator/production/jlcpcb/regulator-gerbers.zip
+      ref: de3b3dd8666f44064451dd29977c777d5a77d279
+      width: 55.5
+      height: 46
+      layers: 2
 specs:
   - label: Input voltage
     value: 9–32 V (14–32 V with the 12 V module)

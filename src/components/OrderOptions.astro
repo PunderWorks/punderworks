@@ -1,44 +1,274 @@
 ---
-import { formatAsOf, formatCost, orderLabel, type Order } from '../lib/boards';
+/**
+ * The order box: a selector when a board comes more than one way (e.g.
+ * Standard / Inline, or Assembled / Bare PCB), then one button per provider,
+ * stacked, and a "How ordering works" popover.
+ *
+ * The selector works without JavaScript: it is a radio group, and CSS `:has()`
+ * hides the other options' buttons (browsers without `:has()` show them all).
+ * Orders with `files` send them to the fab house (src/lib/fab-order.ts);
+ * without JavaScript those buttons download the zip.
+ */
+import { formatAsOf, formatCost, type Order } from '../lib/boards';
+import { fabOrder } from '../lib/fab-order';
+import { buttonLabel, helpLines, orderGroups } from '../lib/order-options';
 
 interface Props {
   orders: readonly Order[];
-  /** Secondary (outlined) buttons, for add-ons under the main board's buttons. */
+  /** Unique on the page: names the selector's radio group and the help popover. */
+  id: string;
+  /** The board's GitHub repo; orders with `files` are fetched from it. */
+  repo?: string | undefined;
+  /** Outlined buttons only, for add-ons under the main board's buttons. */
   secondary?: boolean;
 }
 
-const { orders, secondary = false } = Astro.props;
+const { orders, id, repo, secondary = false } = Astro.props;
+
+const groups = orderGroups(orders).map((group) => ({
+  ...group,
+  buttons: group.orders.map((order) => {
+    if (!order.files) return { order, href: order.url! };
+    if (!repo) throw new Error(`An order with files needs a repo (${buttonLabel(order.provider)})`);
+    const fab = fabOrder(order.provider, repo, order.files);
+    return { order, href: fab.zipUrl, fab: JSON.stringify(fab) };
+  }),
+}));
+const many = groups.length > 1;
+const help = helpLines(orders);
+const hasBare = orders.some((o) => o.kind === 'bare-pcb');
+const hasCost = groups.some((g) => g.cost);
+const helpId = `${id}-help`;
+
+/** Hide every option's buttons but the checked one's. */
+const pickCss = many
+  ? groups
+      .map((_, i) => `#${id}:has(#${id}-${i}:checked) [data-panel]:not([data-panel="${i}"]){display:none}`)
+      .join('')
+  : '';
 ---
 
-<ul class="options" role="list">
+<div class="order-box" id={id}>
   {
-    orders.map((order) => (
-      <li>
-        <a class:list={['button', { secondary }]} href={order.url}>
-          {orderLabel(order)}
-        </a>
-        {order.estimatedCost && (
+    many && (
+      <fieldset class="picker">
+        <legend class="visually-hidden">Choose an option</legend>
+        {groups.map((group, i) => (
+          <>
+            <input type="radio" name={id} id={`${id}-${i}`} value={i} checked={i === 0} />
+            <label for={`${id}-${i}`}>{group.label}</label>
+          </>
+        ))}
+      </fieldset>
+    )
+  }
+
+  {
+    groups.map((group, i) => (
+      <div class="panel" data-panel={i}>
+        {group.cost && (
           <p class="estimate">
-            <b>{formatCost(order.estimatedCost)}</b> estimated, checked{' '}
-            {formatAsOf(order.estimatedCost.asOf)}. The final price depends on quantity and shipping.
+            <b>{formatCost(group.cost)}</b> estimated, checked {formatAsOf(group.cost.asOf)}
           </p>
         )}
-      </li>
+        <ul class="buttons" role="list">
+          {group.buttons.map(({ order, href, fab }, j) => (
+            <li>
+              <a class:list={['button', { secondary: secondary || j > 0 }]} href={href} data-fab-order={fab}>
+                <span data-label>{buttonLabel(order.provider)}</span>
+                {many && <span class="visually-hidden"> ({group.label})</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
     ))
   }
-</ul>
+
+  <p class="status" role="status" data-fab-status></p>
+
+  <button type="button" class="help-toggle" popovertarget={helpId}>
+    How ordering works <span class="help-icon" aria-hidden="true">?</span>
+  </button>
+  <div class="help" id={helpId} popover>
+    <h3>How ordering works</h3>
+    <ul>
+      {
+        help.map(({ label, text }) => (
+          <li>
+            <b>{label}</b> {text}
+          </li>
+        ))
+      }
+    </ul>
+    {hasBare && <p>For a bare PCB, choose options like quantity and solder mask color on the fab house's page.</p>}
+    {hasCost && <p>Prices are estimates. The final price depends on quantity and shipping.</p>}
+    <button type="button" class="button secondary" popovertarget={helpId} popovertargetaction="hide">
+      Close
+    </button>
+  </div>
+</div>
+
+{pickCss && <style is:inline set:html={pickCss} />}
+
+<script>
+  import { canUpload, fetchZip, uploadOrder, type FabOrder } from '../lib/fab-order';
+  import { PROVIDERS } from '../lib/providers';
+
+  for (const button of document.querySelectorAll<HTMLAnchorElement>('[data-fab-order]')) {
+    const order: FabOrder = JSON.parse(button.dataset.fabOrder!);
+    const label = button.querySelector<HTMLElement>('[data-label]')!;
+    const status = button.closest('.order-box')?.querySelector<HTMLElement>('[data-fab-status]');
+    const say = (text: string) => status && (status.textContent = text);
+    const idle = label.textContent;
+    let busy = false;
+
+    button.addEventListener('click', async (event) => {
+      event.preventDefault();
+      if (busy) return;
+      busy = true;
+      button.setAttribute('aria-disabled', 'true');
+      const { name, quoteUrl } = PROVIDERS[order.provider];
+      try {
+        if (canUpload(order.provider)) {
+          label.textContent = `Sending to ${name}…`;
+          await upload(order, name, quoteUrl, say);
+        } else {
+          await download(order, name, quoteUrl, say);
+        }
+      } finally {
+        label.textContent = idle;
+        busy = false;
+        button.removeAttribute('aria-disabled');
+      }
+    });
+  }
+
+  /**
+   * One click: a tab opens straight away (so pop-up blockers allow it) and is
+   * sent to the order page once the upload is done. If anything fails, it
+   * goes to the quote page and the zip downloads, so the buyer can carry on.
+   */
+  async function upload(order: FabOrder, name: string, quoteUrl: string, say: (t: string) => void) {
+    const tab = window.open('', '_blank');
+    if (tab) {
+      tab.opener = null;
+      tab.document.title = `Sending files to ${name}…`;
+      tab.document.body.textContent = `Sending the board files to ${name}…`;
+    }
+    const go = (url: string) => (tab ? tab.location.replace(url) : window.location.assign(url));
+    say('');
+    try {
+      go(await uploadOrder(order));
+    } catch {
+      go(quoteUrl);
+      await download(order, name, null, say);
+      say(`${name} didn't take the upload, so the files downloaded instead. Drop ${order.fileName} on ${name}'s quote page.`);
+    }
+  }
+
+  /** Two clicks: open the quote page (when given) and download the zip for the buyer to drop on it. */
+  async function download(order: FabOrder, name: string, quoteUrl: string | null, say: (t: string) => void) {
+    if (quoteUrl) window.open(quoteUrl, '_blank', 'noopener');
+    try {
+      const url = URL.createObjectURL(await fetchZip(order));
+      const a = Object.assign(document.createElement('a'), { href: url, download: order.fileName });
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch {
+      // The plain link still works: the browser downloads the zip itself.
+      window.location.assign(order.zipUrl);
+    }
+    say(`Drop ${order.fileName} on ${name}'s quote page to get your quote.`);
+  }
+</script>
 
 <style>
-  .options {
+  .order-box {
     display: grid;
-    gap: var(--space-4);
+    gap: var(--space-3);
     margin: var(--space-4) 0;
+    max-width: 24rem;
+  }
+
+  /* Segmented selector */
+  .picker {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .picker input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .picker label {
+    flex: 1;
+    padding: var(--space-2) var(--space-3);
+    border: 2px solid var(--color-line);
+    text-align: center;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .picker label + input + label {
+    margin-left: -2px;
+  }
+
+  .picker label:first-of-type {
+    border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+  }
+
+  .picker label:last-of-type {
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  }
+
+  .picker label:hover {
+    background: var(--color-tint);
+  }
+
+  .picker input:checked + label {
+    position: relative;
+    border-color: var(--color-link);
+    background: var(--color-tint);
+    color: var(--color-link);
+  }
+
+  .picker input:focus-visible + label {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  /* Stacked buttons */
+  .panel {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .buttons {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .estimate {
-    margin: var(--space-2) 0 0;
+  .buttons .button {
+    justify-content: center;
+    width: 100%;
+  }
+
+  [aria-disabled='true'] {
+    cursor: progress;
+    opacity: 0.7;
+  }
+
+  .estimate,
+  .status {
+    margin: 0;
     font-size: var(--text-sm);
     color: var(--color-muted);
   }
@@ -46,5 +276,64 @@ const { orders, secondary = false } = Astro.props;
   .estimate b {
     font: 600 var(--text-base) var(--font-mono);
     color: var(--color-ink);
+  }
+
+  .status:empty {
+    display: none;
+  }
+
+  /* Help */
+  .help-toggle {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-1) 0;
+    border: 0;
+    background: none;
+    color: var(--color-link);
+    font: inherit;
+    font-size: var(--text-sm);
+    cursor: pointer;
+  }
+
+  .help-toggle:hover {
+    text-decoration: underline;
+  }
+
+  .help-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  .help {
+    max-width: min(28rem, calc(100vw - 2 * var(--space-4)));
+    padding: var(--space-6);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-ink);
+  }
+
+  .help::backdrop {
+    background: rgb(0 0 0 / 0.3);
+  }
+
+  .help h3 {
+    margin-top: 0;
+  }
+
+  .help ul {
+    padding-left: var(--space-4);
+  }
+
+  .help li + li {
+    margin-top: var(--space-2);
   }
 </style>

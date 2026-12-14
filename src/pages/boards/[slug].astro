@@ -90,7 +90,7 @@ const printables = repo ? printableLinks(repo, links, extras, docsRef) : [];
           <h2 id="order-heading" class="visually-hidden">Order</h2>
           {
             orders.length > 0 ? (
-              <OrderOptions orders={orders} />
+              <OrderOptions id="order" orders={orders} repo={repo} />
             ) : (
               <p class="note">
                 {status === 'retired'
@@ -105,7 +105,7 @@ const printables = repo ? printableLinks(repo, links, extras, docsRef) : [];
           addOns.length > 0 && (
             <section class="addons" aria-labelledby="addons-heading">
               <h2 id="addons-heading">Add-ons</h2>
-              {addOns.map((addOn) => (
+              {addOns.map((addOn, i) => (
                 <div class="addon">
                   <h3>{addOn.name}</h3>
                   <p>{addOn.description}</p>
@@ -126,7 +126,7 @@ const printables = repo ? printableLinks(repo, links, extras, docsRef) : [];
                     </ul>
                   )}
                   {addOn.orders.length > 0 ? (
-                    <OrderOptions orders={addOn.orders} secondary />
+                    <OrderOptions id={`addon-${i}-order`} orders={addOn.orders} repo={repo} secondary />
                   ) : (
                     <p class="note">Not available to order yet.</p>
                   )}

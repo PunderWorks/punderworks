@@ -1,6 +1,5 @@
 ---
-# TODO(Jess): add orders. No docs pages: the BOM and the README's
-# assembly steps are linked instead.
+# No docs pages: the BOM and the README's assembly steps are linked instead.
 name: Power Distribution
 tagline: "Easy power distribution with WAGOs."
 repo: PunderWorks/PowerBoards
@@ -8,6 +7,45 @@ revision: v1
 status: coming-soon
 featured: false
 sortOrder: 90
+# Bare PCBs: the order buttons send each zip of gerbers and drill files to the
+# fab house (src/lib/fab-order.ts). Width and height are the board size in mm.
+orders:
+  - kind: bare-pcb
+    provider: pcbway
+    variant: Standard
+    files:
+      path: PCB/distribution/production/pd-v1.zip
+      ref: de3b3dd8666f44064451dd29977c777d5a77d279
+      width: 45.5
+      height: 37
+      layers: 2
+  - kind: bare-pcb
+    provider: jlcpcb
+    variant: Standard
+    files:
+      path: PCB/distribution/production/jlcpcb/distribution-gerbers.zip
+      ref: de3b3dd8666f44064451dd29977c777d5a77d279
+      width: 45.5
+      height: 37
+      layers: 2
+  - kind: bare-pcb
+    provider: pcbway
+    variant: Inline
+    files:
+      path: PCB/distribution-inline/production/pd-inline-v1.zip
+      ref: de3b3dd8666f44064451dd29977c777d5a77d279
+      width: 65.5
+      height: 24
+      layers: 2
+  - kind: bare-pcb
+    provider: jlcpcb
+    variant: Inline
+    files:
+      path: PCB/distribution-inline/production/jlcpcb/distribution-inline-gerbers.zip
+      ref: de3b3dd8666f44064451dd29977c777d5a77d279
+      width: 65.5
+      height: 24
+      layers: 2
 specs:
   - label: Current
     value: 17.5 A total (10 A to the UL/CSA rating)

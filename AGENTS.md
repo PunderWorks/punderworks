@@ -104,6 +104,15 @@ orders:                  # one entry per way to buy
     provider: jlcpcb
     url: https://...
     estimatedCost: { amount: 8, asOf: 2026-12-01 }
+  - kind: bare-pcb       # instead of url: send the board's fab files (bare PCBs only)
+    provider: pcbway
+    variant: Inline      # optional: which board, when one page sells more than one
+    files:
+      path: PCB/production/board.zip   # gerbers + drill files, in the board's repo
+      ref: v1.2.0        # tag or commit, like docsRef
+      width: 45.5        # board size in mm
+      height: 37
+      layers: 2
 repo: PunderWorks/CANBridge      # source of docs + design files (optional until the docs loader lands)
 docsRef: v1.2.0                  # git tag/commit to pull docs from and pin repo links to
 docsFrom: amidala                # instead of docsRef: share another board's docs
@@ -144,13 +153,18 @@ Freeform product description (Markdown).
 
 Rules:
 
-- At least one `orders` entry is required when `status: available`. Order buttons link to those URLs and nowhere else. Button labels come from the data (e.g. "Assembled · Order on PCBWay").
+- At least one `orders` entry is required when `status: available`. Order buttons link to those URLs and nowhere else.
+- **The order box** (`OrderOptions.astro`, logic in `src/lib/order-options.ts`): when a board comes more than one way, a segmented selector picks the option (by `kind` and `variant`, e.g. Standard / Inline or Assembled / Bare PCB), then the option's buttons stack, the first filled and the rest outlined. Buttons say only "Order on PCBWay"; what each one does goes in the "How ordering works" `?` popover, not on or under the button. The selector works without JavaScript (radios and CSS `:has()`).
+- **Bare PCBs without a shared project** use `files` instead of `url`: a zip of gerbers and drill files in the board's repo, pinned to a tag or commit. The button (`OrderOptions.astro`, logic in `src/lib/fab-order.ts`) fetches the zip from `raw.githubusercontent.com` and:
+  - **PCBWay, one click:** uploads it the way PCBWay's KiCad plugin does (`uploadUrl` in the provider map) and opens the filled-in order page from the reply. The reply's page must be on PCBWay's host. The upload address is undocumented, so if it fails, the buyer gets PCBWay's quote page and the zip instead.
+  - **JLCPCB, two clicks:** JLCPCB has no public upload for this (its API orders on the key holder's account), so the button downloads the zip and opens JLCPCB's quote page for the buyer to drop it on. Each board repo has a JLCPCB-specific zip in `production/jlcpcb/`; use that one.
+  - Without JavaScript, the button downloads the zip. Check that the zip exists at the ref before adding it; the build doesn't.
 - A daughter board that only makes sense with one main board is an `addOns` entry on that board, not a board of its own. It gets no grid card or page; its order buttons sit under the main board's.
 - Every image needs `alt` text; the schema rejects one without it. Boards with no image show a drawn placeholder chip.
 - **Images** live in `src/content/boards/images/` and are optimized at build time (`astro:assets`). Until a board has a photo, it uses the renders from its repo, marked `kind: render`: renders are shown whole and carry a "Render" tag, so buyers can tell them from the real board. Put a photo first in the list once there is one. A board page shows its images in a carousel with thumbnails (`Gallery.astro`); clicking the large image opens a full-size viewer with prev/next buttons, arrow keys, and swipe. Add-on images are thumbnails that open the same viewer. Without JavaScript, each image links to its full-size copy.
 - **Link order.** Every board page lists its links in the same order, set by `boardLinks` in `src/lib/boards.ts`: Documentation, Install firmware (or Firmware), Parts to buy, Assembly instructions, BOM, Source on GitHub, and File an issue (the repo's new-issue page). The standoff and `extras` follow under "Printable accessories" (`printableLinks`). Change the order there, never per page.
 - **Build links** (`links`, `extras`, and add-on `links`) need a `repo`. Every board with a printable standoff links it. Check that a path exists in the repo before adding it; the build doesn't.
-- Provider names, labels, and logos live in one provider map (`src/lib/providers.ts`), not in components or copy, so adding a provider means changing data, not code.
+- Provider names, quote pages, upload addresses, labels, and logos live in one provider map (`src/lib/providers.ts`), not in components or copy, so adding a provider means changing data, not code.
 - Show the estimated cost as an estimate, with its `asOf` date. Fab-house prices change and depend on quantity and shipping.
 - Docs are pinned to `docsRef`, so a build is reproducible and docs always match the board revision being sold. Don't build from `main`. Pin to a tag, or to a commit on the repo's `main`: a PR's branch commit disappears from `main` when the PR lands by rebase. The docs sidebar shows a full commit hash shortened to 7 characters.
 
