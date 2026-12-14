@@ -4,7 +4,7 @@ name: SwitchBoard
 tagline: "Passes power through so you can switch it with low-power switches."
 repo: PunderWorks/SwitchBoard
 revision: v1
-status: coming-soon
+status: available
 featured: false
 sortOrder: 95
 # Bare PCBs: the order buttons send each zip of gerbers and drill files to the
