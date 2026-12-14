@@ -205,6 +205,7 @@ docs/
 
 - **Assembled boards** are ordered from the board's **PCBWay shared project**.
 - **Bare PCBs** are ordered with a one-click link to **JLCPCB or PCBWay**.
+- **Only boards that need no assembly are sold as bare PCBs**: Power Distribution (both variants), Power Regulator, and SwitchBoard. A board that needs assembly is sold assembled only. Don't add a `bare-pcb` order to it.
 - The site itself takes no payments and has no checkout. The fab house handles payment, shipping, and returns, and the site should say so plainly.
 - PCBWay pays shared-project authors a commission (currently 10% of the PCB and SMT assembly amounts). It doesn't raise the buyer's price. **PunderWorks gives that commission to charity.** The FAQ explains this. **Exact wording is Jess's. Don't invent the policy details** (which charity, how often, etc.).
 - Assembly orders depend on an accurate BOM. Board pages offering assembly link to the BOM in the board repo, and docs note any parts the buyer has to source or solder themselves.
