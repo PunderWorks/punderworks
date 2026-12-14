@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Order } from './boards';
-import { buttonLabel, helpLines, howItWorks, orderGroups } from './order-options';
+import { buttonLabel, helpLines, howItWorks, orderGroups, quantityLine } from './order-options';
 
 const files = { path: 'a.zip', ref: 'v1', width: 10, height: 10, layers: 2 };
 const asOf = new Date('2026-12-01');
@@ -72,5 +72,14 @@ describe('helpLines', () => {
     const lines = helpLines([bare('pcbway', 'A'), bare('jlcpcb', 'A'), bare('pcbway', 'B'), assembled]);
     expect(lines.map((l) => l.label)).toEqual(['Order on PCBWay', 'Order on JLCPCB', 'Order on PCBWay']);
     expect(lines[2]!.text).toMatch(/assembled/);
+  });
+});
+
+describe('quantityLine', () => {
+  it('says how many to order, and why', () => {
+    expect(quantityLine({ count: 2, note: 'one for each controller' }, 'assembled')).toBe(
+      'Order 2 assembled boards, one for each controller.',
+    );
+    expect(quantityLine({ count: 3 }, 'bare-pcb')).toBe('Order 3 boards.');
   });
 });

@@ -11,6 +11,10 @@ logo:
 status: available
 featured: true
 sortOrder: 30
+# Each build is a pair: left and right controllers on the same PCB.
+quantity:
+  count: 2
+  note: one for each controller
 orders:
   - kind: assembled
     provider: pcbway
@@ -54,6 +58,9 @@ addOns:
     description: "A small daughter board that carries the XBee 3 radio, soldered to the back of Snips."
     note: "Needed if you're using XBee wireless."
     recommended: true
+    quantity:
+      count: 2
+      note: one for each controller
     orders:
       - kind: assembled
         provider: pcbway
