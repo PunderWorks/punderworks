@@ -29,7 +29,7 @@ Search the repo for `TODO(Jess)` to find the placeholder text that's left.
 
 Amidala and Amidala Lite link to the Amidala wiki. Snips pulls its docs from its repo (`docsLayout: custom`). The other boards with firmware or wiring have no docs yet.
 
-- [ ] Add `GITHUB_TOKEN` to the Worker's build variables (**Settings → Build → Variables and secrets**): Snips has a `docsRef`, so the build now calls the GitHub API
+- [x] Add `GITHUB_TOKEN` to the Worker's build variables (**Settings → Build → Variables and secrets**): Snips has a `docsRef`, so the build now calls the GitHub API
 - [x] Snips: docs pulled from `docs/` in its repo, pinned to a commit
 - [ ] For each of Droid Power Sense, Wireless CAN, Droid CAN Bridge, Vocalizer, and SwitchBoard, either:
   - add a `docs/` folder in its repo with `index`, `pinout`, `wiring`, `troubleshooting`, and optionally `firmware`, tag a release, and set `docsRef`, or
