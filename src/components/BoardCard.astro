@@ -27,15 +27,16 @@ const href = `/boards/${board.id}/`;
     </div>
     <p class="tagline">{tagline}</p>
     <div class="meta">
-      {
-        cost ? (
-          <span class="cost">
-            from <b>{formatCost(cost)}</b> <small>est.</small>
-          </span>
-        ) : (
-          <StatusBadge status={status} />
-        )
-      }
+      <span class="status">
+        {(!cost || status === 'early-access') && <StatusBadge status={status} />}
+        {
+          cost && (
+            <span class="cost">
+              from <b>{formatCost(cost)}</b> <small>est.</small>
+            </span>
+          )
+        }
+      </span>
       <a class="details" href={href}>
         Details<span class="visually-hidden"> about {name}</span>
       </a>
@@ -99,6 +100,13 @@ const href = `/boards/${board.id}/`;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     gap: var(--space-2);
   }
 

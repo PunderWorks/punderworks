@@ -1,11 +1,15 @@
 ---
-# TODO(Jess): add docsRef (once the repo has the shared docs/ layout) and orders.
+# TODO(Jess): add docsRef (once the repo has the shared docs/ layout).
 name: Droid Power Sense
 tagline: "Power sensing for droid builds."
 repo: PunderWorks/DroidPowerSense
 firmwareInstaller: https://punderworks.github.io/DroidPowerSense/
 revision: v1
-status: coming-soon
+status: early-access   # parts and firmware ready; a built board not yet fully tested
+orders:
+  - kind: assembled
+    provider: pcbway
+    url: https://www.pcbway.com/project/shareproject/Droid_Power_Sense_and_management_702b608c.html
 featured: false
 sortOrder: 50
 related: []

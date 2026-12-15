@@ -55,6 +55,8 @@ A board's page shows **Coming soon** until it has at least one order link. Set `
 
 - [ ] Set up the PCBWay shared project for each board you'll sell assembled
   - [x] Snips: shared project linked, and set to `status: available`
+  - [x] Droid Power Sense: shared project linked, and set to `status: early-access` until a built board is tested
+  - [ ] Droid Power Sense: move to `status: available` once tested
 - [x] Bare-PCB order buttons for Power Distribution (both variants), Power Regulator, and SwitchBoard: they send the repo's gerber zip to PCBWay or JLCPCB (`files` in `orders`)
 - [x] Set Power Distribution, Power Regulator, and SwitchBoard to `status: available`
 - [x] Click each of their order buttons once on the live site

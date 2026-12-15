@@ -96,6 +96,15 @@ const printables = repo ? printableLinks(repo, links, extras, docsRef) : [];
         <section class="order" aria-labelledby="order-heading">
           <h2 id="order-heading" class="visually-hidden">Order</h2>
           {
+            status === 'early-access' && (
+              <p class="early-access">
+                <b>Early access:</b> the parts and firmware are ready, but a built board hasn't been fully
+                tested yet. Think of it as a beta: expect rough edges, and <a href="/support/">let us know</a>{' '}
+                what you find.
+              </p>
+            )
+          }
+          {
             orders.length > 0 ? (
               <OrderOptions id="order" orders={orders} repo={repo} quantity={board.data.quantity} />
             ) : (
@@ -287,6 +296,16 @@ const printables = repo ? printableLinks(repo, links, extras, docsRef) : [];
     margin: var(--space-3) 0 0;
     padding: 0;
     list-style: none;
+  }
+
+  .early-access {
+    margin: 0 0 var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border: 1px dashed var(--color-link);
+    border-radius: var(--radius-sm);
+    background: var(--color-tint);
+    font-size: var(--text-sm);
+    max-width: 52ch;
   }
 
   .note {
