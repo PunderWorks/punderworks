@@ -68,6 +68,14 @@ export function helpLines(orders: readonly Order[]): { label: string; text: stri
   });
 }
 
+/**
+ * The notes on an option's orders, each once, in listed order: steps the
+ * buyer must not miss on the fab house's form. Shown above the buttons.
+ */
+export function orderNotes(orders: readonly Order[]): string[] {
+  return [...new Set(orders.flatMap((order) => (order.note ? [order.note] : [])))];
+}
+
 /** "Order 2 assembled boards, one for each controller." Above the buttons when a build needs more than one. */
 export function quantityLine(quantity: Quantity, kind: OrderKind): string {
   const what = kind === 'assembled' ? 'assembled boards' : 'boards';

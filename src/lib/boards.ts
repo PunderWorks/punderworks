@@ -50,6 +50,11 @@ export const orderSchema = z
     url: z.url({ protocol: /^https$/ }).optional(),
     files: fabFilesSchema.optional(),
     estimatedCost: costSchema.optional(),
+    /**
+     * A step the buyer must not miss on the fab house's form, e.g. "set
+     * Assembly side(s) to Both sides". Shown above the order buttons.
+     */
+    note: z.string().min(1).optional(),
   })
   .superRefine((order, ctx) => {
     if (Boolean(order.url) === Boolean(order.files)) {

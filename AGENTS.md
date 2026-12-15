@@ -107,6 +107,7 @@ orders:                  # one entry per way to buy
     provider: pcbway     # pcbway | jlcpcb; more may be added
     url: https://www.pcbway.com/project/shareproject/...
     estimatedCost: { amount: 45, asOf: 2026-12-01 }   # currency defaults to USD
+    note: "On PCBWay's order form, set Assembly side(s) to Both sides."   # optional: a step not to miss
   - kind: bare-pcb
     provider: jlcpcb
     url: https://...
@@ -163,7 +164,7 @@ Freeform product description (Markdown).
 Rules:
 
 - At least one `orders` entry is required when `status: available`. Order buttons link to those URLs and nowhere else.
-- **The order box** (`OrderOptions.astro`, logic in `src/lib/order-options.ts`): when a board comes more than one way, a segmented selector picks the option (by `kind` and `variant`, e.g. Standard / Inline or Assembled / Bare PCB), then the option's buttons stack, the first filled and the rest outlined. Buttons say only "Order on PCBWay"; what each one does goes in the "How ordering works" `?` popover, not on or under the button. The selector works without JavaScript (radios and CSS `:has()`).
+- **The order box** (`OrderOptions.astro`, logic in `src/lib/order-options.ts`): when a board comes more than one way, a segmented selector picks the option (by `kind` and `variant`, e.g. Standard / Inline or Assembled / Bare PCB), then the option's buttons stack, the first filled and the rest outlined. Buttons say only "Order on PCBWay"; what each one does goes in the "How ordering works" `?` popover, not on or under the button. The one exception is a step the buyer must not miss on the fab house's form, which the shared project doesn't carry over (Snips needs Assembly side(s) set to Both sides): that's an order's `note`, shown as an "Important:" callout above the buttons. Quote the form's own labels so buyers can find the setting. The selector works without JavaScript (radios and CSS `:has()`).
 - **Bare PCBs without a shared project** use `files` instead of `url`: a zip of gerbers and drill files in the board's repo, pinned to a tag or commit. The button (`OrderOptions.astro`, logic in `src/lib/fab-order.ts`) fetches the zip from `raw.githubusercontent.com` and:
   - **PCBWay, one click:** uploads it the way PCBWay's KiCad plugin does (`uploadUrl` in the provider map) and opens the filled-in order page from the reply. The reply's page must be on PCBWay's host. The upload address is undocumented, so if it fails, the buyer gets PCBWay's quote page and the zip instead.
   - **JLCPCB, two clicks:** JLCPCB has no public upload for this (its API orders on the key holder's account), so the button downloads the zip and opens JLCPCB's quote page for the buyer to drop it on. Each board repo has a JLCPCB-specific zip in `production/jlcpcb/`; use that one.
