@@ -11,13 +11,14 @@
  * Without JavaScript every image is a plain link to its full-size copy.
  * Navigation logic is in src/lib/gallery.ts.
  */
+import type { ImageKind } from '../lib/boards';
 import type { ImageMetadata } from 'astro';
 import { Image, getImage } from 'astro:assets';
 import BoardArt from './BoardArt.astro';
 import { positionLabel } from '../lib/gallery';
 
 interface Props {
-  images: { src: ImageMetadata; alt: string; kind: 'photo' | 'render' }[];
+  images: { src: ImageMetadata; alt: string; kind: ImageKind }[];
   /** Accessible name, e.g. "Snips Controllers images". */
   label: string;
   carousel?: boolean;

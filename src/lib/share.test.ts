@@ -85,5 +85,6 @@ describe('shareFit', () => {
     expect(shareFit({ kind: 'photo', width: 1800, height: 2400 })).toBe('contain');
     expect(shareFit({ kind: 'photo', width: 4000, height: 1000 })).toBe('contain');
     expect(shareFit({ kind: 'render', width: 2400, height: 1260 })).toBe('contain');
+    expect(shareFit({ kind: 'screenshot', width: 2400, height: 1260 })).toBe('contain');
   });
 });
