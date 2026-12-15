@@ -8,7 +8,7 @@
 import type { ImageMetadata } from 'astro';
 import Gallery from './Gallery.astro';
 import OrderOptions from './OrderOptions.astro';
-import { buildLinks, type BoardLinks, type Order, type Quantity } from '../lib/boards';
+import { buildLinks, type BoardLinks, type ImageKind, type Order, type Quantity } from '../lib/boards';
 
 interface Props {
   addOn: {
@@ -18,7 +18,7 @@ interface Props {
     recommended: boolean;
     quantity?: Quantity | undefined;
     orders: Order[];
-    images: { src: ImageMetadata; alt: string; kind: 'photo' | 'render' }[];
+    images: { src: ImageMetadata; alt: string; kind: ImageKind }[];
     links: BoardLinks;
   };
   anchor: string;

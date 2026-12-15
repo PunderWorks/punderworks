@@ -8,6 +8,7 @@ import type { APIRoute, GetStaticPaths, ImageMetadata } from 'astro';
 import { getCollection } from 'astro:content';
 import sharp from 'sharp';
 import { SHARE_HEIGHT, SHARE_WIDTH, shareFit } from '../../lib/share';
+import type { ImageKind } from '../../lib/boards';
 
 /** The site's light background (--color-bg), behind images shown whole. */
 const BACKGROUND = '#fcf9ff';
@@ -20,7 +21,7 @@ export const getStaticPaths = (async () => {
 }) satisfies GetStaticPaths;
 
 export const GET: APIRoute = async ({ props, params }) => {
-  const { src, kind } = props.image as { src: ImageMetadata; kind: 'photo' | 'render' };
+  const { src, kind } = props.image as { src: ImageMetadata; kind: ImageKind };
   // Astro sets the source file's path on imported images, though it isn't in the public type.
   const file = (src as ImageMetadata & { fsPath?: string }).fsPath;
   if (!file) throw new Error(`No source file for ${params.slug}'s share image`);

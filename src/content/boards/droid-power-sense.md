@@ -51,6 +51,15 @@ images:
   - src: ./images/droid-power-sense-back.png
     alt: "Render of the back of Droid Power Sense v1.1, with the PunderWorks logo and a marked heatsink area"
     kind: render
+  - src: ./images/droid-power-sense-amidala-dashboard.png
+    alt: "Amidala's power page with two Droid Power Sense boards: each circuit's battery voltage, output voltage, current, and charge, a small current graph, cut-off and restore buttons, and the SD-card power log"
+    kind: screenshot
+  - src: ./images/droid-power-sense-amidala-graph.png
+    alt: "One circuit in Amidala: a 15-minute graph of average and min-to-max current against battery voltage, with session peaks marked, and a list of the top peaks with what was running at the time"
+    kind: screenshot
+  - src: ./images/droid-power-sense-amidala-settings.png
+    alt: "A circuit's settings in Amidala: the battery preset and capacity, which parts of the droid the circuit powers, recent events, and advanced settings like the overcurrent limit and CAN node ID"
+    kind: screenshot
 ---
 
 Do you want more details about your battery levels and current draw? The Droid Power Sense board is your answer. It senses your droid's full battery levels, reads the current usage, and reports out on that data.

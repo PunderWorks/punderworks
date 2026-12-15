@@ -1,13 +1,14 @@
 ---
 /**
  * A board image, or a drawn placeholder chip when there is none yet.
- * Renders are shown whole (not cropped) and carry a "Render" tag.
+ * Renders and screenshots are shown whole (not cropped) and carry a tag.
  */
 import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
+import { imageTag, type ImageKind } from '../lib/boards';
 
 interface Props {
-  image?: { src: ImageMetadata; alt: string; kind: 'photo' | 'render' } | undefined;
+  image?: { src: ImageMetadata; alt: string; kind: ImageKind } | undefined;
   /** Rendered width in px, used for image sizing. */
   width: number;
   /** Load eagerly (for the main image above the fold). */
@@ -16,6 +17,7 @@ interface Props {
 
 const { image, width, eager = false } = Astro.props;
 const pins = [24, 36, 48, 60];
+const tag = image && imageTag(image.kind);
 ---
 
 <div class:list={['art', image?.kind]}>
@@ -30,7 +32,7 @@ const pins = [24, 36, 48, 60];
         widths={[width, width * 2]}
         sizes={`(max-width: ${width}px) 100vw, ${width}px`}
       />
-      {image.kind === 'render' && <span class="tag">Render</span>}
+      {tag && <span class="tag">{tag}</span>}
       </>
     ) : (
       <svg viewBox="0 0 84 84" role="img" aria-label="Photo coming soon">
@@ -73,7 +75,8 @@ const pins = [24, 36, 48, 60];
   }
 
   /* Renders come in many shapes (Snips is tall and narrow): show the whole board. */
-  .render :global(img) {
+  .render :global(img),
+  .screenshot :global(img) {
     object-fit: contain;
   }
 

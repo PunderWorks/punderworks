@@ -90,8 +90,23 @@ export const quantitySchema = z.object({
 
 export type Quantity = z.infer<typeof quantitySchema>;
 
-export const IMAGE_KINDS = ['photo', 'render'] as const;
+/**
+ * photo: the real board. render: a 3D render from the design files.
+ * screenshot: software the board works with, like its page in Amidala.
+ */
+export const IMAGE_KINDS = ['photo', 'render', 'screenshot'] as const;
 export type ImageKind = (typeof IMAGE_KINDS)[number];
+
+const IMAGE_TAGS: Record<ImageKind, string | undefined> = {
+  photo: undefined,
+  render: 'Render',
+  screenshot: 'Screenshot',
+};
+
+/** The tag on an image that isn't a photo of the board, so buyers can tell. */
+export function imageTag(kind: ImageKind): string | undefined {
+  return IMAGE_TAGS[kind];
+}
 
 /**
  * A board image. `kind: render` marks a 3D render from the design files, so

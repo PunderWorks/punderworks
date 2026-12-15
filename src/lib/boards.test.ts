@@ -6,6 +6,7 @@ import {
   boardSchema,
   buildLinks,
   compareBoards,
+  imageTag,
   isOrderable,
   docsBoardFor,
   externalDocsUrl,
@@ -602,5 +603,13 @@ describe('early access', () => {
     const result = schema.safeParse({ ...base, status: 'early-access' });
     expect(result.error?.issues[0]?.message).toBe('A board that is early-access needs at least one order option');
     expect(schema.safeParse({ ...base, status: 'early-access', orders: [order] }).success).toBe(true);
+  });
+});
+
+describe('imageTag', () => {
+  it('tags renders and screenshots, but not photos', () => {
+    expect(imageTag('photo')).toBeUndefined();
+    expect(imageTag('render')).toBe('Render');
+    expect(imageTag('screenshot')).toBe('Screenshot');
   });
 });

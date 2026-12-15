@@ -4,7 +4,7 @@
  * src/pages/share/[slug].jpg.ts draws the board images.
  */
 import { providerName, type ProviderId } from './providers';
-import { isOrderable, type BoardStatus, type OrderKind } from './boards';
+import { isOrderable, type BoardStatus, type ImageKind, type OrderKind } from './boards';
 
 export const SITE_NAME = "Jessica's PunderWorks";
 export const SITE_TAGLINE = 'Open-source droid PCBs at cost';
@@ -77,8 +77,8 @@ export const MAX_SHARE_CROP = 0.35;
  * little is lost; renders, and photos much taller or wider than the card, are
  * shown whole on the site's background instead.
  */
-export function shareFit(image: { kind: 'photo' | 'render'; width: number; height: number }): ShareFit {
-  if (image.kind === 'render') return 'contain';
+export function shareFit(image: { kind: ImageKind; width: number; height: number }): ShareFit {
+  if (image.kind !== 'photo') return 'contain';
   const card = SHARE_WIDTH / SHARE_HEIGHT;
   const aspect = image.width / image.height;
   const crop = aspect < card ? 1 - aspect / card : 1 - card / aspect;
