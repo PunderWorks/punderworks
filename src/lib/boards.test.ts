@@ -154,6 +154,12 @@ describe('orderSchema files', () => {
     expect(result.data?.orders[0]).toMatchObject({ files, variant: 'Inline' });
   });
 
+  it('takes an optional note, but not an empty one', () => {
+    const note = 'Set Assembly side(s) to Both sides.';
+    expect(board({ ...bare, note }).data?.orders[0]?.note).toBe(note);
+    expect(board({ ...bare, note: '' }).success).toBe(false);
+  });
+
   it('needs exactly one of url and files', () => {
     expect(board({ kind: 'bare-pcb', provider: 'jlcpcb' }).success).toBe(false);
     expect(board({ ...bare, url: 'https://jlcpcb.com/x' }).success).toBe(false);

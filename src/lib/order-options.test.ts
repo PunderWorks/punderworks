@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Order } from './boards';
-import { buttonLabel, helpLines, howItWorks, orderGroups, quantityLine } from './order-options';
+import { buttonLabel, helpLines, howItWorks, orderGroups, orderNotes, quantityLine } from './order-options';
 
 const files = { path: 'a.zip', ref: 'v1', width: 10, height: 10, layers: 2 };
 const asOf = new Date('2026-12-01');
@@ -81,5 +81,16 @@ describe('quantityLine', () => {
       'Order 2 assembled boards, one for each controller.',
     );
     expect(quantityLine({ count: 3 }, 'bare-pcb')).toBe('Order 3 boards.');
+  });
+});
+
+describe('orderNotes', () => {
+  it('lists each note once, in order, skipping orders without one', () => {
+    const note = (text: string): Order => ({ ...assembled, note: text });
+    expect(orderNotes([note('Both sides.'), assembled, note('Both sides.'), note('Black mask.')])).toEqual([
+      'Both sides.',
+      'Black mask.',
+    ]);
+    expect(orderNotes([assembled])).toEqual([]);
   });
 });

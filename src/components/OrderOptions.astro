@@ -11,7 +11,7 @@
  */
 import { formatAsOf, formatCost, type Order, type Quantity } from '../lib/boards';
 import { fabOrder } from '../lib/fab-order';
-import { buttonLabel, helpLines, orderGroups, quantityLine } from '../lib/order-options';
+import { buttonLabel, helpLines, orderGroups, orderNotes, quantityLine } from '../lib/order-options';
 
 interface Props {
   orders: readonly Order[];
@@ -34,6 +34,7 @@ const { orders, id, repo, quantity, secondary = false, compact = false } = Astro
 
 const groups = orderGroups(orders).map((group) => ({
   ...group,
+  notes: orderNotes(group.orders),
   buttons: group.orders.map((order) => {
     if (!order.files) return { order, href: order.url! };
     if (!repo) throw new Error(`An order with files needs a repo (${buttonLabel(order.provider)})`);
@@ -74,6 +75,11 @@ const pickCss = many
     groups.map((group, i) => (
       <div class="panel" data-panel={i}>
         {quantity && <p class="quantity">{quantityLine(quantity, group.orders[0]!.kind)}</p>}
+        {group.notes.map((note) => (
+          <p class="note">
+            <b>Important:</b> {note}
+          </p>
+        ))}
         {group.cost && (
           <p class="estimate">
             <b>{formatCost(group.cost)}</b> estimated, checked {formatAsOf(group.cost.asOf)}
@@ -302,6 +308,16 @@ const pickCss = many
   .quantity {
     margin: 0;
     font-weight: 700;
+  }
+
+  /* A step the buyer must not miss on the fab house's form. */
+  .note {
+    margin: 0;
+    padding: var(--space-2) var(--space-3);
+    background: var(--color-tint);
+    border-left: 3px solid var(--color-link);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-sm);
   }
 
   .estimate,

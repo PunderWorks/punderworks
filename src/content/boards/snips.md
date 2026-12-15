@@ -19,6 +19,8 @@ orders:
   - kind: assembled
     provider: pcbway
     url: https://www.pcbway.com/project/shareproject/Snips_Controllers_Tiny_controllers_for_your_controlling_a_droid_80f3f5b7.html
+    # Parts on both sides; the shared project doesn't carry that over to the order form.
+    note: "On PCBWay's order form, set Assembly side(s) to Both sides. It starts on Top side."
 specs:
   - label: Controller
     value: ESP32-S3 module with an external antenna
