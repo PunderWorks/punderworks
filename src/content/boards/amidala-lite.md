@@ -6,6 +6,9 @@ repo: PunderWorks/Amidala   # design files in PCB/v2.x-lite
 revision: v2
 docsFrom: amidala            # same firmware, fewer components
 firmwareInstaller: https://punderworks.github.io/Amidala/firmware-installer/
+logo:                        # same logo as Amidala
+  src: ./logos/amidala.png
+  monochrome: true           # black mark; inverted in dark mode
 status: coming-soon
 featured: false
 sortOrder: 20
