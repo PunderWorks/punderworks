@@ -50,6 +50,12 @@ describe('boardDescription', () => {
     );
   });
 
+  it('says when a board is in early access', () => {
+    expect(boardDescription({ tagline: 'Power sensing for droid builds.', status: 'early-access', orders })).toBe(
+      'Power sensing for droid builds. Early access, open source, at cost: order assembled on PCBWay.',
+    );
+  });
+
   it('says when a board is retired', () => {
     expect(boardDescription({ tagline: 'Old board.', status: 'retired', orders })).toBe(
       'Old board. Open source; no longer sold.',

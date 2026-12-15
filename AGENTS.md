@@ -96,7 +96,7 @@ These are the storefront entries. The board index page and the product pages are
 ---
 name: Droid CAN Bridge
 tagline: "One-line description of what it does"   # quote it if it contains ": "
-status: available        # available | coming-soon | retired
+status: available        # available | early-access | coming-soon | retired
 featured: false          # spotlight on the landing page
 sortOrder: 70            # position in the grid, lower first (default 100)
 quantity:                # optional: how many boards one build needs, if more than one
@@ -163,7 +163,8 @@ Freeform product description (Markdown).
 
 Rules:
 
-- At least one `orders` entry is required when `status: available`. Order buttons link to those URLs and nowhere else.
+- At least one `orders` entry is required when `status: available` or `early-access`. Order buttons link to those URLs and nowhere else.
+- **Early access** is like a beta: the board can be ordered and its parts and firmware are ready, but a built board hasn't been fully tested yet. It gets an "Early access" badge (shown on cards even when there's a price) and a short explanation above the order box. Move a board to `available` once Jess has tested it.
 - **The order box** (`OrderOptions.astro`, logic in `src/lib/order-options.ts`): when a board comes more than one way, a segmented selector picks the option (by `kind` and `variant`, e.g. Standard / Inline or Assembled / Bare PCB), then the option's buttons stack, the first filled and the rest outlined. Buttons say only "Order on PCBWay"; what each one does goes in the "How ordering works" `?` popover, not on or under the button. The one exception is a step the buyer must not miss on the fab house's form, which the shared project doesn't carry over (Snips needs Assembly side(s) set to Both sides): that's an order's `note`, shown as an "Important:" callout above the buttons. Quote the form's own labels so buyers can find the setting. The selector works without JavaScript (radios and CSS `:has()`).
 - **Bare PCBs without a shared project** use `files` instead of `url`: a zip of gerbers and drill files in the board's repo, pinned to a tag or commit. The button (`OrderOptions.astro`, logic in `src/lib/fab-order.ts`) fetches the zip from `raw.githubusercontent.com` and:
   - **PCBWay, one click:** uploads it the way PCBWay's KiCad plugin does (`uploadUrl` in the provider map) and opens the filled-in order page from the reply. The reply's page must be on PCBWay's host. The upload address is undocumented, so if it fails, the buyer gets PCBWay's quote page and the zip instead.

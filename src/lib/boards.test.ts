@@ -6,6 +6,7 @@ import {
   boardSchema,
   buildLinks,
   compareBoards,
+  isOrderable,
   docsBoardFor,
   externalDocsUrl,
   formatAsOf,
@@ -252,6 +253,7 @@ describe('githubUrl', () => {
 describe('statusLabel', () => {
   it('names each status for the page', () => {
     expect(statusLabel('available')).toBe('Available');
+    expect(statusLabel('early-access')).toBe('Early access');
     expect(statusLabel('coming-soon')).toBe('Coming soon');
     expect(statusLabel('retired')).toBe('Retired');
   });
@@ -263,6 +265,7 @@ describe('compareBoards', () => {
       { name: 'Retired', status: 'retired', sortOrder: 1 },
       { name: 'Zeta', status: 'available', sortOrder: 5 },
       { name: 'Soon', status: 'coming-soon', sortOrder: 0 },
+      { name: 'Beta', status: 'early-access', sortOrder: 0 },
       { name: 'Alpha', status: 'available', sortOrder: 5 },
       { name: 'First', status: 'available', sortOrder: 1 },
     ] as const;
@@ -270,6 +273,7 @@ describe('compareBoards', () => {
       'First',
       'Alpha',
       'Zeta',
+      'Beta',
       'Soon',
       'Retired',
     ]);
@@ -581,5 +585,22 @@ describe('boardSchema quantity', () => {
   it('rejects a count below two, or not whole', () => {
     expect(schema.safeParse({ ...base, quantity: { count: 1 } }).success).toBe(false);
     expect(schema.safeParse({ ...base, quantity: { count: 2.5 } }).success).toBe(false);
+  });
+});
+
+describe('early access', () => {
+  const order = { kind: 'assembled', provider: 'pcbway', url: 'https://www.pcbway.com/project/x' };
+
+  it('can be ordered, like an available board', () => {
+    expect(isOrderable('early-access')).toBe(true);
+    expect(isOrderable('available')).toBe(true);
+    expect(isOrderable('coming-soon')).toBe(false);
+    expect(isOrderable('retired')).toBe(false);
+  });
+
+  it('needs an order option', () => {
+    const result = schema.safeParse({ ...base, status: 'early-access' });
+    expect(result.error?.issues[0]?.message).toBe('A board that is early-access needs at least one order option');
+    expect(schema.safeParse({ ...base, status: 'early-access', orders: [order] }).success).toBe(true);
   });
 });

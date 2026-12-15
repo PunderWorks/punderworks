@@ -1,8 +1,17 @@
 import { z } from 'astro/zod';
 import { PROVIDER_IDS, providerName, type ProviderId } from './providers';
 
-export const BOARD_STATUSES = ['available', 'coming-soon', 'retired'] as const;
+/**
+ * `early-access` is like a beta: the board can be ordered, but a built one
+ * hasn't been fully tested yet.
+ */
+export const BOARD_STATUSES = ['available', 'early-access', 'coming-soon', 'retired'] as const;
 export type BoardStatus = (typeof BOARD_STATUSES)[number];
+
+/** Whether a board with this status can be ordered (and so must have orders). */
+export function isOrderable(status: BoardStatus): boolean {
+  return status === 'available' || status === 'early-access';
+}
 
 export const ORDER_KINDS = ['assembled', 'bare-pcb'] as const;
 export type OrderKind = (typeof ORDER_KINDS)[number];
@@ -206,11 +215,11 @@ export function boardSchema<I extends z.ZodType>(image: () => I) {
       related: z.array(z.string()).default([]),
     })
     .superRefine((board, ctx) => {
-      if (board.status === 'available' && board.orders.length === 0) {
+      if (isOrderable(board.status) && board.orders.length === 0) {
         ctx.addIssue({
           code: 'custom',
           path: ['orders'],
-          message: 'An available board needs at least one order option',
+          message: `A board that is ${board.status} needs at least one order option`,
         });
       }
       if (board.docsFrom && board.docsRef) {
@@ -360,10 +369,11 @@ export function printableLinks(
   ];
 }
 
-const STATUS_RANK: Record<BoardStatus, number> = { available: 0, 'coming-soon': 1, retired: 2 };
+const STATUS_RANK: Record<BoardStatus, number> = { available: 0, 'early-access': 1, 'coming-soon': 2, retired: 3 };
 
 const STATUS_LABELS: Record<BoardStatus, string> = {
   available: 'Available',
+  'early-access': 'Early access',
   'coming-soon': 'Coming soon',
   retired: 'Retired',
 };
@@ -378,7 +388,7 @@ interface Sortable {
   name: string;
 }
 
-/** Storefront order: available, then coming soon, then retired; then sortOrder, then name. */
+/** Storefront order: available, then early access, then coming soon, then retired; then sortOrder, then name. */
 export function compareBoards(a: Sortable, b: Sortable): number {
   return (
     STATUS_RANK[a.status] - STATUS_RANK[b.status] ||

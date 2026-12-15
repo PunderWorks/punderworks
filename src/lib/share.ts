@@ -4,7 +4,7 @@
  * src/pages/share/[slug].jpg.ts draws the board images.
  */
 import { providerName, type ProviderId } from './providers';
-import type { BoardStatus, OrderKind } from './boards';
+import { isOrderable, type BoardStatus, type OrderKind } from './boards';
 
 export const SITE_NAME = "Jessica's PunderWorks";
 export const SITE_TAGLINE = 'Open-source droid PCBs at cost';
@@ -53,8 +53,10 @@ export function boardDescription(board: {
 }): string {
   const tagline = /[.!?]$/.test(board.tagline) ? board.tagline : `${board.tagline}.`;
   const endings =
-    board.status === 'available' && board.orders.length > 0
-      ? [`Open source, at cost: ${howToOrder(board.orders)}.`, 'Open source, at cost.']
+    isOrderable(board.status) && board.orders.length > 0
+      ? board.status === 'early-access'
+        ? [`Early access, open source, at cost: ${howToOrder(board.orders)}.`, 'Early access, open source, at cost.']
+        : [`Open source, at cost: ${howToOrder(board.orders)}.`, 'Open source, at cost.']
       : board.status === 'retired'
         ? ['Open source; no longer sold.']
         : ['Open source, and coming soon at cost.', 'Coming soon.'];

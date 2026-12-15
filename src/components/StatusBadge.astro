@@ -27,4 +27,12 @@ const { status } = Astro.props;
     border-color: var(--color-link);
     color: var(--color-link);
   }
+
+  /* Orderable but untested, like a beta: same colour as Available, set apart
+     by a dashed border on a tinted fill. */
+  .early-access {
+    border: 1px dashed var(--color-link);
+    background: var(--color-tint);
+    color: var(--color-link);
+  }
 </style>
