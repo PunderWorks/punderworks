@@ -44,7 +44,11 @@ const href = `/boards/${board.id}/`;
 </article>
 
 <style>
+  /* The Details link stretches over the whole card (its ::after), so the
+     card is one click target but still a single link for keyboards and
+     screen readers. */
   .card {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
@@ -52,6 +56,16 @@ const href = `/boards/${board.id}/`;
     background: var(--color-surface);
     border: 1px solid var(--color-line);
     border-radius: var(--radius-lg);
+    transition: border-color 0.15s;
+  }
+
+  .card:hover {
+    border-color: var(--color-link);
+  }
+
+  .card:has(.details:focus-visible) {
+    outline: var(--focus-ring);
+    outline-offset: 3px;
   }
 
   .body {
@@ -99,5 +113,20 @@ const href = `/boards/${board.id}/`;
   .details {
     font-weight: 700;
     padding-block: var(--space-2);
+  }
+
+  .details::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .details:focus-visible {
+    outline: none;
+  }
+
+  .card:hover .details {
+    text-decoration-thickness: 3px;
   }
 </style>

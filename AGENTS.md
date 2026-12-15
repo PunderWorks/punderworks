@@ -79,7 +79,7 @@ The product and page plan lives in [PunderWorks-plan.md](PunderWorks-plan.md).
 | Route | Contents |
 | --- | --- |
 | `/` | What Jessica's PunderWorks is: DIY droid PCBs, all open source, at cost. Spotlight on Amidala and Snips, then a few of the latest boards. |
-| `/boards` | Grid of every board: photo, tagline, estimated cost, **Details** link. |
+| `/boards` | Grid of every board: photo, tagline, estimated cost, **Details** link. The whole card is clickable: the Details link stretches over it (`BoardCard.astro`), so each card is still a single link. |
 | `/boards/[slug]` | Photos, description, specs, order buttons, estimated cost, links to GitHub (firmware, BOM, assembly instructions) and the board's docs. |
 | `/docs/[board]/...` | Docs pulled from the board's repo. |
 | `/faq` | Built from the `faq` collection. |
