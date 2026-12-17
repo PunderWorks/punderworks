@@ -33,6 +33,13 @@ const cost = lowestCost(orders);
         Details<span class="visually-hidden"> about {name}</span>
       </a>
       {
+        board.id === 'amidala' && (
+          <a class="button secondary" href="/amidala/">
+            Explore Amidala
+          </a>
+        )
+      }
+      {
         cost && (
           <span class="cost">
             from <b>{formatCost(cost)}</b> <small>est.</small>

@@ -79,6 +79,7 @@ The product and page plan lives in [PunderWorks-plan.md](PunderWorks-plan.md).
 | Route | Contents |
 | --- | --- |
 | `/` | What Jessica's PunderWorks is: DIY droid PCBs, all open source, at cost. Spotlight on Amidala and Snips, then a few of the latest boards. |
+| `/amidala` | Marketing and feature tour for the Amidala firmware and hardware ecosystem, with light/dark UI screenshots, a complete feature accordion, and links to the live web demo and board pages. |
 | `/boards` | Grid of every board: photo, tagline, estimated cost, **Details** link. The whole card is clickable: the Details link stretches over it (`BoardCard.astro`), so each card is still a single link. |
 | `/boards/[slug]` | Photos, description, specs, order buttons, estimated cost, links to GitHub (firmware, BOM, assembly instructions) and the board's docs. |
 | `/docs/[board]/...` | Docs pulled from the board's repo. |
@@ -236,6 +237,7 @@ docs/
   | `public/apple-touch-icon.png` | The icon iPhones use when the site is saved to the home screen. Made once from `PunderWorks.svg`: the wordmark group removed, rendered with sharp, trimmed, and fitted into 144 px on a 180×180 `#fcf9ff` square. Regenerate it if the logo changes |
   | `PunderWorks-wordmark-color.svg` | Wordmark on its own, if a layout needs it |
   | `share-card.png` | The 1200 × 630 link-preview card for pages without their own image: the site lockup (with "Jessica's"), the trace divider, and "Open-source droid PCBs, at cost" in Belleza on `#fcf9ff`. Made once by screenshotting an HTML page in headless Chrome with the built site's fonts. Remake it if the logo or tagline changes |
+  | `amidala-share-card.png` | The 1200 × 630 link-preview card for `/amidala/`: the site lockup, Amidala mark, "Why not let your droid be run by the Queen?", Amidala V2 PCB render, and phone-first Droid Control preview |
   | `PunderWorks-black.svg`, `-white.svg` | Single-color lockups; fully vector |
 
 - **Site lockup:** the full logo with "Jessica's" set in Belleza over its empty top-left corner, tilted about 8.6° to match the wordmark. The overlay is HTML text sized in container units (`cqw`), so it scales with the logo; the logo file isn't touched. Use `Lockup.astro` rather than rebuilding it.

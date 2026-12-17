@@ -131,6 +131,22 @@ const printables = repo ? printableLinks(repo, links, extras, docsRef) : [];
         }
 
         {
+          (board.id === 'amidala' || board.id === 'amidala-lite') && (
+            <div class="amidala-tour">
+              <p>
+                <strong>See what Amidala runs:</strong> explore screenshots, capabilities, and the
+                live browser demo on the <a href="/amidala/">Amidala feature page</a>, or jump
+                straight into the{' '}
+                <a href="https://punderworks.github.io/Amidala/demo/" target="_blank" rel="noopener">
+                  live web UI demo
+                </a>
+                .
+              </p>
+            </div>
+          )
+        }
+
+        {
           allOrders.length > 0 && (
             <div class="fine-print">
               <p class="note">
@@ -284,6 +300,20 @@ const printables = repo ? printableLinks(repo, links, extras, docsRef) : [];
 
   .fine-print {
     margin-top: var(--space-6);
+  }
+
+  .amidala-tour {
+    margin-top: var(--space-6);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-sm);
+    background: var(--color-tint);
+    font-size: var(--text-sm);
+    max-width: 52ch;
+  }
+
+  .amidala-tour p {
+    margin: 0;
   }
 
   .addons h2 {

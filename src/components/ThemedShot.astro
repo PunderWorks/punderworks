@@ -1,0 +1,235 @@
+---
+/**
+ * Theme-aware UI screenshot with progressive-enhancement lightbox support.
+ * Swaps between dark and light screenshots via `[data-active-theme]` (with a
+ * `prefers-color-scheme` fallback before JS runs). Without JS, clicking opens
+ * the full-size WebP image directly.
+ */
+import type { ImageMetadata } from 'astro';
+import { Image, getImage } from 'astro:assets';
+
+interface Props {
+  dark: ImageMetadata;
+  light: ImageMetadata;
+  alt: string;
+  caption: string;
+  captionNote?: string;
+  demoHref?: string;
+  demoLabel?: string;
+  variant?: 'default' | 'tall' | 'phone';
+  eager?: boolean;
+  frame?: boolean;
+}
+
+const {
+  dark,
+  light,
+  alt,
+  caption,
+  captionNote,
+  demoHref,
+  demoLabel = 'Try in demo',
+  variant = 'default',
+  eager = false,
+  frame = true,
+} = Astro.props;
+
+const FULL_WIDTH = 1600;
+const [darkFull, lightFull] = await Promise.all([
+  getImage({ src: dark, width: Math.min(dark.width, FULL_WIDTH), format: 'webp' }),
+  getImage({ src: light, width: Math.min(light.width, FULL_WIDTH), format: 'webp' }),
+]);
+
+const widths = variant === 'phone' ? [320, 640] : [640, 1280];
+const sizes =
+  variant === 'phone' ? '(max-width: 48rem) 85vw, 320px' : '(max-width: 56rem) 100vw, 680px';
+const loading = eager ? 'eager' : 'lazy';
+const fetchpriority = eager ? 'high' : undefined;
+const showCaption = Boolean(captionNote || demoHref);
+---
+
+{
+  frame ? (
+    <figure class="shot-frame">
+      <a
+        class:list={[
+          'shot-btn',
+          variant === 'tall' && 'tall-crop',
+          variant === 'phone' && 'phone-shot',
+        ]}
+        href={darkFull.src}
+        data-shot
+        data-zoom-dark={darkFull.src}
+        data-zoom-light={lightFull.src}
+        data-caption={caption}
+      >
+        <Image
+          class="img-dark"
+          src={dark}
+          alt={alt}
+          widths={widths}
+          sizes={sizes}
+          loading={loading}
+          fetchpriority={fetchpriority}
+        />
+        <Image
+          class="img-light"
+          src={light}
+          alt={`${alt} (light theme)`}
+          widths={widths}
+          sizes={sizes}
+          loading={loading}
+          fetchpriority={fetchpriority}
+        />
+        <span class="shot-zoom-hint" aria-hidden="true">Click to zoom</span>
+        <span class="visually-hidden"> (opens full size)</span>
+      </a>
+      {showCaption && (
+        <figcaption class="shot-caption">
+          <span>{captionNote}</span>
+          {demoHref && (
+            <a href={demoHref} target="_blank" rel="noopener">
+              {demoLabel} ↗
+            </a>
+          )}
+        </figcaption>
+      )}
+    </figure>
+  ) : (
+    <a
+      class:list={[
+        'shot-btn',
+        variant === 'tall' && 'tall-crop',
+        variant === 'phone' && 'phone-shot',
+        'unframed',
+      ]}
+      href={darkFull.src}
+      data-shot
+      data-zoom-dark={darkFull.src}
+      data-zoom-light={lightFull.src}
+      data-caption={caption}
+    >
+      <Image
+        class="img-dark"
+        src={dark}
+        alt={alt}
+        widths={widths}
+        sizes={sizes}
+        loading={loading}
+        fetchpriority={fetchpriority}
+      />
+      <Image
+        class="img-light"
+        src={light}
+        alt={`${alt} (light theme)`}
+        widths={widths}
+        sizes={sizes}
+        loading={loading}
+        fetchpriority={fetchpriority}
+      />
+      <span class="shot-zoom-hint" aria-hidden="true">Click to zoom</span>
+      <span class="visually-hidden"> (opens full size)</span>
+    </a>
+  )
+}
+
+<style>
+  .shot-frame {
+    margin: 0;
+    padding: var(--space-3);
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 14px 36px light-dark(rgba(28, 16, 36, 0.08), rgba(0, 0, 0, 0.45));
+  }
+
+  .shot-btn {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    cursor: zoom-in;
+    position: relative;
+    text-decoration: none;
+  }
+
+  .shot-btn :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-sm);
+  }
+
+  .shot-btn.tall-crop :global(img) {
+    max-height: 520px;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  .shot-btn.phone-shot {
+    max-width: 310px;
+    margin-inline: auto;
+    border-radius: 1.35rem;
+    border: 2px solid var(--color-line);
+    padding: 0.4rem;
+    background: var(--color-bg);
+  }
+
+  .shot-btn.phone-shot.unframed {
+    max-width: none;
+    box-shadow: 0 12px 28px light-dark(rgba(28, 16, 36, 0.08), rgba(0, 0, 0, 0.45));
+  }
+
+  .shot-btn.phone-shot :global(img) {
+    aspect-ratio: 9 / 16;
+    object-fit: cover;
+    object-position: top;
+    border-radius: 1rem;
+  }
+
+  .shot-btn.phone-shot.unframed :global(img) {
+    aspect-ratio: 9 / 15;
+  }
+
+  .shot-zoom-hint {
+    position: absolute;
+    right: 0.65rem;
+    bottom: 0.65rem;
+    padding: 0.25rem 0.55rem;
+    border-radius: 999px;
+    background: rgba(11, 9, 16, 0.78);
+    color: #ffffff;
+    font: 600 0.72rem/1.2 var(--font-mono);
+    pointer-events: none;
+  }
+
+  .shot-caption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: var(--space-3);
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+
+  :global(:root[data-active-theme='dark']) .shot-btn :global(.img-light),
+  :global(:root[data-active-theme='light']) .shot-btn :global(.img-dark) {
+    display: none;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-active-theme])) .shot-btn :global(.img-light) {
+      display: none;
+    }
+  }
+
+  @media (prefers-color-scheme: light) {
+    :global(:root:not([data-active-theme])) .shot-btn :global(.img-dark) {
+      display: none;
+    }
+  }
+</style>
