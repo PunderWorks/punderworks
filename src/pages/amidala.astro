@@ -228,15 +228,12 @@ const hero = images[0];
 
   <section class="container section thanks" aria-labelledby="thanks-heading">
     <h2 id="thanks-heading">Special thanks</h2>
-    {
-      /*
-       * TODO(Jess): write the thanks. PR #60 drafted a heritage section saying
-       * Amidala began in 2021 from Mimir's (rimim) work on the ReelTwo
-       * ecosystem and Stealth controller workflows; check and reword before
-       * using any of it.
-       */
-    }
-    <p>Coming soon.</p>
+    <p>
+      Thank you to <a href="https://github.com/rimim">Mimir Reynisson</a> (aka Skelmir) for trusting me with
+      Amidala. Thank you to Chris James, creator of Stealth, for the inspiration, and thank you to
+      <a href="https://github.com/nvratmypost">Robert Stevenson</a> for your early adoption and beta testing.
+      May the force be with all of you!
+    </p>
   </section>
 
   <Viewer label="Amidala screenshots, full size" />
@@ -548,6 +545,6 @@ const hero = images[0];
   }
 
   .thanks p {
-    color: var(--color-muted);
+    max-width: 68ch;
   }
 </style>
