@@ -1,975 +1,283 @@
 ---
+/**
+ * The Amidala feature page. The copy lives in src/lib/amidala.ts and the
+ * boards come from the boards collection: those with `featurePage: /amidala/`
+ * are the ones to choose from, and Amidala's other `related` boards are its
+ * companions.
+ */
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import amidalaShareCard from '../../assets/amidala-share-card.png';
-import backupDark from '../assets/amidala/backup-dark.png';
-import backupLight from '../assets/amidala/backup-light.png';
-import commandsDark from '../assets/amidala/commands-dark.png';
-import commandsLight from '../assets/amidala/commands-light.png';
-import controllersDark from '../assets/amidala/controllers-dark.png';
-import controllersLight from '../assets/amidala/controllers-light.png';
-import droidControlDark from '../assets/amidala/droid-control-phone-dark.png';
-import droidControlLight from '../assets/amidala/droid-control-phone-light.png';
-import networkDark from '../assets/amidala/network-dark.png';
-import networkLight from '../assets/amidala/network-light.png';
-import powerDark from '../assets/amidala/power-dark.png';
-import powerLight from '../assets/amidala/power-light.png';
-import powerGraphDark from '../assets/amidala/power-graph-dark.png';
-import powerGraphLight from '../assets/amidala/power-graph-light.png';
-import safetyDark from '../assets/amidala/safety-dark.png';
-import safetyLight from '../assets/amidala/safety-light.png';
-import sequencesDark from '../assets/amidala/sequences-dark.png';
-import sequencesLight from '../assets/amidala/sequences-light.png';
-import soundsDark from '../assets/amidala/sounds-dark.png';
-import soundsLight from '../assets/amidala/sounds-light.png';
-import BoardArt from '../components/BoardArt.astro';
 import BoardCard from '../components/BoardCard.astro';
 import BoardLogo from '../components/BoardLogo.astro';
-import StatusBadge from '../components/StatusBadge.astro';
-import ThemedShot from '../components/ThemedShot.astro';
+import Showcase from '../components/amidala/Showcase.astro';
+import Shot from '../components/amidala/Shot.astro';
 import TraceDivider from '../components/TraceDivider.astro';
+import Viewer from '../components/Viewer.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { AMIDALA_DESCRIPTION, AMIDALA_SHARE_ALT } from '../lib/amidala';
-import { formatCost, lowestCost } from '../lib/boards';
+import {
+  AMIDALA_DESCRIPTION,
+  AMIDALA_SHARE_ALT,
+  FEATURE_LIST,
+  GEAR,
+  HERO_SHOT,
+  SHOWCASES,
+  TILES,
+  demoLink,
+} from '../lib/amidala';
+import { featureBoards, formatList, githubUrl, isOrderable, resolveRelated } from '../lib/boards';
 
+const PAGE = '/amidala/';
 const boards = await getCollection('boards');
-const byId = new Map(boards.map((b) => [b.id, b]));
-
-const amidala = byId.get('amidala');
-const amidalaLite = byId.get('amidala-lite');
-if (!amidala || !amidalaLite) {
-  throw new Error('Expected amidala and amidala-lite entries in the boards collection');
+const amidala = boards.find((b) => b.id === 'amidala');
+if (!amidala?.data.demoUrl || !amidala.data.repo) {
+  throw new Error('The Amidala page needs the amidala board, with a demoUrl and a repo');
 }
+const { demoUrl, firmwareInstaller, repo, logo, images } = amidala.data;
 
-const ecosystemSlugs = ['snips', 'droid-power-sense', 'vocalizer', 'droid-can-bridge'] as const;
-const ecosystemBoards = ecosystemSlugs.map((slug) => {
-  const entry = byId.get(slug);
-  if (!entry) throw new Error(`Expected ${slug} entry in the boards collection`);
-  return entry;
-});
-
-const amidalaCost = lowestCost(amidala.data.orders);
-const liteCost = lowestCost(amidalaLite.data.orders);
-
-const DEMO_URL = 'https://punderworks.github.io/Amidala/demo/';
-const INSTALLER_URL = amidala.data.firmwareInstaller ?? 'https://punderworks.github.io/Amidala/firmware-installer/';
+const choices = featureBoards(boards, PAGE);
+const companions = resolveRelated(amidala.id, amidala.data.related, boards).filter(
+  (b) => !choices.includes(b) && b.data.status !== 'retired',
+);
+const choiceLinks = choices.map((b) => ({ name: b.data.name, href: `/boards/${b.id}/` }));
+const orderable = choices.some((b) => isOrderable(b.data.status));
+const hero = images[0];
 ---
 
-<BaseLayout
-  title="Amidala"
-  description={AMIDALA_DESCRIPTION}
-  image={{ path: amidalaShareCard.src, alt: AMIDALA_SHARE_ALT }}
->
-  <!-- 1. Hero -->
+<BaseLayout title="Amidala" description={AMIDALA_DESCRIPTION} image={{ path: amidalaShareCard.src, alt: AMIDALA_SHARE_ALT }}>
   <section class="container hero" aria-labelledby="hero-heading">
-    <div>
-      {
-        amidala.data.logo && (
-          <div class="amidala-mark">
-            <BoardLogo logo={amidala.data.logo} size={46} />
-          </div>
-        )
-      }
-      <span class="eyebrow">Open Source (GPL-2) · Zero Accounts · Open Hardware at Cost</span>
+    <div class="hero-copy">
+      {logo && <BoardLogo logo={logo} size={46} />}
       <h1 id="hero-heading">Why not let your droid be run by the Queen?</h1>
       <p class="lede">
-        Amidala is an open-source ESP32-S3 control system that puts drive, dome, sound, servos,
-        multi-track sequences, CAN power telemetry, and multi-board choreography into a browser UI
-        hosted right on your droid.
+        Amidala is open-source firmware for driving and running your droid, and the board built to run it.
+        Set it up and drive it from your phone: it hosts its own Wi-Fi and web page, with no app or account.
       </p>
       <div class="cta">
-        <a class="button" href={DEMO_URL} target="_blank" rel="noopener">Launch Live Demo →</a>
-        <a class="button secondary" href="#boards">Explore Boards</a>
-        <a class="button ghost" href={INSTALLER_URL} target="_blank" rel="noopener">Flash Over USB</a>
+        <a class="button" href={demoUrl} target="_blank" rel="noopener">Try the live demo ↗</a>
+        <a class="button secondary" href="#boards">See the boards</a>
       </div>
-      <ul class="hero-meta">
-        <li>Runs 100% locally — no internet or app store</li>
-        <li>No logins, subscriptions, or proprietary lock-in</li>
-        <li>Order boards directly at cost from PCBWay</li>
-      </ul>
+      <p class="note">The demo runs the real web interface in your browser. No hardware needed.</p>
     </div>
-
-    <div class="hero-stage">
-      <div class="hero-stage-grid">
-        <div class="hero-board-card">
-          {
-            amidala.data.images[0] && (
-              <Image
-                src={amidala.data.images[0].src}
-                alt={amidala.data.images[0].alt}
-                width={420}
-                widths={[420, 840]}
-                sizes="(max-width: 56rem) 100vw, 420px"
-                loading="eager"
-                fetchpriority="high"
-              />
-            )
-          }
-          <div class="hero-board-cap">Amidala V2 · ESP32-S3 · XBee 3 · CAN · Audio DAC</div>
-        </div>
-        <div class="hero-phone-card">
-          <ThemedShot
-            dark={droidControlDark}
-            light={droidControlLight}
-            alt="Amidala Droid Control running on a phone"
-            caption="Droid Control — Phone View"
-            variant="phone"
-            eager={true}
-            frame={false}
-          />
-        </div>
-      </div>
-      <div class="hero-desktop-strip">
-        <div>
-          <strong>Click-around V2 Live Demo</strong>
-          <span>Try Snips controller mapping, Sequence Builder, and Power graphs right in your browser.</span>
-        </div>
-        <a class="button secondary" href={DEMO_URL} target="_blank" rel="noopener">Try It Live →</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- 2. Three Pillars -->
-  <section class="container" aria-label="Why Amidala">
-    <ul class="points" role="list">
-      <li>
-        <h2>100% open source (GPL-2)</h2>
-        <p>
-          Every line of firmware, Stackup KDL schematic, KiCad board layout, BOM, and 3D-printable
-          solder jig is on GitHub. Read it, fork it, and modify it to match your droid.
-        </p>
-      </li>
-      <li>
-        <h2>Open hardware, at cost</h2>
-        <p>
-          Boards are ordered straight from PCBWay with zero markup from PunderWorks, and
-          shared-project commissions go to charity. Never locked behind proprietary hardware.
-        </p>
-      </li>
-      <li>
-        <h2>Works with the gear you have</h2>
-        <p>
-          Mix and match Snips, Stealth, Bluetooth gamepads, RC receivers, RoboClaw, Sabertooth,
-          RoboteQ, HCR Vocalizers, Maestro, and CAN boards—all configurable without editing code.
-        </p>
-      </li>
-    </ul>
-  </section>
-
-  <!-- 3. Interactive Live Demo Band -->
-  <section class="container" aria-labelledby="demo-heading">
-    <div class="demo-band">
-      <div>
-        <h2 id="demo-heading">Try the real web UI right now — no hardware needed</h2>
-        <p>
-          Our static live demo runs the exact same web interface compiled into the firmware, backed
-          by a sandboxed V2 simulator with playable synthesized R2 sounds and sample telemetry.
-          Change settings, drag sequences, and explore every screen before you build.
-        </p>
-      </div>
-      <div class="demo-quicklinks">
-        <a class="demo-chip" href={`${DEMO_URL}droid-control/`} target="_blank" rel="noopener">Droid Control ↗</a>
-        <a class="demo-chip" href={`${DEMO_URL}config/controllers/`} target="_blank" rel="noopener">Controllers ↗</a>
-        <a class="demo-chip" href={`${DEMO_URL}sequences/`} target="_blank" rel="noopener">Sequences ↗</a>
-        <a class="demo-chip" href={`${DEMO_URL}network/`} target="_blank" rel="noopener">CAPI &amp; CAN ↗</a>
-        <a class="demo-chip" href={`${DEMO_URL}power/`} target="_blank" rel="noopener">Power Telemetry ↗</a>
-      </div>
-    </div>
-  </section>
-
-  <div class="container"><TraceDivider /></div>
-
-  <!-- 4. Signature Showcases -->
-  <section class="container" aria-labelledby="experience-heading">
-    <header class="section-header">
-      <h2 id="experience-heading">Everything your droid can do, from one interface</h2>
-      <p>
-        Configure every button, build synchronized shows, discover companion boards over CAN or WCB,
-        and monitor power without touching an SD card or recompiling firmware.
-      </p>
-    </header>
-
-    <!-- 4.1 Droid Control (Phone First) -->
-    <article class="showcase">
-      <div class="showcase-copy">
-        <span class="kicker">Phone-First Control</span>
-        <h3>Run the whole show from your pocket</h3>
-        <p class="lead">
-          Connect to Amidala's own Wi-Fi network from any phone, tablet, or laptop. Triggers, dome
-          motion, multi-track sequences, and instant E-Stop are one tap away at events.
-        </p>
-        <ul class="bullet-list">
-          <li><strong>Favorites &amp; Custom Gadgets:</strong> Pin your go-to emotes, panels, and multi-action gadgets to fast tap grids organized automatically by subsystem.</li>
-          <li><strong>Live Dome Targeting:</strong> Turn the dome to an exact heading, home to your Hall sensor, or test random autonomy right from the page.</li>
-          <li><strong>One-Tap Sequence Launcher:</strong> Trigger choreographed sequences mid-interaction, or stop everything cleanly if a crowd steps in.</li>
-          <li><strong>Always-On E-Stop Header:</strong> Every page keeps Emergency Stop within thumb reach and adapts smoothly to light and dark modes.</li>
-        </ul>
-        <div class="cta">
-          <a class="button secondary" href={`${DEMO_URL}droid-control/`} target="_blank" rel="noopener">
-            Open Droid Control Demo ↗
-          </a>
-        </div>
-      </div>
-      <div class="showcase-media">
-        <ThemedShot
-          dark={droidControlDark}
-          light={droidControlLight}
-          alt="Droid Control mobile interface showing volume slider, Favorites grid, Dome, Sequences, Gadgets tabs, and E-Stop button"
-          caption="Droid Control — Phone View (adapts to light and dark mode)"
-          captionNote="Droid Control · Phone layout"
-          demoHref={`${DEMO_URL}droid-control/`}
-          variant="phone"
-        />
-      </div>
-    </article>
-
-    <!-- 4.2 Visual Controllers -->
-    <article class="showcase reverse">
-      <div class="showcase-copy">
-        <span class="kicker">Visual Button Mapping</span>
-        <h3>Every button does four things — mapped on a live diagram</h3>
-        <p class="lead">
-          No spreadsheet guesswork or cryptic config files. Click any switch or button directly on
-          a top-down diagram of your controller to assign commands, sounds, sequences, or safety actions.
-        </p>
-        <ul class="bullet-list">
-          <li><strong>Four Layers Per Input:</strong> Bind single press, double press, long press, and hold-Alt actions on every button—plus conflict checks so inputs never collide silently.</li>
-          <li><strong>Paired L / R Ergonomics:</strong> Switch cleanly between Left (Dome) and Right (Drive) controllers, including under-finger trigger cutouts on Snips.</li>
-          <li><strong>Analog Triggers &amp; Stick Gestures:</strong> Map Snips analog triggers and PS triggers smoothly to dome speed, accelerator, pie-panel opening percent, or servo sweep, plus custom dome-stick gestures (e.g., Up–Up–Down).</li>
-          <li><strong>RC Aux Switches Included:</strong> Toggle 2-position and 3-position transmitter channels with configurable thresholds and a live PPM channel monitor.</li>
-        </ul>
-        <div class="chip-row">
-          <span class="chip">Snips (XBee 3)</span>
-          <span class="chip">Stealth / XBee Pocket</span>
-          <span class="chip">Bluetooth Gamepad</span>
-          <span class="chip">Analog RC (PPM)</span>
-        </div>
-      </div>
-      <div class="showcase-media">
-        <ThemedShot
-          dark={controllersDark}
-          light={controllersLight}
-          alt="Controllers configuration page with interactive Snips top-down diagram on the left and button action assignments on the right"
-          caption="Visual Controller Mapping — Snips L/R interactive SVG diagram and 4-layer action assignments"
-          captionNote="Visual Controller Editor · Snips mode shown"
-          demoHref={`${DEMO_URL}config/controllers/`}
-        />
-      </div>
-    </article>
-
-    <!-- 4.3 Sequence Builder -->
-    <article class="showcase">
-      <div class="showcase-copy">
-        <span class="kicker">Multi-Track Choreography</span>
-        <h3>A real timeline editor, hosted on the droid</h3>
-        <p class="lead">
-          Choreograph sound clips, dome rotation, servo panels, body lights, and serial commands on
-          a visual timeline with zero external software required.
-        </p>
-        <ul class="bullet-list">
-          <li><strong>Audio + Up to 7 Animation Tracks:</strong> Drag WAVs, HCR emotes, CAPI commands, dome moves, and serial strings from the collapsible Asset Bin onto synchronized lanes.</li>
-          <li><strong>Precision Servo Timing:</strong> Stretch servo clip durations right on the track, pick easing curves, snap to the playhead, or use the Track Select Forward tool to shift an entire section.</li>
-          <li><strong>Live-on-Droid Safety Toggle:</strong> Preview animations cleanly on your screen while keeping servos and motors parked, or arm <em>Live on Droid</em> to test on hardware.</li>
-          <li><strong>Saved as Commands &amp; Sequences:</strong> Stored in SD card <code>/sequences.txt</code> and bindable straight to controller buttons or Droid Control.</li>
-        </ul>
-        <div class="cta">
-          <a class="button secondary" href={`${DEMO_URL}sequences/`} target="_blank" rel="noopener">
-            Open Sequence Builder ↗
-          </a>
-        </div>
-      </div>
-      <div class="showcase-media">
-        <ThemedShot
-          dark={sequencesDark}
-          light={sequencesLight}
-          alt="Sequence Builder showing asset bin tabs, playhead toolbar, Audio track, Dome Panels, Lights and Periscope, and Dome Motion tracks"
-          caption="Sequence Builder — Asset bin, zoomable timeline, playhead snapping, audio track, and parallel animation tracks"
-          captionNote="Timeline Sequence Builder · SD-backed choreography"
-          demoHref={`${DEMO_URL}sequences/`}
-        />
-      </div>
-    </article>
-
-    <!-- 4.4 Capabilities API & Networking -->
-    <article class="showcase reverse">
-      <div class="showcase-copy">
-        <span class="kicker">Capabilities API (CAPI) · CAN Bus · WCB Mesh</span>
-        <h3>Plug in a board. Amidala already knows its buttons.</h3>
-        <p class="lead">
-          Instead of hunting down baud rates, command cheat-sheets, and channel numbers across
-          five sketches, companion boards introduce themselves automatically over{' '}
-          <a href="https://github.com/PunderWorks/CapabilitiesAPI" target="_blank" rel="noopener">Capabilities API</a>.
-        </p>
-        <ul class="bullet-list">
-          <li><strong>Self-Describing Hardware:</strong> Boards built with the open C++ or Rust CAPI library report their servos (with min/max/speed and labels), commands, and prefixes like <code>DM:</code> or <code>#AP</code>—populated straight into Amidala's Servo and Command pickers.</li>
-          <li><strong>Longest-Prefix Command Routing:</strong> Send any command from a sequence, button, or monitor; Amidala automatically routes it to the right board over Main Serial, WCB ESP-NOW mesh, or CAN bus.</li>
-          <li><strong>DroneCAN + Over-the-Bus OTA:</strong> V2 connects via locking JST-XH 1 Mbps CAN (powered by <code>PunderCAN</code>), inspects node health, broadcasts hardware motion permits, and flashes compatible CAN daughter boards right from the Network page.</li>
-          <li><strong>Serial Bridge Fallback:</strong> Legacy serial, I2C, and Maestro devices work seamlessly alongside CAPI boards—nothing stops you from mixing hardware.</li>
-        </ul>
-      </div>
-      <div class="showcase-media">
-        <ThemedShot
-          dark={networkDark}
-          light={networkLight}
-          alt="Network page displaying AstroPixels Plus, Body Controller, Periscope Lifter CAPI boards, CAN bus node status, safety motion permit, and command route prefixes"
-          caption="Network & Capabilities API — Registered CAPI boards, CAN bus node health, safety motion permit, and automatic command routes"
-          captionNote="Network · CAPI Discovery, CAN Bus, and Command Routing"
-          demoHref={`${DEMO_URL}network/`}
-          variant="tall"
-        />
-      </div>
-    </article>
-
-    <!-- 4.5 Power Telemetry (Accessible Tab Switcher) -->
-    <section class="section" aria-labelledby="power-heading">
-      <header class="section-header">
-        <h2 id="power-heading">Real-time power telemetry &amp; automatic battery protection</h2>
-        <p>
-          Pair Amidala with <a href="/boards/droid-power-sense/">Droid Power Sense</a> over CAN or
-          serial to track every amp in your droid, correlate current spikes with commands, and
-          automatically park motors before a pack is damaged.
-        </p>
-      </header>
-
-      <div class="tabs-card" data-tabs>
-        <div class="tablist" role="tablist" aria-label="Power telemetry views">
-          <button type="button" role="tab" id="tab-pw-overview" aria-controls="panel-pw-overview" aria-selected="true" tabindex="0">
-            Dual-Circuit Dashboard
-          </button>
-          <button type="button" role="tab" id="tab-pw-graph" aria-controls="panel-pw-graph" aria-selected="false" tabindex="-1">
-            30-Minute Graph &amp; Session Peaks
-          </button>
-        </div>
-
-        <div role="tabpanel" id="panel-pw-overview" aria-labelledby="tab-pw-overview" tabindex="0">
-          <div class="tabpanel-grid">
-            <div>
-              <h3>Independent logic &amp; drive packs at a glance</h3>
-              <p>
-                Monitor battery voltage, regulated output, live amperage, learned pack capacity,
-                internal resistance, and board temperature for up to two independent power circuits.
-              </p>
-              <ul class="bullet-list">
-                <li><strong>One-Tap Load Cutoff:</strong> Cut off or restore downstream power remotely from any browser.</li>
-                <li><strong>Configurable Low-Battery Protection:</strong> Pick from Li-ion, LiPo, or LiFePO4 pack presets and configure automated motor parking before cutoff.</li>
-                <li><strong>SD Power Logs:</strong> Record continuous CSV telemetry and session peaks straight to SD for post-event diagnostics.</li>
-              </ul>
-            </div>
-            <ThemedShot
-              dark={powerDark}
-              light={powerLight}
-              alt="Power page showing Circuit 1 at 19.40 V 64% and Circuit 2 at 24.10 V 71% with current charts and SD CSV logs"
-              caption="Power Dashboard — Dual Droid Power Sense circuits on CAN node 61 and Serial 2 with battery state of charge and SD logging"
-              demoHref={`${DEMO_URL}power/`}
-              variant="tall"
-            />
-          </div>
-        </div>
-
-        <div role="tabpanel" id="panel-pw-graph" aria-labelledby="tab-pw-graph" hidden="until-found">
-          <div class="tabpanel-grid">
-            <div>
-              <h3>Command-correlated current graphs</h3>
-              <p>
-                Stop guessing which servo or dome spin pulled an 18.9 A brownout. Amidala logs what
-                command was sent in the 10 seconds before every peak and whether the drive or dome
-                was active.
-              </p>
-              <ul class="bullet-list">
-                <li><strong>5 / 15 / 30-Minute Zoom:</strong> Scrub min, average, and peak current bands alongside pack voltage.</li>
-                <li><strong>Which Motors Stop:</strong> Configure per-circuit rules so a warning parks the dome while drive safely coasts down.</li>
-                <li><strong>Remote Pack Calibration:</strong> Save thresholds, CAN rate, and pack capacity straight to Droid Power Sense boards over the bus.</li>
-              </ul>
-            </div>
-            <ThemedShot
-              dark={powerGraphDark}
-              light={powerGraphLight}
-              alt="Power Circuit 1 graph showing current curve, battery voltage line, session peaks table, and battery configuration"
-              caption="Circuit 1 Detail — 30-minute min/average/peak current graph, battery voltage trace, and command-correlated session peaks"
-              demoHref={`${DEMO_URL}power/circuit?c=1`}
-              variant="tall"
-            />
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4.6 Commands, Audio, Safety & Backups (Accessible Tab Switcher) -->
-    <section class="section" aria-labelledby="toolkit-heading">
-      <header class="section-header">
-        <h2 id="toolkit-heading">Commands, built-in audio, safety interlocks, and painless maintenance</h2>
-        <p>
-          Every daily workflow has a dedicated, distraction-free screen—plus full SD backup and
-          restore and Wi-Fi firmware updates once you close the dome.
-        </p>
-      </header>
-
-      <div class="tabs-card" data-tabs>
-        <div class="tablist" role="tablist" aria-label="Amidala toolkit pages">
-          <button type="button" role="tab" id="tab-tk-cmd" aria-controls="panel-tk-cmd" aria-selected="true" tabindex="0">
-            Commands &amp; Pickers
-          </button>
-          <button type="button" role="tab" id="tab-tk-audio" aria-controls="panel-tk-audio" aria-selected="false" tabindex="-1">
-            Built-In Audio &amp; HCR
-          </button>
-          <button type="button" role="tab" id="tab-tk-safety" aria-controls="panel-tk-safety" aria-selected="false" tabindex="-1">
-            Safety &amp; Interlocks
-          </button>
-          <button type="button" role="tab" id="tab-tk-backup" aria-controls="panel-tk-backup" aria-selected="false" tabindex="-1">
-            Backup &amp; Wi-Fi OTA
-          </button>
-        </div>
-
-        <div role="tabpanel" id="panel-tk-cmd" aria-labelledby="tab-tk-cmd" tabindex="0">
-          <div class="tabpanel-grid">
-            <div>
-              <h3>Searchable command library with smart visual builders</h3>
-              <p>
-                Build commands visually using the built-in <strong>Command Picker</strong> for
-                AstroPixels, MarcDuino, Maestro, FlthyHP, I2C, Amidala <code>AM,...</code> macros,
-                and custom board commands—no memorizing opcodes.
-              </p>
-              <ul class="bullet-list">
-                <li><strong>Used-On Badges:</strong> See which controller button or gesture triggers every command, star Favorites, and organize into custom Categories.</li>
-                <li><strong>Per-Command Port Overrides:</strong> Route raw serial, WCB sub-targets, I2C hex frames, or CAN prefixes from one unified table.</li>
-                <li><strong>Test Fire in Place:</strong> Run any command live from the list while dialing in lights and panels.</li>
-              </ul>
-            </div>
-            <ThemedShot
-              dark={commandsDark}
-              light={commandsLight}
-              alt="Commands management page showing sidebar filter views, categorized commands, USED badges, and test play buttons"
-              caption="Commands Manager — Categorized searchable command library, live test-fire buttons, Favorites, and controller usage badges"
-              demoHref={`${DEMO_URL}config/serial-strings/`}
-              variant="tall"
-            />
-          </div>
-        </div>
-
-        <div role="tabpanel" id="panel-tk-audio" aria-labelledby="tab-tk-audio" hidden="until-found">
-          <div class="tabpanel-grid">
-            <div>
-              <h3>Onboard PCM5102A DAC player or native HCR Vocalizer</h3>
-              <p>
-                Amidala V2 includes a built-in stereo DAC and microSD sound library for MP3 and WAV
-                clips—so a lightweight droid needs zero extra sound boards. Prefer a dedicated{' '}
-                <a href="/boards/vocalizer/">Vocalizer</a>? Speak to HCR natively with zero compromises.
-              </p>
-              <ul class="bullet-list">
-                <li><strong>Browser Upload &amp; Folder Sorting:</strong> Drag MP3 and WAV clips straight into SD folders, preview sounds in the browser, or trigger randomized mood banks.</li>
-                <li><strong>Smart Volume &amp; Random Modes:</strong> Bind random sound triggers, timed chatter intervals, and volume control to controller buttons.</li>
-                <li><strong>Native HCR Integration:</strong> Trigger emotes, Muse mode, and numbered WAVs over Main Serial or a WCB mesh node.</li>
-              </ul>
-            </div>
-            <ThemedShot
-              dark={soundsDark}
-              light={soundsLight}
-              alt="Sounds library page showing happy, mad, and sad folders plus standalone audio clips and upload controls"
-              caption="Sounds Library — Folder organization, direct browser upload, and audition playback"
-              demoHref={`${DEMO_URL}sounds/`}
-            />
-          </div>
-        </div>
-
-        <div role="tabpanel" id="panel-tk-safety" aria-labelledby="tab-tk-safety" hidden="until-found">
-          <div class="tabpanel-grid">
-            <div>
-              <h3>Engineered for crowded convention floors</h3>
-              <p>
-                Safety isn't bolted on as an afterthought. Amidala guards every motor path through
-                a central <code>MotorLock</code> and continuously broadcasts DroneCAN safety permits.
-              </p>
-              <ul class="bullet-list">
-                <li><strong>Controller-Loss Failsafe:</strong> Disconnect a wireless link and drive and dome outputs stop within milliseconds—and CAN and WCB nodes hear the stop too.</li>
-                <li><strong>Center-Stick &amp; Jam Safeguards:</strong> Configurable deadbands, boot-time neutral checks, and dome stall current and encoder cutoffs prevent runaway spins or stripped gears.</li>
-                <li><strong>Hardware &amp; Web E-Stop:</strong> Hold a button combo or tap E-Stop on any screen; Amidala fires configurable E-Stop commands across serial, WCB, and CAN.</li>
-              </ul>
-            </div>
-            <ThemedShot
-              dark={safetyDark}
-              light={safetyLight}
-              alt="Safety configuration page showing failsafe settings, dome motor protection, and emergency stop macro triggers"
-              caption="Safety Configuration — Failsafe timeouts, dome obstruction cutoff, drive locks, and E-Stop macro commands"
-              demoHref={`${DEMO_URL}safety/`}
-            />
-          </div>
-        </div>
-
-        <div role="tabpanel" id="panel-tk-backup" aria-labelledby="tab-tk-backup" hidden="until-found">
-          <div class="tabpanel-grid">
-            <div>
-              <h3>No SD card juggling once the dome goes on</h3>
-              <p>
-                Download, inspect, edit, and validate <code>config.txt</code>, <code>servos.txt</code>,
-                and <code>sequences.txt</code> right from your browser—or upgrade firmware over Wi-Fi
-                with board-type protection and built-in release notes.
-              </p>
-              <ul class="bullet-list">
-                <li><strong>One-Click Rollback:</strong> Every upload keeps a previous backup automatically so a bad edit can be undone in seconds.</li>
-                <li><strong>Hardware-Guarded Wi-Fi OTA:</strong> Amidala verifies the PunderWorks app descriptor so you can never accidentally flash a mismatched board image.</li>
-                <li><strong>Zero-Toolchain USB Installer:</strong> First-time flashing happens in Chrome or Edge via Web Serial—no Arduino IDE or PlatformIO needed for builders.</li>
-              </ul>
-            </div>
-            <ThemedShot
-              dark={backupDark}
-              light={backupLight}
-              alt="Backup and restore page showing config.txt, servos.txt, and sequences.txt download, upload, and rollback actions"
-              caption="Backup & Restore — Export, validate, and restore config.txt, servos.txt, and sequences.txt with previous-version rollback"
-              demoHref={`${DEMO_URL}backup/`}
-              variant="tall"
-            />
-          </div>
-        </div>
-      </div>
-    </section>
-  </section>
-
-  <div class="container"><TraceDivider /></div>
-
-  <!-- 5. Flexibility & Community Heritage -->
-  <section class="container" aria-labelledby="heritage-heading">
-    <div class="compat-grid">
-      <div class="card">
-        <span class="eyebrow">Hardware Flexibility</span>
-        <h3 id="heritage-heading">Adapts to your droid's wiring, not the other way around</h3>
-        <p class="muted">
-          Standardize on PunderWorks connectors—or swap motor drivers, UART ports, and GPIO header
-          roles right in the browser without editing firmware or resoldering.
-        </p>
-        <ul class="spec-rows" role="list">
-          <li>
-            <span class="spec-label">Foot Drive</span>
-            <span>PWM, Sabertooth Serial, RoboteQ PWM, RoboteQ Serial, and RoboteQ Hybrid (with tank/arcade mixing and speed profiles)</span>
-          </li>
-          <li>
-            <span class="spec-label">Dome Drive</span>
-            <span>RoboClaw (encoder homing, exact degree positioning, dome flick, and auto wander), Syren/PWM, and Roam-a-Dome serial</span>
-          </li>
-          <li>
-            <span class="spec-label">Audio</span>
-            <span>Built-in PCM5102A DAC (V2), HCR Vocalizer (Serial or WCB), and VMusic legacy</span>
-          </li>
-          <li>
-            <span class="spec-label">Reassignable Pins</span>
-            <span>Trade servo, digital out, analog in, Hall, and RC PPM pin roles in the UI, plus swap dome and drive UARTs live</span>
-          </li>
-        </ul>
-      </div>
-
-      <div class="card">
-        <span class="eyebrow">Community Heritage</span>
-        <h3>Rooted in builder tradition, engineered for what's next</h3>
-        <p class="muted">
-          Amidala began in 2021 from <strong>Mimir's (rimim)</strong> work on top of the classic{' '}
-          <strong>ReelTwo</strong> ecosystem and Stealth controller workflows—bringing reliable
-          dual-handheld control to custom R2 builds.
-        </p>
-        <p class="muted">
-          Over time, PunderWorks expanded that foundation into an ESP32-S3 platform with a modern
-          phone-friendly web UI, automated safety interlocks, a multi-track Sequence Builder,
-          1 Mbps DroneCAN networking (<code>PunderCAN</code>), and open Stackup KDL PCBs—while keeping
-          a browser-based <a href="https://punderworks.github.io/Amidala/config-converter/" target="_blank" rel="noopener">Config Converter</a>{' '}
-          so Stealth RC and original Amidala builders can bring their setups forward in seconds.
-        </p>
-        <div class="chip-row">
-          <span class="chip">GPL-2 Licensed</span>
-          <span class="chip">Stackup KDL + KiCad</span>
-          <span class="chip">Web Serial Installer</span>
-          <span class="chip">Stealth Config Migration</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <div class="container"><TraceDivider /></div>
-
-  <!-- 6. Choose Your Board + PunderWorks Ecosystem -->
-  <section class="container" id="boards" aria-labelledby="boards-heading">
-    <header class="section-header">
-      <h2 id="boards-heading">Choose the Amidala board that fits your build</h2>
-      <p>
-        Both V2 boards run the exact same open-source firmware and web interface, carry locking
-        JST-XH connectors and reverse-polarity protected WAGO 5 V power, and will be orderable
-        directly from PCBWay at cost.
-      </p>
-    </header>
-
-    <div class="boards-compare">
-      <article class="board-pick recommended">
-        <div class="board-pick-media">
-          <BoardArt image={amidala.data.images[0]} width={440} />
-        </div>
-        <div class="board-pick-body">
-          <div class="board-pick-badges">
-            <span class="eyebrow">Full-Featured Flagship</span>
-            <StatusBadge status={amidala.data.status} />
-            {amidalaCost && <span class="cost">from <b>{formatCost(amidalaCost)}</b> <small>est.</small></span>}
-          </div>
-          <h3>{amidala.data.name}</h3>
-          <p class="muted">
-            All-in-one main controller with onboard audio DAC, general-purpose headers, SPI, I2C,
-            and RC PPM input—great for simple standalone droids or full multi-board rigs.
-          </p>
-          <ul class="spec-rows" role="list">
-            <li><span class="spec-label">Audio</span><span>Built-in PCM5102A DAC (3.5 mm line out) + HCR support</span></li>
-            <li><span class="spec-label">I/O &amp; Buses</span><span>3 UARTs, 2× CAN, 4 Servo/PWM, 3 GP (analog/digital/PPM), I2C, SPI, and Hall</span></li>
-            <li><span class="spec-label">Radios</span><span>Socketed XBee 3, Wi-Fi, Bluetooth BLE, and ESP-NOW (WCB)</span></li>
-            <li><span class="spec-label">Footprint</span><span>99.8 × 80 mm · 4 M3 mounting holes · 3D-printable solder jigs</span></li>
-          </ul>
-          <div class="cta">
-            <a class="button" href={`/boards/${amidala.id}/`}>Details &amp; Specs ({amidala.data.name})</a>
-          </div>
-        </div>
-      </article>
-
-      <article class="board-pick">
-        <div class="board-pick-media">
-          <BoardArt image={amidalaLite.data.images[0]} width={440} />
-        </div>
-        <div class="board-pick-body">
-          <div class="board-pick-badges">
-            <span class="eyebrow">Smaller · Lower Cost · HCR-Focused</span>
-            <StatusBadge status={amidalaLite.data.status} />
-            {liteCost && <span class="cost">from <b>{formatCost(liteCost)}</b> <small>est.</small></span>}
-          </div>
-          <h3>{amidalaLite.data.name}</h3>
-          <p class="muted">
-            Pared down to save space and cost when your droid already runs a dedicated Vocalizer
-            (HCR) or auxiliary body boards—zero features lost on the bus.
-          </p>
-          <ul class="spec-rows" role="list">
-            <li><span class="spec-label">Audio</span><span>Native HCR Vocalizer integration over Serial or WCB</span></li>
-            <li><span class="spec-label">I/O &amp; Buses</span><span>3 UARTs, 2× CAN, 4 Servo/PWM, and Hall sensor input</span></li>
-            <li><span class="spec-label">Radios</span><span>Socketed XBee 3, Wi-Fi, Bluetooth BLE, and ESP-NOW (WCB)</span></li>
-            <li><span class="spec-label">Footprint</span><span>87 × 80 mm · 4 M3 mounting holes · 3D-printable solder jigs</span></li>
-          </ul>
-          <div class="cta">
-            <a class="button secondary" href={`/boards/${amidalaLite.id}/`}>Details &amp; Specs ({amidalaLite.data.name})</a>
-          </div>
-        </div>
-      </article>
-    </div>
-
-    <h2 id="ecosystem" class="eco-heading">Built to anchor the PunderWorks droid ecosystem</h2>
-    <p class="muted eco-intro">
-      Amidala stands on its own—or plugs straight into companion open-source boards over XBee,
-      CAN bus, and serial without writing glue code.
-    </p>
-    <ul class="eco-grid" role="list">
+    <div class="hero-art">
       {
-        ecosystemBoards.map((board) => (
+        hero && (
+          <Image
+            class="hero-board"
+            src={hero.src}
+            alt={hero.alt}
+            width={520}
+            widths={[520, 1040]}
+            sizes="(max-width: 56rem) 70vw, 520px"
+            loading="eager"
+          />
+        )
+      }
+      <div class="hero-phone">
+        <Shot shot={HERO_SHOT.shot} alt={HERO_SHOT.alt} variant="phone" eager />
+      </div>
+    </div>
+  </section>
+
+  <section class="container section" aria-labelledby="tour-heading">
+    <h2 id="tour-heading" class="visually-hidden">What Amidala does</h2>
+    {SHOWCASES.map((feature, i) => <Showcase feature={feature} demoUrl={demoUrl} reverse={i % 2 === 1} />)}
+  </section>
+
+  <section class="container section" aria-labelledby="more-heading">
+    <h2 id="more-heading">And plenty more</h2>
+    <ul class="tiles" role="list">
+      {
+        TILES.map((tile) => (
           <li>
-            <BoardCard board={board} headingLevel={3} />
+            <Shot shot={tile.shot} alt={tile.alt} variant="tile" />
+            <h3>{tile.title}</h3>
+            <p>{tile.text}</p>
+            <a class="try" href={demoLink(demoUrl, tile.demoPath)} target="_blank" rel="noopener">
+              Try it<span class="visually-hidden">: {tile.title.toLowerCase()}</span> ↗
+            </a>
           </li>
         ))
       }
     </ul>
   </section>
 
-  <div class="container"><TraceDivider /></div>
-
-  <!-- 7. Complete Feature List (Accessible Accordion) -->
-  <section class="container" id="features-all" aria-labelledby="all-features-heading">
-    <div class="accordion-head">
-      <div>
-        <h2 id="all-features-heading">Complete feature list</h2>
-        <p class="muted no-margin">Everything included in Amidala firmware—kept in sync with the open-source codebase.</p>
-      </div>
-      <button type="button" class="button secondary" id="toggle-all-btn" aria-expanded="false">
-        <span class="expand-label">Expand all</span>
-        <span class="collapse-label">Collapse all</span>
-      </button>
-    </div>
-
-    <div class="accordion" id="feature-accordion">
-      <details open>
-        <summary>Controllers, Gestures, and Analog Inputs</summary>
-        <div class="details-body">
-          <ul>
-            <li>Snips dual handheld XBee 3 support (L/R pairing, OLED telemetry, haptic feedback, and battery/RSSI alerts)</li>
-            <li>Classic Stealth / XBee pocket controller compatibility (32-bit CRC packets and bidirectional link-key config)</li>
-            <li>Standard Bluetooth Low Energy (BLE) gamepads with pairing UI and automatic reconnect</li>
-            <li>Analog RC PPM receiver mode (6–12 channels) with live channel monitor and configurable 2-position, 3-position, and momentary aux switches</li>
-            <li>Four actions per digital input: Press, Double-Press, Long-Press, and Hold-Alt layer</li>
-            <li>Analog trigger mapping: Drive accelerator, Dome speed, Dome position, Servo %, Dome flick, and Bluetooth Send Percent</li>
-            <li>Custom directional stick gestures (e.g. U–U–D) recorded interactively right from the stick</li>
-            <li>Interactive visual SVG diagrams for every controller with conflict and Alt-hold validation warnings</li>
-          </ul>
-        </div>
-      </details>
-
-      <details>
-        <summary>Drive &amp; Dome Systems</summary>
-        <div class="details-body">
-          <ul>
-            <li>Foot drive backends: PWM ESCs, Sabertooth packetized serial, RoboteQ PWM, RoboteQ Serial, and RoboteQ Hybrid</li>
-            <li>Configurable speed profiles, tank vs. single-stick arcade mixing, ramp limits, and deadbands</li>
-            <li>Dome drive backends: RoboClaw with quadrature encoder and Hall homing sensor, Syren/PWM, and Roam-a-Dome serial</li>
-            <li>Auto-homing on boot, go-to-angle actions, face-front macro, random autonomous dome motion, and stick dome flick</li>
-            <li>Idle drive disable, center-stick startup safeguard, and dome motor stall and obstruction automatic cut-out</li>
-          </ul>
-        </div>
-      </details>
-
-      <details>
-        <summary>Timeline Sequences, Servos, and Commands</summary>
-        <div class="details-body">
-          <ul>
-            <li>Visual multi-track Sequence Builder: 1 Audio lane plus up to 7 parallel Animation lanes</li>
-            <li>Clip types: Native WAV/MP3, HCR WAV/Emotes, Native and CAPI Servos, Dome Moves, CAPI Board Commands, Raw Serial, and <code>AM,...</code></li>
-            <li>Adjustable servo sweep durations with easing modes, playhead snap, grid snap, Track Select Forward tool, and undo/redo history</li>
-            <li>Live-on-Droid safety arming toggle and unsaved-changes navigation guard</li>
-            <li>Servo manager combining Amidala outputs, discovered CAPI board servos, and manual Maestro and WCB channels with safe reserved-channel locks</li>
-            <li>Searchable Commands Library with built-in visual pickers for AstroPixels, MarcDuino, Maestro, FlthyHP, I2C hex frames, and <code>AM,...</code></li>
-            <li>Customizable Named Gadgets (Periscope, Scanner, Pie Panels, etc.) pinned to Droid Control</li>
-          </ul>
-        </div>
-      </details>
-
-      <details>
-        <summary>Audio &amp; Vocalizer Support</summary>
-        <div class="details-body">
-          <ul>
-            <li>Onboard PCM5102A stereo DAC (Amidala V2) playing WAV and MP3 directly from microSD over 20 MHz SPI</li>
-            <li>Web Sound Library with folder browsing, drag-and-drop browser upload, filename validation, bulk move, and browser playback audition</li>
-            <li>Human Cyborg Relations (HCR) native control over Main Serial or WCB ESP-NOW mesh (Muse toggle, emotions, and numbered WAV triggers)</li>
-            <li>Play a Sound actions with folder-random selection, automatic timed random chatter mode, and volume limits</li>
-          </ul>
-        </div>
-      </details>
-
-      <details>
-        <summary>Capabilities API (CAPI), CAN Bus, and Connectivity</summary>
-        <div class="details-body">
-          <ul>
-            <li>Language-neutral <a href="https://github.com/PunderWorks/CapabilitiesAPI" target="_blank" rel="noopener">Capabilities API</a> roll-call over Serial, WCB ESP-NOW mesh, and DroneCAN</li>
-            <li>Automatic command prefix routing across AstroPixelsPlus, Body Controller, Periscope Lifter, and custom DIY boards</li>
-            <li>1 Mbps DroneCAN bus (<code>PunderCAN</code>) with live node discovery, health status, safety motion permit publishing, and over-the-bus CAN OTA updates</li>
-            <li>Native WCB ESP-NOW mesh client integration with multi-hop target prefixes (<code>W2S3:...</code>)</li>
-            <li>Embedded Wi-Fi Access Point, mDNS (<code>amidala.local</code>), and real-time Serial, WCB, and CAN Monitor with filtering and live command injection</li>
-            <li>XBee 3 AT programmer built into Connectivity UI (link keys, PAN IDs, join windows, and diagnostics)</li>
-          </ul>
-        </div>
-      </details>
-
-      <details>
-        <summary>Safety, Power Telemetry, and Maintenance</summary>
-        <div class="details-body">
-          <ul>
-            <li>Unified <code>MotorLock</code> interlocking controller-loss failsafe, low-battery cutoffs, and Emergency Stop across all motor paths and CAN safety groups</li>
-            <li>Droid Power Sense dual-circuit telemetry: pack voltage, regulated output, amperage, SOC %, learned Ah, pack R, board temp, and load cutoff switch</li>
-            <li>30-minute power history graphs, command-correlated session peaks, and SD CSV logging</li>
-            <li>Full <code>config.txt</code>, <code>servos.txt</code>, and <code>sequences.txt</code> import/export, validation reports, and one-click previous-version rollback</li>
-            <li>Web-based Wi-Fi OTA firmware update with PunderWorks board and hardware-range verification and offline release notes</li>
-            <li>Zero-toolchain browser USB Installer and Stealth/OG Amidala Config Converter at <a href="https://punderworks.github.io/Amidala/" target="_blank" rel="noopener">punderworks.github.io/Amidala</a></li>
-          </ul>
-        </div>
-      </details>
-    </div>
+  <section class="container section" aria-labelledby="gear-heading">
+    <h2 id="gear-heading">Works with the gear you have</h2>
+    <p class="intro">Choose yours on the web page. Pins and serial ports can be reassigned there too, with no reflashing.</p>
+    <dl class="gear">
+      {
+        GEAR.map((group) => (
+          <div>
+            <dt>{group.title}</dt>
+            <dd>
+              <ul role="list">
+                {group.items.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
   </section>
 
   <div class="container"><TraceDivider /></div>
 
-  <!-- 8. Four-Step Get Started -->
-  <section class="container" id="get-started" aria-labelledby="steps-heading">
-    <header class="section-header">
-      <h2 id="steps-heading">From open-source files to a rolling droid in four steps</h2>
-      <p>No developer IDE, no cloud login, and no gatekept installers required.</p>
-    </header>
-    <ol class="steps-grid">
-      <li>
-        <span class="step-num">1</span>
-        <h3>Pick your board at cost</h3>
-        <p>Order <a href="/boards/amidala/">Amidala V2</a> or <a href="/boards/amidala-lite/">V2 Lite</a> from PCBWay once shared projects open, or grab the BOM and KDL files from GitHub.</p>
-      </li>
-      <li>
-        <span class="step-num">2</span>
-        <h3>Flash over USB in Chrome</h3>
-        <p>Plug in USB-C and use the zero-install <a href={INSTALLER_URL} target="_blank" rel="noopener">Firmware Installer</a>—then update future releases over Wi-Fi.</p>
-      </li>
-      <li>
-        <span class="step-num">3</span>
-        <h3>Configure from your phone</h3>
-        <p>Join Amidala's Wi-Fi, map your Snips, Stealth, Bluetooth, or RC controller, run CAPI roll-call to pull in companion boards, and choreograph sequences.</p>
-      </li>
-      <li>
-        <span class="step-num">4</span>
-        <h3>Share &amp; build together</h3>
-        <p>Ask questions, share custom mods, or file issues with other builders on the <a href="/support/">PunderWorks Discord &amp; GitHub</a>.</p>
-      </li>
-    </ol>
+  <section class="container section" id="boards" aria-labelledby="boards-heading">
+    <h2 id="boards-heading">Choose your board</h2>
+    <p class="intro">
+      Both run the same firmware. Amidala Lite leaves off the built-in sound, the RC (PPM) input, the
+      general-purpose pins, and the I2C and SPI headers, so it’s smaller and cheaper: the one to pick if your
+      droid has a vocalizer.
+    </p>
+    <ul class="board-grid" role="list">
+      {
+        choices.map((board) => (
+          <li>
+            <BoardCard board={board} headingLevel={3} />
+          </li>
+        ))
+      }
+    </ul>
+    {
+      companions.length > 0 && (
+        <>
+          <h3 class="companions-heading">Boards that work with Amidala</h3>
+          <ul class="board-grid companions" role="list">
+            {companions.map((board) => (
+              <li>
+                <BoardCard board={board} headingLevel={3} />
+              </li>
+            ))}
+          </ul>
+        </>
+      )
+    }
   </section>
 
-  <!-- 9. Closing CTA -->
-  <section class="container" aria-labelledby="closing-heading">
+  <section class="container section" id="features" aria-labelledby="features-heading">
+    <h2 id="features-heading">Every feature</h2>
+    <p class="intro">The full list, for when you want the details.</p>
+    <div class="feature-list">
+      {
+        FEATURE_LIST.map((group) => (
+          <details>
+            <summary>{group.title}</summary>
+            <ul>
+              {group.items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </details>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="container section" aria-labelledby="start-heading">
     <div class="closing">
-      <h2 id="closing-heading">Why not let your droid be run by the Queen?</h2>
-      <p>
-        Take Amidala for a spin in your browser right now, explore the hardware schematics, or order
-        a board straight from the fab house at cost.
-      </p>
+      <h2 id="start-heading">Open source, at cost, and yours</h2>
+      <ul class="values" role="list">
+        <li><b>Open source.</b> The firmware and board designs are on GitHub, under the GPL-2.0.</li>
+        <li><b>At cost.</b> Boards are ordered straight from the fab house. PunderWorks adds nothing on top.</li>
+        <li><b>No accounts.</b> Everything runs on the droid: no app, no cloud, and no sign-in.</li>
+      </ul>
+      <ol class="steps">
+        <li>
+          <b>Get a board.</b>{' '}
+          {
+            orderable ? (
+              <>
+                Order {choiceLinks.map((c, i) => (
+                  <>
+                    {i > 0 && (i === choiceLinks.length - 1 ? ' or ' : ', ')}
+                    <a href={c.href}>{c.name}</a>
+                  </>
+                ))} at cost.
+              </>
+            ) : (
+              <>{formatList(choices.map((b) => b.data.name))} are coming soon.</>
+            )
+          }
+        </li>
+        <li>
+          <b>Flash it over USB.</b>{' '}
+          {
+            firmwareInstaller ? (
+              <>
+                The <a href={firmwareInstaller} target="_blank" rel="noopener">firmware installer</a> runs in
+                Chrome or Edge, with nothing to install.
+              </>
+            ) : (
+              'Flash the firmware from your computer.'
+            )
+          }{' '}
+          After that, updates come over Wi-Fi.
+        </li>
+        <li><b>Set it up from your phone.</b> Join Amidala’s Wi-Fi, map your controllers, and build your first sequence.</li>
+      </ol>
       <div class="cta">
-        <a class="button" href={DEMO_URL} target="_blank" rel="noopener">Launch Live Demo →</a>
-        <a class="button secondary" href="/boards/amidala/">Amidala V2 Board</a>
-        <a class="button ghost" href="https://github.com/PunderWorks/Amidala" target="_blank" rel="noopener">View Source on GitHub ↗</a>
+        <a class="button" href={demoUrl} target="_blank" rel="noopener">Try the live demo ↗</a>
+        <a class="button secondary" href={githubUrl(repo)}>Source on GitHub</a>
+        <a class="button secondary" href="/support/">Get help</a>
       </div>
     </div>
   </section>
 
-  <!-- Full-size Screenshot Lightbox -->
-  <dialog class="lightbox" id="shot-dialog" aria-labelledby="shot-dialog-title">
-    <div class="lightbox-bar">
-      <strong id="shot-dialog-title">Screenshot Preview</strong>
-      <button type="button" class="button secondary" id="shot-dialog-close" aria-label="Close screenshot preview">
-        Close
-      </button>
-    </div>
-    <img class="lightbox-img" id="shot-dialog-img" alt="" decoding="async" />
-  </dialog>
+  <section class="container section thanks" aria-labelledby="thanks-heading">
+    <h2 id="thanks-heading">Special thanks</h2>
+    {
+      /*
+       * TODO(Jess): write the thanks. PR #60 drafted a heritage section saying
+       * Amidala began in 2021 from Mimir's (rimim) work on the ReelTwo
+       * ecosystem and Stealth controller workflows; check and reword before
+       * using any of it.
+       */
+    }
+    <p>Coming soon.</p>
+  </section>
+
+  <Viewer label="Amidala screenshots, full size" />
 </BaseLayout>
 
 <script>
-  import { allOpen, nextTabIndex, pickThemedSrc } from '../lib/amidala';
+  import { pickThemedSrc } from '../lib/amidala';
+  import { setUpViewer } from '../scripts/viewer';
 
-  const root = document.documentElement;
-
-  // Accessible tablists (keyboard navigation + beforematch find-in-page support).
-  for (const card of document.querySelectorAll<HTMLElement>('[data-tabs]')) {
-    const tabs = [...card.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
-    const panels = [...card.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
-
-    const selectTab = (tab: HTMLButtonElement, focusTab: boolean) => {
-      tabs.forEach((t, idx) => {
-        const active = t === tab;
-        t.setAttribute('aria-selected', active ? 'true' : 'false');
-        t.tabIndex = active ? 0 : -1;
-        const panel = panels[idx];
-        if (!panel) return;
-        if (active) {
-          panel.removeAttribute('hidden');
-          panel.tabIndex = 0;
-        } else {
-          panel.setAttribute('hidden', 'until-found');
-          panel.removeAttribute('tabindex');
-        }
-      });
-      if (focusTab) tab.focus();
-    };
-
-    tabs.forEach((tab, i) => {
-      tab.addEventListener('click', () => selectTab(tab, false));
-      tab.addEventListener('keydown', (ev) => {
-        const next = nextTabIndex(i, tabs.length, ev.key);
-        if (next === null) return;
-        ev.preventDefault();
-        const target = tabs[next];
-        if (target) selectTab(target, true);
-      });
+  // Every screenshot opens in one viewer, so prev/next steps through the whole page.
+  const dialog = document.querySelector<HTMLDialogElement>('[data-viewer]');
+  const shots = [...document.querySelectorAll<HTMLAnchorElement>('[data-shot]')];
+  if (dialog && shots.length > 0) {
+    const viewer = setUpViewer(dialog, {
+      images: () =>
+        shots.map((shot) => ({
+          src:
+            pickThemedSrc(document.documentElement.dataset.activeTheme, shot.dataset.zoomDark ?? null, shot.dataset.zoomLight ?? null) ??
+            shot.href,
+          alt: shot.dataset.alt ?? '',
+        })),
     });
-
-    panels.forEach((panel, idx) => {
-      panel.addEventListener('beforematch', () => {
-        const tab = tabs[idx];
-        if (tab) selectTab(tab, false);
-      });
-    });
-  }
-
-  // Feature reference accordion Expand all / Collapse all.
-  const acc = document.getElementById('feature-accordion');
-  const toggleAll = document.getElementById('toggle-all-btn');
-  if (acc && toggleAll) {
-    const items = () => [...acc.querySelectorAll<HTMLDetailsElement>(':scope > details')];
-    const syncToggleAll = () => {
-      toggleAll.setAttribute('aria-expanded', allOpen(items().map((d) => d.open)) ? 'true' : 'false');
-    };
-    toggleAll.addEventListener('click', () => {
-      const expand = toggleAll.getAttribute('aria-expanded') !== 'true';
-      for (const item of items()) item.open = expand;
-      syncToggleAll();
-    });
-    acc.addEventListener('toggle', syncToggleAll, true);
-    syncToggleAll();
-  }
-
-  // Theme-aware full-size screenshot lightbox.
-  const dlg = document.getElementById('shot-dialog') as HTMLDialogElement | null;
-  const dlgTitle = document.getElementById('shot-dialog-title');
-  const dlgImg = document.getElementById('shot-dialog-img') as HTMLImageElement | null;
-  const dlgClose = document.getElementById('shot-dialog-close');
-
-  if (dlg && dlgTitle && dlgImg && dlgClose) {
-    dlgClose.addEventListener('click', () => dlg.close());
-    dlg.addEventListener('click', (ev) => {
-      if (ev.target === dlg) dlg.close();
-    });
-
-    for (const shot of document.querySelectorAll<HTMLAnchorElement>('[data-shot]')) {
-      shot.addEventListener('click', (ev) => {
-        const src = pickThemedSrc(
-          root.dataset.activeTheme,
-          shot.getAttribute('data-zoom-dark'),
-          shot.getAttribute('data-zoom-light'),
-        );
-        if (!src) return;
-        ev.preventDefault();
-        const isLight = root.dataset.activeTheme === 'light';
-        const img = shot.querySelector<HTMLImageElement>(isLight ? '.img-light' : '.img-dark') ?? shot.querySelector('img');
-        dlgImg.src = src;
-        dlgImg.alt = img?.alt ?? '';
-        dlgTitle.textContent = shot.getAttribute('data-caption') ?? 'Screenshot Preview';
-        dlg.showModal();
-      });
-    }
+    shots.forEach((shot, i) =>
+      shot.addEventListener('click', (event) => {
+        event.preventDefault();
+        viewer.open(i);
+      }),
+    );
   }
 </script>
 
 <style>
-  .muted {
+  .section {
+    margin-top: var(--space-12);
+  }
+
+  .intro {
+    max-width: 62ch;
     color: var(--color-muted);
-  }
-
-  .no-margin {
-    margin-bottom: 0;
-  }
-
-  .amidala-mark {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    margin-bottom: var(--space-4);
-  }
-
-  .eyebrow {
-    display: inline-block;
-    font: 700 0.76rem/1.3 var(--font-mono);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--color-link);
-    background: var(--color-tint);
-    padding: 0.35rem 0.7rem;
-    border-radius: 999px;
-    border: 1px solid var(--color-line);
-  }
-
-  /* Hero */
-  .hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
-    gap: var(--space-8);
-    align-items: center;
-    padding-block: var(--space-12) var(--space-8);
-  }
-
-  .hero h1 {
-    margin-top: var(--space-3);
-  }
-
-  .lede {
     font-size: var(--text-lg);
     line-height: 1.5;
-    color: var(--color-muted);
-    max-width: 52ch;
   }
 
   .cta {
@@ -979,661 +287,267 @@ const INSTALLER_URL = amidala.data.firmwareInstaller ?? 'https://punderworks.git
     margin-top: var(--space-6);
   }
 
-  .button.ghost {
-    background: var(--color-surface);
-    color: var(--color-ink);
-    box-shadow: inset 0 0 0 1px var(--color-line);
-  }
-
-  .button.ghost:hover {
-    background: var(--color-tint);
-    color: var(--color-link);
-  }
-
-  .hero-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2) var(--space-4);
-    margin-top: var(--space-6);
-    padding: 0;
-    list-style: none;
-    font-size: var(--text-sm);
-    color: var(--color-muted);
-  }
-
-  .hero-meta li {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-  }
-
-  .hero-meta li::before {
-    content: '';
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--color-decor);
-  }
-
-  .hero-stage {
-    position: relative;
+  /* ---- Hero ---- */
+  .hero {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-4);
-    padding: var(--space-4);
-    border-radius: var(--radius-lg);
-    background:
-      radial-gradient(circle at 80% 15%, color-mix(in srgb, var(--logo-magenta) 14%, transparent), transparent 55%),
-      radial-gradient(circle at 18% 85%, color-mix(in srgb, var(--logo-violet) 16%, transparent), transparent 60%),
-      var(--color-surface);
-    border: 1px solid var(--color-line);
-    box-shadow: 0 20px 50px light-dark(rgba(28, 16, 36, 0.08), rgba(0, 0, 0, 0.45));
-  }
-
-  .hero-stage-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.72fr);
-    gap: var(--space-4);
-    align-items: end;
-  }
-
-  .hero-board-card {
-    background: light-dark(#efe8f7, #0e0b14);
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-md);
-    padding: var(--space-3);
-    text-align: center;
-  }
-
-  .hero-board-card :global(img) {
-    max-height: 220px;
-    width: auto;
-    height: auto;
-    object-fit: contain;
-    margin-inline: auto;
-    display: block;
-  }
-
-  .hero-board-cap {
-    margin-top: var(--space-2);
-    font: 600 0.78rem/1.3 var(--font-mono);
-    color: var(--color-muted);
-  }
-
-  .hero-desktop-strip {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: var(--space-3);
-    align-items: center;
-    padding: var(--space-3) var(--space-4);
-    background: var(--color-tint);
-    border-radius: var(--radius-md);
-    border: 1px solid var(--color-line);
-  }
-
-  .hero-desktop-strip strong {
-    display: block;
-    font-size: var(--text-sm);
-  }
-
-  .hero-desktop-strip span {
-    font-size: 0.85rem;
-    color: var(--color-muted);
-  }
-
-  /* Three Pillars */
-  .points {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-6);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .points li {
-    padding-top: var(--space-4);
-    border-top: var(--trace-width) solid var(--color-accent);
-  }
-
-  .points h2 {
-    font-size: var(--text-lg);
-    margin-bottom: var(--space-2);
-  }
-
-  .points p {
-    margin: 0;
-    color: var(--color-muted);
-  }
-
-  /* Demo Band */
-  .demo-band {
-    margin-top: var(--space-12);
-    padding: var(--space-8);
-    border-radius: var(--radius-lg);
-    background: var(--color-tint);
-    border: 1px solid var(--color-line);
-    display: grid;
-    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-    gap: var(--space-6);
-    align-items: center;
-  }
-
-  .demo-band p {
-    margin-bottom: 0;
-  }
-
-  .demo-quicklinks {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    justify-content: flex-end;
-  }
-
-  .demo-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.45rem 0.75rem;
-    border-radius: var(--radius-sm);
-    background: var(--color-surface);
-    border: 1px solid var(--color-line);
-    color: var(--color-ink);
-    text-decoration: none;
-    font: 600 0.85rem/1.2 var(--font-mono);
-  }
-
-  .demo-chip:hover {
-    border-color: var(--color-link);
-    color: var(--color-link);
-  }
-
-  /* Alternating Feature Showcases */
-  .section {
-    margin-top: var(--space-12);
-  }
-
-  .section-header {
-    max-width: 66ch;
-    margin-bottom: var(--space-8);
-  }
-
-  .section-header p {
-    color: var(--color-muted);
-    font-size: var(--text-lg);
-    line-height: 1.5;
-    margin-bottom: 0;
-  }
-
-  .showcase {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
     gap: var(--space-8);
     align-items: center;
-    margin-top: var(--space-12);
+    padding-block: var(--space-12) var(--space-6);
   }
 
-  .showcase.reverse .showcase-copy {
-    order: 2;
-  }
-
-  .showcase.reverse .showcase-media {
-    order: 1;
-  }
-
-  .showcase-copy .kicker {
-    display: inline-block;
-    margin-bottom: var(--space-2);
-    font: 700 0.76rem/1 var(--font-mono);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--color-link);
-  }
-
-  .showcase-copy h3 {
-    font-size: var(--text-xl);
-    margin-bottom: var(--space-3);
-  }
-
-  .showcase-copy .lead {
-    color: var(--color-muted);
-    margin-bottom: var(--space-4);
-  }
-
-  .bullet-list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    display: grid;
-    gap: var(--space-3);
-  }
-
-  .bullet-list li {
-    position: relative;
-    padding-left: 1.35rem;
-  }
-
-  .bullet-list li::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0.52em;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    border: 2px solid var(--color-accent);
-    background: var(--color-decor);
-  }
-
-  .chip-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
+  .hero h1 {
     margin-top: var(--space-4);
   }
 
-  .chip {
-    font: 600 0.78rem/1.2 var(--font-mono);
-    padding: 0.35rem 0.65rem;
-    border-radius: 999px;
-    background: light-dark(#f4ecfc, #231b2e);
-    border: 1px solid var(--color-line);
-    color: var(--color-ink);
-  }
-
-  /* Accessible Tabs Showcase */
-  .tabs-card {
-    background: var(--color-surface);
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-lg);
-    padding: var(--space-6);
-    box-shadow: 0 12px 32px light-dark(rgba(28, 16, 36, 0.08), rgba(0, 0, 0, 0.45));
-  }
-
-  .tablist {
-    display: flex;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    gap: var(--space-2);
-    border-bottom: 1px solid var(--color-line);
-    margin-bottom: var(--space-6);
-    scrollbar-width: thin;
-  }
-
-  [role='tab'] {
-    position: relative;
-    flex: none;
-    background: transparent;
-    border: 0;
+  .lede {
+    max-width: 50ch;
     color: var(--color-muted);
-    padding: 0.75rem 1rem;
-    font: 700 0.95rem/1.2 var(--font-body);
-    cursor: pointer;
-    white-space: nowrap;
+    font-size: var(--text-lg);
+    line-height: 1.5;
   }
 
-  [role='tab']:hover {
-    color: var(--color-ink);
-  }
-
-  [role='tab'][aria-selected='true'] {
-    color: var(--color-link);
-  }
-
-  [role='tab'][aria-selected='true']::after {
-    content: '';
-    position: absolute;
-    inset: auto 0 0;
-    border-block-end: 3px solid var(--color-accent);
-  }
-
-  .tabpanel-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.35fr);
-    gap: var(--space-6);
-    align-items: center;
-  }
-
-  /* Compatibility & Heritage Band */
-  .compat-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-6);
-  }
-
-  .card {
-    background: var(--color-surface);
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-lg);
-    padding: var(--space-6);
-  }
-
-  .card h3 {
+  .note {
     margin-top: var(--space-3);
-    margin-bottom: var(--space-2);
-  }
-
-  .spec-rows {
-    margin: var(--space-4) 0 0;
-    padding: 0;
-    list-style: none;
-    border-top: 1px solid var(--color-line);
-  }
-
-  .spec-rows li {
-    display: grid;
-    grid-template-columns: 9.5rem 1fr;
-    gap: var(--space-3);
-    padding-block: var(--space-2);
-    border-bottom: 1px solid var(--color-line);
+    color: var(--color-muted);
     font-size: var(--text-sm);
   }
 
-  .spec-label {
-    font: 700 0.82rem/1.4 var(--font-mono);
-    color: var(--color-muted);
-  }
-
-  /* Hardware Variants & Ecosystem */
-  .boards-compare {
+  .hero-art {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-6);
-  }
-
-  .board-pick {
-    display: flex;
-    flex-direction: column;
-    background: var(--color-surface);
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: center;
+    padding: var(--space-6);
     border: 1px solid var(--color-line);
     border-radius: var(--radius-lg);
-    overflow: hidden;
+    background:
+      radial-gradient(circle at 85% 15%, color-mix(in srgb, var(--logo-magenta) 14%, transparent), transparent 55%),
+      radial-gradient(circle at 15% 85%, color-mix(in srgb, var(--logo-violet) 16%, transparent), transparent 60%),
+      var(--color-surface);
   }
 
-  .board-pick.recommended {
-    border-color: var(--color-accent);
-    box-shadow: 0 0 0 1px var(--color-accent);
+  .hero-art :global(.hero-board) {
+    display: block;
+    width: 100%;
+    height: auto;
   }
 
-  .board-pick-media {
-    background: light-dark(#efe8f7, #0e0b14);
-    padding: var(--space-4);
-    border-bottom: 1px solid var(--color-line);
+  @media (min-width: 56rem) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    }
   }
 
-  .board-pick-body {
-    padding: var(--space-6);
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-  }
-
-  .board-pick-badges {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
-  }
-
-  .board-pick-body h3 {
-    margin-top: var(--space-3);
-  }
-
-  .board-pick-body .cta {
-    margin-top: auto;
-    padding-top: var(--space-4);
-  }
-
-  .cost b {
-    font: 600 var(--text-base) var(--font-mono);
-  }
-
-  .cost small {
-    color: var(--color-muted);
-  }
-
-  .eco-heading {
-    margin-top: var(--space-12);
-  }
-
-  .eco-intro {
-    max-width: 66ch;
-  }
-
-  .eco-grid {
+  /* ---- More features ---- */
+  .tiles {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: var(--space-6);
     margin: var(--space-6) 0 0;
     padding: 0;
     list-style: none;
   }
 
-  .eco-grid li {
+  .tiles li {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tiles h3 {
+    margin: var(--space-4) 0 var(--space-2);
+    font-size: var(--text-lg);
+  }
+
+  .tiles p {
+    margin: 0 0 var(--space-2);
+    color: var(--color-muted);
+  }
+
+  .try {
+    margin-top: auto;
+    font-weight: 700;
+  }
+
+  /* ---- Gear ---- */
+  .gear {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: var(--space-6);
+    margin: var(--space-6) 0 0;
+  }
+
+  .gear dt {
+    padding-top: var(--space-3);
+    border-top: var(--trace-width) solid var(--color-accent);
+    font: 700 0.8rem/1.2 var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-link);
+  }
+
+  .gear dd {
+    margin: var(--space-2) 0 0;
+  }
+
+  .gear ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .gear li + li {
+    margin-top: var(--space-1);
+  }
+
+  /* ---- Boards ---- */
+  .board-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(17rem, 26rem));
+    gap: var(--space-6);
+    margin: var(--space-6) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .board-grid li {
     display: flex;
   }
 
-  .eco-grid li > :global(*) {
+  .board-grid li > :global(*) {
     flex: 1;
   }
 
-  /* Accordion */
-  .accordion-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
+  .companions {
+    grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
     gap: var(--space-4);
-    margin-bottom: var(--space-4);
   }
 
-  .accordion {
+  .companions-heading {
+    margin-top: var(--space-12);
+  }
+
+  /* ---- Feature list ---- */
+  .feature-list {
     display: grid;
     gap: var(--space-3);
+    margin-top: var(--space-6);
   }
 
-  .accordion details {
-    background: var(--color-surface);
+  details {
+    padding-inline: var(--space-4);
     border: 1px solid var(--color-line);
     border-radius: var(--radius-md);
-    padding-inline: var(--space-4);
+    background: var(--color-surface);
   }
 
-  .accordion summary {
-    list-style: none;
+  summary {
     display: flex;
     align-items: center;
-    gap: 0.65rem;
+    gap: var(--space-3);
     padding-block: var(--space-4);
     font-weight: 700;
+    list-style: none;
     cursor: pointer;
   }
 
-  .accordion summary::-webkit-details-marker {
+  summary::-webkit-details-marker {
     display: none;
   }
 
-  .accordion summary::before {
+  summary::before {
     content: '';
-    inline-size: 0.9em;
-    block-size: 0.9em;
     flex-shrink: 0;
+    width: 0.9em;
+    height: 0.9em;
     background-color: var(--color-link);
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M6 9l6 6 6-6z'/%3E%3C/svg%3E")
       no-repeat center / contain;
     rotate: -90deg;
   }
 
-  .accordion details[open] > summary::before {
+  details[open] > summary::before {
     rotate: 0deg;
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .accordion summary::before {
+    summary::before {
       transition: rotate 0.2s;
     }
   }
 
-  .accordion .details-body {
-    padding-bottom: var(--space-4);
+  details ul {
+    margin: 0;
+    padding: var(--space-3) 0 var(--space-4) 1.25rem;
     border-top: 1px solid var(--color-line);
-    padding-top: var(--space-3);
     color: var(--color-muted);
   }
 
-  .accordion .details-body ul {
-    margin: 0;
-    padding-left: 1.25rem;
-    columns: 2;
-    column-gap: var(--space-8);
+  details li + li {
+    margin-top: var(--space-2);
   }
 
-  .accordion .details-body li + li {
-    margin-top: 0.45rem;
+  @media (min-width: 48rem) {
+    details ul {
+      columns: 2;
+      column-gap: var(--space-8);
+    }
+
+    details li {
+      break-inside: avoid;
+    }
   }
 
-  #toggle-all-btn[aria-expanded='true'] .expand-label,
-  #toggle-all-btn[aria-expanded='false'] .collapse-label {
-    display: none;
+  /* ---- Closing ---- */
+  .closing {
+    padding: var(--space-8);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+    background:
+      radial-gradient(circle at 85% 20%, color-mix(in srgb, var(--logo-magenta) 18%, transparent), transparent 55%),
+      var(--color-tint);
   }
 
-  /* 4-Step Get Started */
-  .steps-grid {
+  .closing h2 {
+    margin-top: 0;
+  }
+
+  .values,
+  .steps {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--space-4);
-    margin: 0;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: var(--space-4) var(--space-8);
+    margin: var(--space-6) 0 0;
     padding: 0;
     list-style: none;
   }
 
-  .steps-grid li {
-    background: var(--color-surface);
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-md);
-    padding: var(--space-4);
+  .steps {
+    counter-reset: step;
   }
 
-  .step-num {
+  .steps li {
+    counter-increment: step;
+  }
+
+  .steps li::before {
+    content: counter(step);
     display: inline-grid;
     place-items: center;
-    width: 2rem;
-    height: 2rem;
+    width: 1.75rem;
+    height: 1.75rem;
+    margin-right: var(--space-2);
     border-radius: 50%;
     background: var(--color-accent);
     color: var(--color-on-accent);
-    font: 700 0.9rem/1 var(--font-mono);
-    margin-bottom: var(--space-3);
+    font: 700 0.85rem/1 var(--font-mono);
   }
 
-  .steps-grid p {
-    margin: 0;
-    font-size: var(--text-sm);
+  /* ---- Thanks ---- */
+  .thanks {
+    margin-bottom: var(--space-12);
+  }
+
+  .thanks p {
     color: var(--color-muted);
-  }
-
-  /* Closing Banner */
-  .closing {
-    margin-top: var(--space-12);
-    padding: var(--space-12) var(--space-8);
-    border-radius: var(--radius-lg);
-    background:
-      radial-gradient(circle at 85% 20%, color-mix(in srgb, var(--logo-magenta) 22%, transparent), transparent 55%),
-      var(--color-tint);
-    border: 1px solid var(--color-line);
-    text-align: center;
-  }
-
-  .closing p {
-    max-width: 58ch;
-    margin-inline: auto;
-    color: var(--color-muted);
-    font-size: var(--text-lg);
-  }
-
-  .closing .cta {
-    justify-content: center;
-  }
-
-  /* Lightbox Dialog */
-  dialog.lightbox {
-    margin: auto;
-    max-width: min(92vw, 1120px);
-    max-height: 92vh;
-    padding: var(--space-4);
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-lg);
-    background: var(--color-surface);
-    color: var(--color-ink);
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-  }
-
-  dialog.lightbox::backdrop {
-    background: rgba(11, 9, 16, 0.78);
-    backdrop-filter: blur(4px);
-  }
-
-  .lightbox-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-4);
-    margin-bottom: var(--space-3);
-  }
-
-  .lightbox-img {
-    display: block;
-    max-width: 100%;
-    max-height: 78vh;
-    margin-inline: auto;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--color-line);
-  }
-
-  @media (max-width: 56rem) {
-    .hero,
-    .demo-band,
-    .showcase,
-    .tabpanel-grid,
-    .compat-grid,
-    .boards-compare {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .showcase.reverse .showcase-copy,
-    .showcase.reverse .showcase-media {
-      order: initial;
-    }
-
-    .demo-quicklinks {
-      justify-content: flex-start;
-    }
-
-    .points {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .eco-grid,
-    .steps-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .accordion .details-body ul {
-      columns: 1;
-    }
-  }
-
-  @media (max-width: 34rem) {
-    .hero-stage-grid,
-    .hero-desktop-strip,
-    .eco-grid,
-    .steps-grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .spec-rows li {
-      grid-template-columns: 1fr;
-      gap: 0.15rem;
-    }
   }
 </style>

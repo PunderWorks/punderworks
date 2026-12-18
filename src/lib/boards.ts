@@ -211,6 +211,13 @@ export function boardSchema<I extends z.ZodType>(image: () => I) {
       docsUrl: z.url({ protocol: /^https$/ }).optional(),
       /** A web page that installs the board's firmware; replaces the Firmware source link. */
       firmwareInstaller: z.url({ protocol: /^https$/ }).optional(),
+      /** A page on this site that tours the board's features, like `/amidala/`. */
+      featurePage: z
+        .string()
+        .regex(/^\/[a-z0-9-]+(\/[a-z0-9-]+)*\/$/, 'Expected a site path like "/amidala/"')
+        .optional(),
+      /** A live demo of the board's software, runnable in a browser. */
+      demoUrl: z.url({ protocol: /^https$/ }).optional(),
       /** Board revision shown on the page. */
       revision: z.string().min(1).optional(),
       links: linksSchema,
@@ -455,6 +462,19 @@ export function landingBoards<T extends { data: Sortable & { featured: boolean }
     featured: live.filter((b) => b.data.featured),
     more: live.filter((b) => !b.data.featured).slice(0, moreCount),
   };
+}
+
+/**
+ * The boards a feature page tours (those whose `featurePage` is `path`), in
+ * storefront order. Retired boards are left out.
+ */
+export function featureBoards<T extends { data: Sortable & { featurePage?: string | undefined } }>(
+  boards: readonly T[],
+  path: string,
+): T[] {
+  return boards
+    .filter((b) => b.data.featurePage === path && b.data.status !== 'retired')
+    .sort((a, b) => compareBoards(a.data, b.data));
 }
 
 /**

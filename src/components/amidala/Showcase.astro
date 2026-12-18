@@ -1,0 +1,123 @@
+---
+/**
+ * One feature in the Amidala tour: a large screenshot beside a short label,
+ * heading, sentence, and up to three points. Alternate rows flip sides.
+ */
+import { demoLink, type Showcase } from '../../lib/amidala';
+import Shot from './Shot.astro';
+
+interface Props {
+  feature: Showcase;
+  demoUrl: string;
+  reverse?: boolean;
+}
+
+const { feature, demoUrl, reverse = false } = Astro.props;
+const external = /^https?:/.test(feature.more?.href ?? '');
+---
+
+<article class:list={['showcase', { reverse }]} id={feature.id} aria-labelledby={`${feature.id}-heading`}>
+  <div class="copy">
+    <p class="kicker">{feature.kicker}</p>
+    <h3 id={`${feature.id}-heading`}>{feature.title}</h3>
+    <p>{feature.text}</p>
+    <ul>
+      {feature.points.map((point) => <li>{point}</li>)}
+    </ul>
+    <p class="links">
+      <a href={demoLink(demoUrl, feature.demoPath)} target="_blank" rel="noopener">
+        Try it in the demo ↗
+      </a>
+      {
+        feature.more && (
+          <a href={feature.more.href} {...(external ? { target: '_blank', rel: 'noopener' } : {})}>
+            {feature.more.label}
+            {external ? ' ↗' : ''}
+          </a>
+        )
+      }
+    </p>
+  </div>
+  <div class="media">
+    <Shot shot={feature.shot} alt={feature.alt} />
+  </div>
+</article>
+
+<style>
+  .showcase {
+    display: grid;
+    gap: var(--space-6);
+    align-items: center;
+    scroll-margin-top: var(--space-8);
+  }
+
+  .showcase + :global(.showcase) {
+    margin-top: var(--space-12);
+  }
+
+  .kicker {
+    margin: 0 0 var(--space-2);
+    color: var(--color-link);
+    font: 700 0.8rem/1.2 var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  h3 {
+    margin: 0 0 var(--space-3);
+    font-size: var(--text-xl);
+  }
+
+  .copy > p:not(.kicker, .links) {
+    margin: 0 0 var(--space-4);
+    color: var(--color-muted);
+    font-size: var(--text-lg);
+    line-height: 1.5;
+  }
+
+  ul {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    position: relative;
+    padding-left: 1.4rem;
+  }
+
+  /* A via dot, like the ends of the logo's traces. */
+  li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.45em;
+    width: 0.6rem;
+    height: 0.6rem;
+    box-sizing: border-box;
+    border: 2px solid var(--color-accent);
+    border-radius: 50%;
+    background: var(--color-decor);
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+    margin: var(--space-4) 0 0;
+    font-weight: 700;
+  }
+
+  @media (min-width: 56rem) {
+    .showcase {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+      gap: var(--space-12);
+    }
+
+    .reverse .copy {
+      order: 2;
+    }
+  }
+</style>
