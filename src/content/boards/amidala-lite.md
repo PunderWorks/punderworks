@@ -6,6 +6,8 @@ repo: PunderWorks/Amidala   # design files in PCB/v2.x-lite
 revision: v2
 docsFrom: amidala            # same firmware, fewer components
 firmwareInstaller: https://punderworks.github.io/Amidala/firmware-installer/
+featurePage: /amidala/
+demoUrl: https://punderworks.github.io/Amidala/demo/
 logo:                        # same logo as Amidala
   src: ./logos/amidala.png
   monochrome: true           # black mark; inverted in dark mode
@@ -54,7 +56,7 @@ images:
 
 Everything Amidala offers, but pared down. If you're running a vocalizer, this is the version you will want to use.
 
-Amidala Lite runs the same open-source firmware as [Amidala](/boards/amidala/), on a smaller, cheaper board. It leaves off the built-in audio, the RC (PPM) input, the general-purpose pins, and the I2C and SPI headers, and keeps everything else. Take the [Amidala feature tour](/amidala/) or try the [live browser demo](https://punderworks.github.io/Amidala/demo/) to see what the firmware can do.
+Amidala Lite runs the same open-source firmware as [Amidala](/boards/amidala/), on a smaller, cheaper board. It leaves off the built-in audio, the RC (PPM) input, the general-purpose pins, and the I2C and SPI headers, and keeps everything else.
 
 ### Controllers
 

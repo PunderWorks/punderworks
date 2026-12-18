@@ -10,7 +10,7 @@ interface Props {
 }
 
 const { board } = Astro.props;
-const { name, tagline, status, orders, addOns, images, logo } = board.data;
+const { name, tagline, status, orders, addOns, images, logo, featurePage } = board.data;
 const cost = lowestCost(orders);
 ---
 
@@ -33,9 +33,9 @@ const cost = lowestCost(orders);
         Details<span class="visually-hidden"> about {name}</span>
       </a>
       {
-        board.id === 'amidala' && (
-          <a class="button secondary" href="/amidala/">
-            Explore Amidala
+        featurePage && (
+          <a class="button secondary" href={featurePage}>
+            Explore {name}
           </a>
         )
       }

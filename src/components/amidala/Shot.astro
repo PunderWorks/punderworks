@@ -1,0 +1,137 @@
+---
+/**
+ * An Amidala UI screenshot that follows the site's theme: the dark and light
+ * files are both on the page and CSS shows the one that matches
+ * `[data-active-theme]` (or the system setting before the theme script runs).
+ * The page's script opens it in the shared viewer; without JavaScript it links
+ * to the full-size copy.
+ *
+ * Files are `<shot>-dark.png` and `<shot>-light.png` in src/assets/amidala/.
+ */
+import type { ImageMetadata } from 'astro';
+import { Image, getImage } from 'astro:assets';
+import type { ShotName } from '../../lib/amidala';
+
+interface Props {
+  shot: ShotName;
+  alt: string;
+  /** crop: a wide screenshot cut to its top. tile: a smaller crop. phone: a phone screen. */
+  variant?: 'crop' | 'tile' | 'phone';
+  eager?: boolean;
+}
+
+const { shot, alt, variant = 'crop', eager = false } = Astro.props;
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../../assets/amidala/*.png', { eager: true });
+function file(theme: 'dark' | 'light'): ImageMetadata {
+  const found = files[`../../assets/amidala/${shot}-${theme}.png`];
+  if (!found) throw new Error(`Missing Amidala screenshot ${shot}-${theme}.png`);
+  return found.default;
+}
+const dark = file('dark');
+const light = file('light');
+
+const FULL_WIDTH = 1600;
+const [darkFull, lightFull] = await Promise.all(
+  [dark, light].map((src) => getImage({ src, width: Math.min(src.width, FULL_WIDTH), format: 'webp' })),
+);
+
+const SIZES = {
+  crop: { widths: [640, 1280], sizes: '(max-width: 56rem) 100vw, 680px' },
+  tile: { widths: [400, 800], sizes: '(max-width: 40rem) 100vw, (max-width: 72rem) 50vw, 300px' },
+  phone: { widths: [320, 640], sizes: '(max-width: 48rem) 70vw, 300px' },
+}[variant];
+const loading = eager ? 'eager' : 'lazy';
+const fetchpriority = eager ? 'high' : undefined;
+---
+
+<a
+  class:list={['shot', variant]}
+  href={darkFull!.src}
+  data-shot
+  data-zoom-dark={darkFull!.src}
+  data-zoom-light={lightFull!.src}
+  data-alt={alt}
+>
+  {
+    [
+      { src: dark, theme: 'dark' },
+      { src: light, theme: 'light' },
+    ].map(({ src, theme }) => (
+      <Image
+        class={`img-${theme}`}
+        src={src}
+        alt={alt}
+        widths={SIZES.widths}
+        sizes={SIZES.sizes}
+        loading={loading}
+        fetchpriority={fetchpriority}
+      />
+    ))
+  }
+  <span class="visually-hidden"> (opens full size)</span>
+</a>
+
+<style>
+  .shot {
+    display: block;
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    box-shadow: 0 14px 36px light-dark(rgb(28 16 36 / 0.08), rgb(0 0 0 / 0.45));
+    cursor: zoom-in;
+  }
+
+  .shot:hover {
+    border-color: var(--color-focus);
+  }
+
+  .shot :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  /* The screenshots are whole pages: show the top, where the interesting part is. */
+  .crop :global(img) {
+    aspect-ratio: 4 / 3;
+  }
+
+  .tile :global(img) {
+    aspect-ratio: 16 / 10;
+  }
+
+  .phone {
+    max-width: 300px;
+    margin-inline: auto;
+    padding: 0.4rem;
+    border-width: 2px;
+    border-radius: 1.5rem;
+    background: var(--color-bg);
+  }
+
+  .phone :global(img) {
+    aspect-ratio: 9 / 16;
+    border-radius: 1.1rem;
+  }
+
+  :global(:root[data-active-theme='dark']) .shot :global(.img-light),
+  :global(:root[data-active-theme='light']) .shot :global(.img-dark) {
+    display: none;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-active-theme])) .shot :global(.img-light) {
+      display: none;
+    }
+  }
+
+  @media (prefers-color-scheme: light) {
+    :global(:root:not([data-active-theme])) .shot :global(.img-dark) {
+      display: none;
+    }
+  }
+</style>

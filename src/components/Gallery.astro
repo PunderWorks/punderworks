@@ -7,7 +7,7 @@
  *   image opens the viewer.
  * - carousel={false} (add-ons): thumbnails only; each opens the viewer.
  *
- * The viewer is a <dialog> with prev/next buttons, arrow keys, and swipe.
+ * The viewer (Viewer.astro) is a <dialog> with prev/next buttons, arrow keys, and swipe.
  * Without JavaScript every image is a plain link to its full-size copy.
  * Navigation logic is in src/lib/gallery.ts.
  */
@@ -15,6 +15,7 @@ import type { ImageKind } from '../lib/boards';
 import type { ImageMetadata } from 'astro';
 import { Image, getImage } from 'astro:assets';
 import BoardArt from './BoardArt.astro';
+import Viewer from './Viewer.astro';
 import { positionLabel } from '../lib/gallery';
 
 interface Props {
@@ -93,42 +94,14 @@ const viewerImages = JSON.stringify(items.map((item) => ({ src: item.full.src, a
         </ul>
       )}
 
-      <dialog class="viewer" aria-label={`${label}, full size`} data-viewer>
-        <div class="viewer-bar">
-          <p class="viewer-count" aria-live="polite" data-viewer-count />
-          <button type="button" class="nav close" data-close aria-label="Close">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-          </button>
-        </div>
-        <figure class="viewer-figure" data-viewer-figure>
-          <img data-viewer-img alt="" decoding="async" />
-          <figcaption aria-hidden="true" data-viewer-caption />
-        </figure>
-        {many && (
-          <>
-            <button type="button" class="nav prev" data-viewer-prev aria-label="Previous image">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
-            </button>
-            <button type="button" class="nav next" data-viewer-next aria-label="Next image">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
-            </button>
-          </>
-        )}
-      </dialog>
+      <Viewer label={`${label}, full size`} />
     </div>
   )
 }
 
 <script>
-  import {
-    applyAction,
-    keyAction,
-    positionLabel,
-    slideAt,
-    swipeAction,
-    wrapIndex,
-    type GalleryAction,
-  } from '../lib/gallery';
+  import { applyAction, keyAction, positionLabel, slideAt, wrapIndex } from '../lib/gallery';
+  import { setUpViewer } from '../scripts/viewer';
 
   const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -146,11 +119,16 @@ const viewerImages = JSON.stringify(items.map((item) => ({ src: item.full.src, a
     const countLabel = $<HTMLElement>('[data-count-label]');
     const live = $<HTMLElement>('[data-live]');
 
-    const viewer = $<HTMLDialogElement>('[data-viewer]')!;
-    const viewerImg = $<HTMLImageElement>('[data-viewer-img]')!;
-    const viewerCaption = $<HTMLElement>('[data-viewer-caption]')!;
-    const viewerCount = $<HTMLElement>('[data-viewer-count]')!;
-    const viewerFigure = $<HTMLElement>('[data-viewer-figure]')!;
+    // Leave the carousel on the image the viewer was showing.
+    // The dialog hands focus back to the slide that opened it; move it to the slide now shown.
+    const viewer = setUpViewer($<HTMLDialogElement>('[data-viewer]')!, {
+      images: () => images,
+      onClose: (index) => {
+        const fromSlide = slides.includes(document.activeElement as HTMLAnchorElement);
+        show(index, { smooth: false, focus: fromSlide });
+      },
+    });
+    const open = (index: number) => viewer.open(index);
 
     // ---- Carousel ----
     let current = 0;
@@ -236,69 +214,6 @@ const viewerImages = JSON.stringify(items.map((item) => ({ src: item.full.src, a
         else open(i);
       });
     });
-
-    // ---- Full-size viewer ----
-    let viewing = 0;
-
-    function render(index: number) {
-      viewing = wrapIndex(index, count);
-      const image = images[viewing];
-      if (!image) return;
-      viewerImg.src = image.src;
-      viewerImg.alt = image.alt;
-      viewerCaption.textContent = image.alt;
-      viewerCount.textContent = many ? positionLabel(viewing, count) : '';
-      // Fetch the neighbours so stepping through feels instant.
-      if (many) {
-        for (const offset of [-1, 1]) {
-          const neighbour = images[wrapIndex(viewing + offset, count)];
-          if (neighbour) new Image().src = neighbour.src;
-        }
-      }
-    }
-
-    function open(index: number) {
-      render(index);
-      viewer.showModal();
-    }
-
-    function step(action: GalleryAction) {
-      render(applyAction(action, viewing, count));
-    }
-
-    $('[data-close]')!.addEventListener('click', () => viewer.close());
-    // A click on the dialog itself (not its contents) is a click on the empty space around the image.
-    viewer.addEventListener('click', (event) => {
-      if (event.target === viewer) viewer.close();
-    });
-    // Leave the carousel on the image the viewer was showing.
-    // The dialog hands focus back to the slide that opened it; move it to the slide now shown.
-    viewer.addEventListener('close', () => {
-      const fromSlide = slides.includes(document.activeElement as HTMLAnchorElement);
-      show(viewing, { smooth: false, focus: fromSlide });
-    });
-
-    if (many) {
-      $('[data-viewer-prev]')!.addEventListener('click', () => step('prev'));
-      $('[data-viewer-next]')!.addEventListener('click', () => step('next'));
-      viewer.addEventListener('keydown', (event) => {
-        const action = keyAction(event.key);
-        if (!action) return;
-        event.preventDefault();
-        step(action);
-      });
-
-      let start: { x: number; y: number } | null = null;
-      viewerFigure.addEventListener('pointerdown', (event) => {
-        start = { x: event.clientX, y: event.clientY };
-      });
-      viewerFigure.addEventListener('pointerup', (event) => {
-        if (!start) return;
-        const action = swipeAction(event.clientX - start.x, event.clientY - start.y);
-        start = null;
-        if (action) step(action);
-      });
-    }
   }
 </script>
 
@@ -447,76 +362,6 @@ const viewerImages = JSON.stringify(items.map((item) => ({ src: item.full.src, a
     .thumbs img {
       width: 96px;
       height: 72px;
-    }
-  }
-
-  /* ---- Full-size viewer ---- */
-  .viewer {
-    width: 100vw;
-    max-width: none;
-    height: 100dvh;
-    max-height: none;
-    margin: 0;
-    padding: var(--space-4);
-    border: 0;
-    background: var(--color-bg);
-    color: var(--color-ink);
-  }
-
-  .viewer[open] {
-    display: grid;
-    grid-template-rows: auto 1fr;
-    gap: var(--space-2);
-  }
-
-  .viewer::backdrop {
-    background: var(--color-bg);
-  }
-
-  .viewer-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-4);
-  }
-
-  .viewer-count {
-    margin: 0;
-    color: var(--color-muted);
-    font-family: var(--font-mono);
-    font-size: var(--text-sm);
-  }
-
-  .viewer-figure {
-    display: grid;
-    place-items: center;
-    align-content: center;
-    gap: var(--space-3);
-    margin: 0;
-    min-height: 0;
-    touch-action: pan-y pinch-zoom;
-  }
-
-  .viewer-figure img {
-    display: block;
-    max-width: min(100%, 1600px);
-    max-height: calc(100dvh - 9rem);
-    object-fit: contain;
-    border-radius: var(--radius-md);
-    user-select: none;
-    -webkit-user-drag: none;
-  }
-
-  .viewer-figure figcaption {
-    max-width: 68ch;
-    color: var(--color-muted);
-    font-size: var(--text-sm);
-    text-align: center;
-  }
-
-  @media (min-width: 48rem) {
-    .viewer {
-      padding: var(--space-4) var(--space-12);
     }
   }
 </style>

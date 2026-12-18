@@ -1,6 +1,7 @@
 import { z } from 'astro/zod';
 import { describe, expect, it } from 'vitest';
 import {
+  featureBoards,
   addOnAnchor,
   boardLinks,
   boardSchema,
@@ -320,6 +321,30 @@ describe('resolveRelated', () => {
   });
 });
 
+describe('featureBoards', () => {
+  type S = 'available' | 'coming-soon' | 'retired';
+  const b = (name: string, status: S, sortOrder: number, featurePage?: string) => ({
+    id: name.toLowerCase(),
+    data: { name, status, sortOrder, featurePage },
+  });
+  const boards = [
+    b('Lite', 'coming-soon', 20, '/amidala/'),
+    b('Snips', 'coming-soon', 30, '/snips/'),
+    b('Amidala', 'coming-soon', 10, '/amidala/'),
+    b('Old', 'retired', 1, '/amidala/'),
+    b('Sense', 'available', 50),
+  ];
+
+  it('returns the boards toured on a page, in storefront order, skipping retired ones', () => {
+    expect(featureBoards(boards, '/amidala/').map((x) => x.id)).toEqual(['amidala', 'lite']);
+    expect(featureBoards(boards, '/snips/').map((x) => x.id)).toEqual(['snips']);
+  });
+
+  it('is empty for a page no board names', () => {
+    expect(featureBoards(boards, '/nope/')).toEqual([]);
+  });
+});
+
 describe('landingBoards', () => {
   type S = 'available' | 'coming-soon' | 'retired';
   const b = (name: string, status: S, sortOrder: number, featured = false) => ({
@@ -534,6 +559,28 @@ describe('boardSchema firmwareInstaller', () => {
     const url = 'https://punderworks.github.io/SnipsControllers/';
     expect(schema.parse({ ...base, firmwareInstaller: url }).firmwareInstaller).toBe(url);
     expect(schema.safeParse({ ...base, firmwareInstaller: 'http://example.com/' }).success).toBe(false);
+  });
+});
+
+describe('boardSchema featurePage', () => {
+  it('accepts a site path with a trailing slash', () => {
+    expect(schema.parse({ ...base, featurePage: '/amidala/' }).featurePage).toBe('/amidala/');
+    expect(schema.parse({ ...base, featurePage: '/boards/snips-tour/' }).featurePage).toBe('/boards/snips-tour/');
+    expect(schema.parse(base).featurePage).toBeUndefined();
+  });
+
+  it('rejects full URLs, missing slashes, and other paths', () => {
+    for (const featurePage of ['https://punderworks.com/amidala/', '/amidala', 'amidala/', '/', '//evil.com/']) {
+      expect(schema.safeParse({ ...base, featurePage }).success, featurePage).toBe(false);
+    }
+  });
+});
+
+describe('boardSchema demoUrl', () => {
+  it('accepts an https URL only', () => {
+    const url = 'https://punderworks.github.io/Amidala/demo/';
+    expect(schema.parse({ ...base, demoUrl: url }).demoUrl).toBe(url);
+    expect(schema.safeParse({ ...base, demoUrl: 'http://example.com/' }).success).toBe(false);
   });
 });
 
