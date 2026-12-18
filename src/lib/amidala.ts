@@ -72,7 +72,7 @@ export const SHOWCASES: Showcase[] = [
     text: 'Click a button on a diagram of your controller and pick what it does on a press, a double press, a long press, and an alt press.',
     points: [
       'Snips, Stealth, Bluetooth gamepads, and RC receivers (PPM)',
-      'Analog triggers for dome speed, throttle, or a servo',
+      'Analog triggers that map to almost anything, or send their position as a percent',
       'Your own stick gestures, like up-up-down',
     ],
     shot: 'controllers',
@@ -189,7 +189,7 @@ export const FEATURE_LIST: Group[] = [
       'Bluetooth gamepads, with pairing from the web page and automatic reconnect',
       'RC receivers (PPM, 6–12 channels), with a live channel monitor and 2-position, 3-position, and momentary switches',
       'Four actions per button: press, double press, long press, and alt press',
-      'Analog triggers for throttle, dome speed, dome position, servo position, and dome flick',
+      'Analog triggers for throttle, dome speed, dome position, servo position, dome flick, and more, or sent on as a percent',
       'Custom stick gestures, recorded from the stick',
       'A diagram of each controller, with warnings when two actions clash',
     ],
