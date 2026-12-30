@@ -1,6 +1,6 @@
 ---
-# TODO(Jess): add docsRef (once the repo has the shared docs/ layout), orders,
-# and photos.
+# TODO(Jess): add docsRef (once the repo has the shared docs/ layout) and
+# orders.
 name: Droid CAN Bridge
 tagline: "Use CAN bus with any board that has a UART."
 repo: PunderWorks/DroidCANBridge
@@ -27,8 +27,11 @@ related: []
 links:
   bom: PCB/production/bom/DroidCANBridge-bom.csv
   standoff: standoff/
-# Renders from the board repo until there are photos. Put a photo first when you have one.
 images:
+  - src: ./images/droid-can-bridge-assembled-front.jpg
+    alt: "An assembled Droid CAN Bridge v1.0: orange-lever WAGO terminals for 5 V in and out, white JST-XH connectors for CAN in, CAN out, and serial, the boot button, and a six-pin FTDI header"
+  - src: ./images/droid-can-bridge-assembled-back.jpg
+    alt: "The back of an assembled Droid CAN Bridge v1.0, with the soldered connector pins, the PunderWorks logo, its GitHub link, and a QR code"
   - src: ./images/droid-can-bridge-front.png
     alt: "Render of the front of Droid CAN Bridge v1.0, with lever terminals for 5 V in and out, CAN in and out headers, and an FTDI header"
     kind: render
