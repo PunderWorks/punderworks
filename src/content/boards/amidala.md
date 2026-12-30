@@ -1,5 +1,5 @@
 ---
-# TODO(Jess): add orders and photos. Docs live in the repo's wiki and are
+# TODO(Jess): add orders. Docs live in the repo's wiki and are
 # linked, not pulled in.
 name: Amidala
 tagline: "Droid control firmware, and the board built to run it."
@@ -51,8 +51,11 @@ extras:
   - label: Solder jigs
     path: PCB/solder-jigs/
     description: "3D-printable jigs that hold the through-hole parts in place while you solder."
-# Renders from the board repo until there are photos. Put a photo first when you have one.
 images:
+  - src: ./images/amidala-assembled-front.jpg
+    alt: "An assembled Amidala v2: the ESP32-S3 module at the top with an XBee plugged in below it, orange-lever WAGO terminals for 5 V in and the line-out jack on the left, a microSD slot at the bottom, and white JST-XH connectors for servos, serial, I2C, and CAN on the right"
+  - src: ./images/amidala-assembled-back.jpg
+    alt: "The back of an assembled Amidala v2, with the soldered connector pins, its GitHub link, and a QR code"
   - src: ./images/amidala-front.png
     alt: "Render of the front of Amidala v2, with the ESP32 module; the XBee socket; servo, serial, I2C, and CAN headers; and a microSD slot"
     kind: render

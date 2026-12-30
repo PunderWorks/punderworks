@@ -1,5 +1,5 @@
 ---
-# TODO(Jess): add orders and photos. Docs come from Amidala.
+# TODO(Jess): add orders. Docs come from Amidala.
 name: Amidala Lite
 tagline: "The lite version of Amidala."
 repo: PunderWorks/Amidala   # design files in PCB/v2.x-lite
@@ -44,8 +44,11 @@ extras:
   - label: Solder jigs
     path: PCB/solder-jigs/
     description: "3D-printable jigs that hold the through-hole parts in place while you solder."
-# Renders from the board repo until there are photos. Put a photo first when you have one.
 images:
+  - src: ./images/amidala-lite-assembled-front.jpg
+    alt: "An assembled Amidala v2 Lite: the ESP32-S3 module at the top with an XBee plugged in below it, USB-C on the left edge, orange-lever WAGO terminals for 5 V in and a microSD slot at the bottom, and white JST-XH connectors for servos, serial, and CAN on the right"
+  - src: ./images/amidala-lite-assembled-back.jpg
+    alt: "The back of an assembled Amidala v2 Lite, with the soldered connector pins, its GitHub link, and a QR code"
   - src: ./images/amidala-lite-front.png
     alt: "Render of the front of Amidala v2 Lite, a smaller board with the ESP32 module; the XBee socket; and servo, serial, and CAN headers"
     kind: render
