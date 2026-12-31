@@ -1,6 +1,6 @@
 ---
-# TODO(Jess): add docsRef (once the repo has the shared docs/ layout), orders,
-# and photos.
+# TODO(Jess): add docsRef (once the repo has the shared docs/ layout) and
+# orders.
 name: Vocalizer
 tagline: "An HCR-compatible sound board for droid vocals."
 repo: PunderWorks/VocalizerCAN
@@ -27,8 +27,11 @@ related: []
 links:
   bom: PCB/production/bom/
   standoff: standoff/
-# Renders from the board repo until there are photos. Put a photo first when you have one.
 images:
+  - src: ./images/vocalizer-assembled-front.jpg
+    alt: "An assembled Vocalizer v1 with a Teensy 4.1 and microSD card plugged in along the top; white JST-XH connectors for serial, I2C, line out, and CAN; an orange-lever WAGO terminal for 5 V in; and a 3.5 mm line-out jack at the bottom edge"
+  - src: ./images/vocalizer-assembled-back.jpg
+    alt: "The back of an assembled Vocalizer v1, with the soldered connector pins, the PunderWorks logo, and a QR code"
   - src: ./images/vocalizer-front.png
     alt: "Render of the front of Vocalizer v1, with sockets for a Teensy 4.1; serial, I2C, and CAN headers; a power terminal; and a line-out jack"
     kind: render
