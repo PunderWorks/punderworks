@@ -1,6 +1,6 @@
 ---
-# TODO(Jess): add docsRef (once the repo has the shared docs/ layout), orders,
-# and photos.
+# TODO(Jess): add docsRef (once the repo has the shared docs/ layout) and
+# orders.
 name: Wireless CAN
 tagline: "CAN bus, without the wires."
 repo: PunderWorks/WirelessCAN
@@ -26,8 +26,11 @@ links:
   bom: PCB/production/bom/
   standoff: standoff/
   firmware: src/
-# Renders from the board repo until there are photos. Put a photo first when you have one.
 images:
+  - src: ./images/wireless-can-assembled-front.jpg
+    alt: "An assembled Wireless CAN v1.0: an orange-lever WAGO terminal for 5 V in at the top left, the ESP32-C3 module at the top right with its antenna past the board edge, the boot button in the middle, and two white JST-XH CAN connectors and USB-C along the bottom"
+  - src: ./images/wireless-can-assembled-back.jpg
+    alt: "The back of an assembled Wireless CAN v1.0, with the soldered connector pins, the PunderWorks logo, its GitHub link, and a QR code"
   - src: ./images/wireless-can-front.png
     alt: "Render of the front of Wireless CAN v1, with a radio module, two CAN headers, a lever power terminal, and USB-C"
     kind: render
